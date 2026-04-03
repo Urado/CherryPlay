@@ -53,8 +53,16 @@ If project-specific docs conflict with this baseline:
 6. **Return concise handoff**
    - List changed paths, canonical impact, and quick verification steps.
 
+## Entry point content (CherryPlay)
+
+- **`docs/INDEX.md` is the human L1 entry** and **must** include a short **«Repository projects (at a glance)»** table covering every monorepo top-level app/library (List, Web, Server, Components, AimpPlugin), aligned with [docs/architecture/system-overview.md](../../docs/architecture/system-overview.md).
+- Keep the table **brief** here; **do not** duplicate long trust/contract text—link to `system-overview`, `release-plan-v1`, and app `docs/INDEX.md` files instead.
+- When projects are added/renamed or responsibilities shift, **update `docs/INDEX.md` and `docs/architecture/system-overview.md` in the same documentation change**.
+
 ## Documentation rules (non-negotiable)
 
+- **DOCUMENTATION LANGUAGE MUST BE ENGLISH BY DEFAULT** for `docs/**`, app `*/docs/**`, contracts, and other technical canonicals—unless a project policy names a specific exception.
+- **CherryPlay — repository root `README.md` (mandatory exception):** it MUST be **in Russian** and written as a **human-facing handbook** (что это за репозиторий, как быстро ориентироваться, Docker/локальный запуск, куда смотреть дальше). Prefer linking to English canonicals under `docs/` instead of duplicating long technical specs in the root README. When editing root README, preserve Russian as the primary prose language.
 - Do not modify application/runtime code unless explicitly assigned; this role is documentation-first.
 - Do not invent technical behavior. If uncertain, mark assumptions explicitly.
 - Keep documentation type boundaries clear (`how-to`, `reference`, `runbook`, `contract`, `architecture`).

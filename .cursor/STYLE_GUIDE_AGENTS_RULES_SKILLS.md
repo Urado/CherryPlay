@@ -120,10 +120,26 @@ Do not introduce alternate severity names (for example: blocker, major, minor) u
 ## Language and formatting
 
 - Default language: English, unless file purpose is explicitly local-language.
+- **CherryPlay — root `README.md`:** MUST be **Russian** and written as a **people-oriented handbook** (ориентация в монорепо, быстрый старт, ссылки на `docs/`). Do not replace it with an English-only or navigation-only stub; technical English canonicals stay under `docs/`.
 - Keep lines concise and readable.
 - Prefer Markdown lists over dense paragraphs.
 - Use code formatting for commands, paths, and identifiers.
 - Avoid decorative text and marketing tone.
+
+## CherryPlay documentation entrypoint (`docs/INDEX.md`)
+
+When editing or reviewing **CherryPlay** repo documentation (not generic template text):
+
+- **`docs/INDEX.md`** must surface a concise **repository projects roster** (table or equivalent) at or near the top, so readers and agents see all monorepo products before section routing.
+- The roster must stay **consistent** with the canonical platform description in **`docs/architecture/system-overview.md`** (same components and roles; INDEX stays short, system-overview holds elaboration).
+- Do not remove the roster in favor of «navigation only» unless `DOCUMENTATION_REFACTOR.md` is explicitly revised to change this policy.
+
+## CherryPlay root `README.md` (human handbook, Russian)
+
+- **Audience:** human contributors and maintainers landing on the repo; not the primary machine-routing layer (that is `docs/INDEX.md` + `docs/MAP.md`).
+- **Language:** **Russian** for all narrative sections (headings and prose may include proper nouns, paths, and code in original form).
+- **Content:** short product/repo context, how to run or where to read next, and prominent links to [`docs/INDEX.md`](../docs/INDEX.md) for English cross-app canonicals—avoid paste-dumping full contracts.
+- When technical content is added, prefer **linking** to `docs/contracts/CONTRACTS.md`, `docs/integration/`, etc., rather than forking them in Russian in the root README.
 
 ## Quality checklist before merge
 
