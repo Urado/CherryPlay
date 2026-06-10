@@ -6,6 +6,7 @@ const handleMock = jest.fn(
   },
 );
 const subscribeMock = jest.fn();
+const subscribeLogMock = jest.fn();
 const setLiveStreamStartedMock = jest.fn();
 
 jest.mock('electron', () => ({
@@ -20,6 +21,7 @@ jest.mock('electron', () => ({
 jest.mock('../../electron/aimp/service', () => ({
   aimpIntegrationService: {
     subscribe: subscribeMock,
+    subscribeLog: subscribeLogMock,
     getState: jest.fn(),
     setSourceSelection: jest.fn(),
     setLiveStreamStarted: setLiveStreamStartedMock,
@@ -34,6 +36,7 @@ describe('AIMP IPC handlers', () => {
     getAllWindowsMock.mockClear();
     handleMock.mockClear();
     subscribeMock.mockClear();
+    subscribeLogMock.mockClear();
     setLiveStreamStartedMock.mockReset();
   });
 
@@ -44,6 +47,7 @@ describe('AIMP IPC handlers', () => {
   test('returns a failure response when live-stream guardrails reject the request', async () => {
     const unsubscribe = jest.fn();
     subscribeMock.mockReturnValue(unsubscribe);
+    subscribeLogMock.mockReturnValue(unsubscribe);
     setLiveStreamStartedMock.mockImplementation(() => {
       throw new Error('AIMP live streaming can start only when the selected source is AIMP.');
     });
@@ -59,6 +63,6 @@ describe('AIMP IPC handlers', () => {
     });
 
     unregisterAimpHandlers();
-    expect(unsubscribe).toHaveBeenCalledTimes(1);
+    expect(unsubscribe).toHaveBeenCalledTimes(2);
   });
 });

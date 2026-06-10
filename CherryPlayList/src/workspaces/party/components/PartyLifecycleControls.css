@@ -1,59 +1,100 @@
 .party-lifecycle {
-  margin-top: 16px;
-  padding: 12px;
-  border: 1px solid var(--border-color, #e0e0e0);
-  border-radius: 6px;
-  background: var(--bg-primary, #fff);
+  margin: 0;
+  padding: 0;
 }
 
-.party-lifecycle-header {
+.party-lifecycle-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 10px 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  background: var(--bg-tertiary);
 }
 
-.party-lifecycle-header-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-secondary, #666);
+.party-lifecycle-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.party-lifecycle-status__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .party-lifecycle-badge {
-  display: inline-block;
-  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .party-lifecycle-badge--draft {
-  background: rgba(158, 158, 158, 0.2);
-  color: var(--text-secondary, #555);
+  background: color-mix(in srgb, var(--text-secondary) 18%, transparent);
+  color: var(--text-secondary);
 }
 
 .party-lifecycle-badge--ready {
-  background: rgba(0, 204, 136, 0.15);
-  color: var(--accent-primary, #00a86b);
+  background: color-mix(in srgb, var(--accent-primary) 18%, transparent);
+  color: var(--accent-primary);
 }
 
 .party-lifecycle-badge--completed {
-  background: rgba(33, 150, 243, 0.12);
-  color: #1565c0;
+  background: color-mix(in srgb, var(--state-info, #2196f3) 16%, transparent);
+  color: color-mix(in srgb, var(--state-info, #2196f3) 85%, var(--text-primary));
 }
 
 .party-lifecycle-actions {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-left: auto;
 }
 
-.party-lifecycle-action {
-  width: 100%;
+.party-lifecycle-btn {
+  padding: 6px 10px;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
-.party-lifecycle-action--complete {
-  border-color: rgba(21, 101, 192, 0.35);
+.party-lifecycle-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent-primary) 40%, var(--ui-border));
+  background: var(--bg-primary);
+}
+
+.party-lifecycle-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.party-lifecycle-btn--primary {
+  border-color: color-mix(in srgb, var(--accent-primary) 50%, var(--ui-border));
+  background: color-mix(in srgb, var(--accent-primary) 14%, var(--bg-secondary));
+  color: var(--accent-primary);
+}
+
+.party-lifecycle-btn--primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent-primary) 22%, var(--bg-secondary));
 }

@@ -59,3 +59,14 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+.party-track-display-section--embedded {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.party-track-display-section--embedded .party-track-display-section__hint {
+  margin-top: 0;
+}

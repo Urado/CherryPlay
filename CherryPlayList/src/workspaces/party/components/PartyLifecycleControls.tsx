@@ -26,59 +26,61 @@ export const PartyLifecycleControls: React.FC<PartyLifecycleControlsProps> = ({
   const isDisabled = disabled || isTransitioning;
 
   return (
-    <section className="party-lifecycle" aria-label="Состояние вечеринки">
-      <div className="party-lifecycle-header">
-        <span className="party-lifecycle-header-label">Статус вечеринки</span>
-        <span className={`party-lifecycle-badge party-lifecycle-badge--${partyLifecycleState}`}>
-          {LIFECYCLE_STATUS_LABELS[partyLifecycleState]}
-        </span>
-      </div>
+    <div className="party-lifecycle" aria-label="Состояние вечеринки">
+      <div className="party-lifecycle-toolbar">
+        <div className="party-lifecycle-status">
+          <span className="party-lifecycle-status__label">Статус</span>
+          <span className={`party-lifecycle-badge party-lifecycle-badge--${partyLifecycleState}`}>
+            {LIFECYCLE_STATUS_LABELS[partyLifecycleState]}
+          </span>
+        </div>
 
-      <div className="party-lifecycle-actions">
-        {partyLifecycleState === 'draft' && (
-          <button
-            type="button"
-            className="party-editor-button party-editor-button-primary party-lifecycle-action"
-            disabled={isDisabled}
-            onClick={() => onTransition('ready')}
-          >
-            {isTransitioning ? 'Публикация...' : 'Опубликовать'}
-          </button>
-        )}
-
-        {partyLifecycleState === 'ready' && (
-          <>
+        <div className="party-lifecycle-actions">
+          {partyLifecycleState === 'draft' && (
             <button
               type="button"
-              className="party-editor-button party-editor-button-secondary party-lifecycle-action"
+              className="party-lifecycle-btn party-lifecycle-btn--primary"
               disabled={isDisabled}
-              onClick={() => onTransition('draft')}
+              onClick={() => onTransition('ready')}
             >
-              {isTransitioning ? 'Сохранение...' : 'Сделать черновиком'}
+              {isTransitioning ? 'Сохранение...' : 'В каталог (готова)'}
             </button>
+          )}
+
+          {partyLifecycleState === 'ready' && (
+            <>
+              <button
+                type="button"
+                className="party-lifecycle-btn"
+                disabled={isDisabled}
+                onClick={() => onTransition('draft')}
+              >
+                {isTransitioning ? 'Сохранение...' : 'В черновик'}
+              </button>
+              <button
+                type="button"
+                className="party-lifecycle-btn"
+                disabled={isDisabled}
+                onClick={() => onTransition('completed')}
+              >
+                {isTransitioning ? 'Сохранение...' : 'Завершить'}
+              </button>
+            </>
+          )}
+
+          {partyLifecycleState === 'completed' && (
             <button
               type="button"
-              className="party-editor-button party-editor-button-secondary party-lifecycle-action party-lifecycle-action--complete"
+              className="party-lifecycle-btn"
               disabled={isDisabled}
-              onClick={() => onTransition('completed')}
+              onClick={() => onTransition('ready')}
+              title="Вернуть вечеринку в состояние «Готова»"
             >
-              {isTransitioning ? 'Сохранение...' : 'Завершить'}
+              {isTransitioning ? 'Сохранение...' : 'Вернуть в «Готова»'}
             </button>
-          </>
-        )}
-
-        {partyLifecycleState === 'completed' && (
-          <button
-            type="button"
-            className="party-editor-button party-editor-button-secondary party-lifecycle-action"
-            disabled={isDisabled}
-            onClick={() => onTransition('ready')}
-            title="Вернуть вечеринку в состояние «Готова»"
-          >
-            {isTransitioning ? 'Сохранение...' : 'Вернуть'}
-          </button>
-        )}
+          )}
+        </div>
       </div>
-    </section>
+    </div>
   );
 };

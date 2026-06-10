@@ -8,7 +8,7 @@ Workspace для создания и управления вечеринками
 
 - Создавать вечеринки с выбором стиля оформления
 - Настраивать кастомизацию для выбранного стиля
-- Просматривать превью того, как плейлист будет выглядеть в браузере
+- Редактировать метаданные и плейлист для публикации (превью — в отдельном workspace **Party Display**)
 - Получать уникальный URL для веб-страницы вечеринки
 
 ## Компоненты
@@ -17,8 +17,7 @@ Workspace для создания и управления вечеринками
 
 Основной компонент workspace, который содержит:
 
-- Форму создания вечеринки (PartyEditor)
-- Превью плейлиста (PartyPreview)
+- Форму создания вечеринки (PartyEditor) и настройки отображения треков
 
 ### PartyEditor
 
@@ -33,13 +32,9 @@ Workspace для создания и управления вечеринками
 
 Данные сохраняются на сервере (Party entity, CreatePartyDto/UpdatePartyDto) и отображаются в каталоге (GET `/api/parties/public/list` → PublicPartyListItemDto).
 
-### PartyPreview
+### PartyPreview / Party Display workspace
 
-Компонент для отображения превью плейлиста:
-
-- Использует библиотеку CherryPlayComponents
-- Показывает, как плейлист будет выглядеть в браузере
-- Применяет выбранный стиль и настройки кастомизации
+`PartyPreview` оборачивает `PartyDisplay` из CherryPlayComponents. В layout «Вечеринка» превью вынесено в workspace `partyDisplay` (`src/workspaces/partyDisplay/`); синхронизация с редактором — `partyPreviewDraftStore` + `usePartyPreviewModel`.
 
 ## Использование
 

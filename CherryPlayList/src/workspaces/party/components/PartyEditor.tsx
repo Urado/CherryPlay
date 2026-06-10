@@ -1,19 +1,16 @@
 import { partyThemes, type PartyThemeId, getPartyTheme } from '@cherryplay/components';
-import { getPopularTimeZones, getDefaultTimeZone } from '@cherryplay/components';
 import React, { useState, useRef, useEffect } from 'react';
 
+import type { PartyTrackDisplaySettings } from '@core/types/project';
 import type { PartyLifecycleState } from '@shared/services/partyService';
 import {
-  MAX_SHORT_DESCRIPTION_LENGTH,
   MAX_DANCE_TAGS,
   MAX_DANCE_TAG_LENGTH,
-  MAX_EXTERNAL_LINK_URL_LENGTH,
-  MAX_EXTERNAL_LINK_TEXT_LENGTH,
   PREDEFINED_DANCE_TAGS,
 } from '@shared/services/partyService';
 import { sanitizeExternalUrl } from '@shared/utils/urlSafety';
 
-import { PartyLifecycleControls } from './PartyLifecycleControls';
+import { PartyEditorFormBody } from './PartyEditorFormBody';
 import './PartyEditor.css';
 
 interface LockedThemeInfo {
@@ -75,8 +72,10 @@ const DanceTagsField: React.FC<DanceTagsFieldProps> = ({
   };
 
   return (
-    <div className="party-editor-section">
-      <label className="party-editor-label">Танцевальные теги (макс. {maxTags})</label>
+    <div className="party-editor-field party-editor-field--full">
+      <div className="party-editor-label party-editor-label--static">
+        <span className="party-editor-label-text">Танцевальные теги (макс. {maxTags})</span>
+      </div>
       <div className="party-editor-tags-predefined">
         {predefinedOptions.map((option) => (
           <button
@@ -172,7 +171,7 @@ const DanceTagsField: React.FC<DanceTagsFieldProps> = ({
   );
 };
 
-interface PartyEditorProps {
+export interface PartyEditorProps {
   partyName: string;
   partyTitle?: string;
   partySubtitle?: string;
@@ -224,6 +223,8 @@ interface PartyEditorProps {
   partyLifecycleState?: PartyLifecycleState | null;
   isTransitioningLifecycle?: boolean;
   onLifecycleTransition?: (targetState: PartyLifecycleState) => void;
+  partyTrackDisplay?: PartyTrackDisplaySettings;
+  onPartyTrackDisplayChange?: (settings: PartyTrackDisplaySettings) => void;
 }
 
 const PARTY_THEME_PREVIEWS: Record<PartyThemeId, string> = {
@@ -293,6 +294,8 @@ export const PartyEditor: React.FC<PartyEditorProps> = ({
   partyLifecycleState = null,
   isTransitioningLifecycle = false,
   onLifecycleTransition,
+  partyTrackDisplay,
+  onPartyTrackDisplayChange,
 }) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [lockedThemeModal, setLockedThemeModal] = useState<LockedThemeInfo | null>(null);
@@ -375,421 +378,154 @@ export const PartyEditor: React.FC<PartyEditorProps> = ({
 
   const displayParty = !serverError && !isCheckingParty ? (linkedParty ?? null) : null;
 
+  const renderThemeSection = () => (
+    <div className="party-editor-field party-editor-field--full">
+      <label htmlFor="theme-selector" className="party-editor-label party-editor-label--static">
+        <span className="party-editor-label-text">Стиль оформления</span>
+      </label>
+      <div className="party-editor-dropdown" ref={dropdownRef}>
+        <button
+          id="theme-selector"
+          type="button"
+          className="party-editor-dropdown-button"
+          onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+          aria-expanded={isDropdownOpen}
+        >
+          <div className="party-editor-dropdown-button-content">
+            <div className="party-editor-dropdown-selected">
+              <span className="party-editor-dropdown-name">{selectedStyle.name}</span>
+              <span className="party-editor-dropdown-preview">{selectedStyle.preview}</span>
+              {selectedLockedTheme && (
+                <span className="party-editor-theme-status-badge">Ограничен доступ</span>
+              )}
+            </div>
+            <span className="party-editor-dropdown-arrow">{isDropdownOpen ? '▲' : '▼'}</span>
+          </div>
+        </button>
+        {isDropdownOpen && (
+          <div className="party-editor-dropdown-menu">
+            {sortedStylesForDropdown.map((style) => {
+              const lockedTheme = lockedThemeMap.get(style.id);
+              const isLocked = Boolean(lockedTheme);
+              const isSelected = themeId === style.id;
+              return (
+                <button
+                  key={style.id}
+                  type="button"
+                  className={`party-editor-dropdown-item ${isSelected ? 'party-editor-dropdown-item--selected' : ''} ${isLocked ? 'party-editor-dropdown-item--locked' : ''}`}
+                  onClick={() => handleStyleSelect(style.id)}
+                  aria-label={
+                    isLocked
+                      ? `${style.name}. Требуется пакет ${lockedTheme?.packageName}.`
+                      : style.name
+                  }
+                >
+                  <div className="party-editor-dropdown-item-content">
+                    <div className="party-editor-dropdown-item-name">{style.name}</div>
+                    <div className="party-editor-dropdown-item-description">
+                      {style.description}
+                    </div>
+                    <div className="party-editor-dropdown-item-preview">{style.preview}</div>
+                    {isLocked && lockedTheme && (
+                      <div className="party-editor-theme-lock-info">
+                        {lockedTheme.packageCode === REVOKED_CURRENT_THEME_PACKAGE_CODE
+                          ? 'Не доступна в пакетах'
+                          : `Доступно в пакете ${lockedTheme.packageName}`}
+                      </div>
+                    )}
+                  </div>
+                  {isSelected && <span className="party-editor-dropdown-item-check">✓</span>}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      {isThemeAccessLoading && (
+        <div className="party-editor-theme-access-hint">Проверяем доступные темы...</div>
+      )}
+      {themeAccessErrorMessage && (
+        <div className="party-editor-theme-access-hint party-editor-theme-access-hint--warning">
+          {themeAccessErrorMessage}
+        </div>
+      )}
+      {!isThemeAccessLoading && accessibleStyleIds.size === 0 && (
+        <div className="party-editor-theme-access-hint">Нет доступных тем в вашем тарифе.</div>
+      )}
+      {selectedLockedTheme && (
+        <div className="party-editor-theme-restricted-note">
+          Текущая тема больше не входит в ваш доступ. Вы можете сохранить как есть или переключиться
+          на доступную тему.
+        </div>
+      )}
+    </div>
+  );
+
+  const renderDanceTagsField = () =>
+    onDanceTagsChange ? (
+      <DanceTagsField
+        tags={danceTagsProp}
+        onChange={onDanceTagsChange}
+        predefinedOptions={[...PREDEFINED_DANCE_TAGS]}
+        maxTags={MAX_DANCE_TAGS}
+        maxTagLength={MAX_DANCE_TAG_LENGTH}
+      />
+    ) : null;
+
   return (
     <div className="party-editor">
-      <div className="party-editor-section">
-        <label className="party-editor-label">
-          Название вечеринки
-          <input
-            type="text"
-            className="party-editor-input"
-            value={partyName}
-            onChange={(e) => onPartyNameChange(e.target.value)}
-            placeholder="Введите название вечеринки"
-          />
-        </label>
-      </div>
-
-      <div className="party-editor-section">
-        <label className="party-editor-label">
-          Заголовок (на экране)
-          <input
-            type="text"
-            className="party-editor-input"
-            value={partyTitle}
-            onChange={(e) => onPartyTitleChange?.(e.target.value)}
-            placeholder="Если пусто — показывается название"
-          />
-        </label>
-      </div>
-
-      <div className="party-editor-section">
-        <label className="party-editor-label">
-          Подзаголовок
-          <input
-            type="text"
-            className="party-editor-input"
-            value={partySubtitle}
-            onChange={(e) => onPartySubtitleChange?.(e.target.value)}
-            placeholder="Строка под заголовком"
-          />
-        </label>
-      </div>
-
-      {onTimeZoneChange && (
-        <div className="party-editor-section">
-          <label className="party-editor-label">
-            Таймзона
-            <select
-              className="party-editor-input"
-              value={timeZone || getDefaultTimeZone()}
-              onChange={(e) => onTimeZoneChange(e.target.value)}
-            >
-              {getPopularTimeZones().map((tz) => (
-                <option key={tz.value} value={tz.value}>
-                  {tz.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      )}
-
-      <div className="party-editor-section">
-        <label className="party-editor-label">
-          Дата и время мероприятия (по местному времени выбранной таймзоны)
-          <input
-            type="datetime-local"
-            className="party-editor-input"
-            value={eventDateTime}
-            onChange={(e) => onEventDateTimeChange(e.target.value)}
-          />
-        </label>
-      </div>
-
-      {onEventEndDateTimeChange && (
-        <div className="party-editor-section">
-          <label className="party-editor-label">
-            Время окончания мероприятия (по местному времени выбранной таймзоны)
-            <input
-              type="datetime-local"
-              className="party-editor-input"
-              value={eventEndDateTime}
-              onChange={(e) => onEventEndDateTimeChange(e.target.value)}
-            />
-          </label>
-        </div>
-      )}
-
-      {onDescriptionChange && (
-        <div className="party-editor-section">
-          <label className="party-editor-label">
-            Описание
-            <textarea
-              className="party-editor-input"
-              value={description}
-              onChange={(e) => onDescriptionChange(e.target.value)}
-              placeholder="Описание вечеринки"
-              rows={3}
-            />
-          </label>
-        </div>
-      )}
-
-      {onPlaceChange && (
-        <div className="party-editor-section">
-          <label className="party-editor-label">
-            Место
-            <input
-              type="text"
-              className="party-editor-input"
-              value={place}
-              onChange={(e) => onPlaceChange(e.target.value)}
-              placeholder="Место проведения"
-            />
-          </label>
-        </div>
-      )}
-
-      {onCityChange && (
-        <div className="party-editor-section">
-          <label className="party-editor-label">
-            Город
-            <input
-              type="text"
-              className="party-editor-input"
-              value={city}
-              onChange={(e) => onCityChange(e.target.value)}
-              placeholder="Город"
-            />
-          </label>
-        </div>
-      )}
-
-      {onScheduleChange && (
-        <div className="party-editor-section">
-          <label className="party-editor-label">
-            Расписание
-            <textarea
-              className="party-editor-input"
-              value={schedule}
-              onChange={(e) => onScheduleChange(e.target.value)}
-              placeholder="Расписание мероприятия"
-              rows={3}
-            />
-          </label>
-        </div>
-      )}
-
-      {onShortDescriptionChange && (
-        <div className="party-editor-section">
-          <label className="party-editor-label">
-            Краткое описание (для карточки)
-            <textarea
-              className="party-editor-input"
-              value={shortDescription}
-              onChange={(e) =>
-                onShortDescriptionChange(e.target.value.slice(0, MAX_SHORT_DESCRIPTION_LENGTH))
-              }
-              placeholder="Краткое описание до 200 символов"
-              rows={2}
-              maxLength={MAX_SHORT_DESCRIPTION_LENGTH}
-            />
-            <span className="party-editor-char-count">
-              {shortDescription.length}/{MAX_SHORT_DESCRIPTION_LENGTH}
-            </span>
-          </label>
-        </div>
-      )}
-
-      {onExternalLinkUrlChange && onExternalLinkTextChange && (
-        <div className="party-editor-section">
-          <label className="party-editor-label">
-            Внешняя ссылка (URL)
-            <input
-              type="url"
-              className="party-editor-input"
-              value={externalLinkUrl}
-              onChange={(e) =>
-                onExternalLinkUrlChange(e.target.value.slice(0, MAX_EXTERNAL_LINK_URL_LENGTH))
-              }
-              placeholder="https://..."
-              maxLength={MAX_EXTERNAL_LINK_URL_LENGTH}
-            />
-          </label>
-          <label className="party-editor-label">
-            Текст ссылки (подпись)
-            <input
-              type="text"
-              className="party-editor-input"
-              value={externalLinkText}
-              onChange={(e) =>
-                onExternalLinkTextChange(e.target.value.slice(0, MAX_EXTERNAL_LINK_TEXT_LENGTH))
-              }
-              placeholder="Например: Сайт мероприятия"
-              maxLength={MAX_EXTERNAL_LINK_TEXT_LENGTH}
-            />
-          </label>
-        </div>
-      )}
-
-      {onDanceTagsChange && (
-        <DanceTagsField
-          tags={danceTagsProp}
-          onChange={onDanceTagsChange}
-          predefinedOptions={[...PREDEFINED_DANCE_TAGS]}
-          maxTags={MAX_DANCE_TAGS}
-          maxTagLength={MAX_DANCE_TAG_LENGTH}
-        />
-      )}
-
-      <div className="party-editor-section">
-        <label htmlFor="theme-selector" className="party-editor-label">
-          Стиль оформления
-        </label>
-        <div className="party-editor-dropdown" ref={dropdownRef}>
-          <button
-            id="theme-selector"
-            type="button"
-            className="party-editor-dropdown-button"
-            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            aria-expanded={isDropdownOpen}
-          >
-            <div className="party-editor-dropdown-button-content">
-              <div className="party-editor-dropdown-selected">
-                <span className="party-editor-dropdown-name">{selectedStyle.name}</span>
-                <span className="party-editor-dropdown-preview">{selectedStyle.preview}</span>
-                {selectedLockedTheme && (
-                  <span className="party-editor-theme-status-badge">Ограничен доступ</span>
-                )}
-              </div>
-              <span className="party-editor-dropdown-arrow">{isDropdownOpen ? '▲' : '▼'}</span>
-            </div>
-          </button>
-          {isDropdownOpen && (
-            <div className="party-editor-dropdown-menu">
-              {sortedStylesForDropdown.map((style) => {
-                const lockedTheme = lockedThemeMap.get(style.id);
-                const isLocked = Boolean(lockedTheme);
-                const isSelected = themeId === style.id;
-                return (
-                  <button
-                    key={style.id}
-                    type="button"
-                    className={`party-editor-dropdown-item ${isSelected ? 'party-editor-dropdown-item--selected' : ''} ${isLocked ? 'party-editor-dropdown-item--locked' : ''}`}
-                    onClick={() => handleStyleSelect(style.id)}
-                    aria-label={
-                      isLocked
-                        ? `${style.name}. Требуется пакет ${lockedTheme?.packageName}.`
-                        : style.name
-                    }
-                  >
-                    <div className="party-editor-dropdown-item-content">
-                      <div className="party-editor-dropdown-item-name">{style.name}</div>
-                      <div className="party-editor-dropdown-item-description">
-                        {style.description}
-                      </div>
-                      <div className="party-editor-dropdown-item-preview">{style.preview}</div>
-                      {isLocked && lockedTheme && (
-                        <div className="party-editor-theme-lock-info">
-                          {lockedTheme.packageCode === REVOKED_CURRENT_THEME_PACKAGE_CODE
-                            ? 'Не доступна в пакетах'
-                            : `Доступно в пакете ${lockedTheme.packageName}`}
-                        </div>
-                      )}
-                    </div>
-                    {isSelected && <span className="party-editor-dropdown-item-check">✓</span>}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
-        {isThemeAccessLoading && (
-          <div className="party-editor-theme-access-hint">Проверяем доступные темы...</div>
-        )}
-        {themeAccessErrorMessage && (
-          <div className="party-editor-theme-access-hint party-editor-theme-access-hint--warning">
-            {themeAccessErrorMessage}
-          </div>
-        )}
-        {!isThemeAccessLoading && accessibleStyleIds.size === 0 && (
-          <div className="party-editor-theme-access-hint">Нет доступных тем в вашем тарифе.</div>
-        )}
-        {selectedLockedTheme && (
-          <div className="party-editor-theme-restricted-note">
-            Текущая тема больше не входит в ваш доступ. Вы можете сохранить как есть или
-            переключиться на доступную тему.
-          </div>
-        )}
-      </div>
-
-      {renderCustomizationOptions()}
-
-      {linkedParty && partyLifecycleState && onLifecycleTransition && (
-        <PartyLifecycleControls
+      <div className="party-editor-scroll">
+        <PartyEditorFormBody
+          partyName={partyName}
+          partyTitle={partyTitle}
+          partySubtitle={partySubtitle}
+          eventDateTime={eventDateTime}
+          eventEndDateTime={eventEndDateTime}
+          description={description}
+          place={place}
+          city={city}
+          schedule={schedule}
+          timeZone={timeZone}
+          shortDescription={shortDescription}
+          externalLinkUrl={externalLinkUrl}
+          externalLinkText={externalLinkText}
+          danceTags={danceTagsProp}
+          onPartyNameChange={onPartyNameChange}
+          onPartyTitleChange={onPartyTitleChange}
+          onPartySubtitleChange={onPartySubtitleChange}
+          onEventDateTimeChange={onEventDateTimeChange}
+          onEventEndDateTimeChange={onEventEndDateTimeChange}
+          onDescriptionChange={onDescriptionChange}
+          onPlaceChange={onPlaceChange}
+          onCityChange={onCityChange}
+          onScheduleChange={onScheduleChange}
+          onTimeZoneChange={onTimeZoneChange}
+          onShortDescriptionChange={onShortDescriptionChange}
+          onExternalLinkUrlChange={onExternalLinkUrlChange}
+          onExternalLinkTextChange={onExternalLinkTextChange}
+          onDanceTagsChange={onDanceTagsChange}
+          partyTrackDisplay={partyTrackDisplay}
+          onPartyTrackDisplayChange={onPartyTrackDisplayChange}
+          linkedParty={linkedParty}
           partyLifecycleState={partyLifecycleState}
-          isTransitioning={isTransitioningLifecycle}
-          disabled={isCreating || isPublishing}
-          onTransition={onLifecycleTransition}
+          isTransitioningLifecycle={isTransitioningLifecycle}
+          onLifecycleTransition={onLifecycleTransition}
+          isCreating={isCreating}
+          isPublishing={isPublishing}
+          serverError={serverError}
+          isCheckingParty={isCheckingParty}
+          onCopyUrl={onCopyUrl}
+          onRetry={onRetry}
+          displayParty={displayParty}
+          renderThemeSection={renderThemeSection}
+          renderDanceTagsField={renderDanceTagsField}
+          renderCustomization={renderCustomizationOptions}
+          onCreateParty={onCreateParty}
+          onPublish={onPublish}
+          onOpenLinkParty={onOpenLinkParty}
+          isAuthenticated={isAuthenticated}
         />
-      )}
-
-      <div className="party-editor-actions">
-        {onPublish && (
-          <button
-            className="party-editor-button party-editor-button-primary"
-            onClick={onPublish}
-            disabled={isCreating || isPublishing}
-            type="button"
-          >
-            {isPublishing || isCreating
-              ? 'Публикация...'
-              : linkedParty
-                ? 'Опубликовать изменения'
-                : 'Опубликовать'}
-          </button>
-        )}
-        <button
-          className="party-editor-button party-editor-button-secondary"
-          onClick={onCreateParty}
-          disabled={!isAuthenticated || isCreating || !partyName.trim()}
-          type="button"
-          title={!isAuthenticated ? 'Требуется авторизация' : undefined}
-        >
-          {isCreating ? 'Создание...' : 'Создать вечеринку'}
-        </button>
-        {onOpenLinkParty && isAuthenticated && (
-          <button
-            className="party-editor-button party-editor-button-secondary"
-            onClick={onOpenLinkParty}
-            type="button"
-            title="Привязать текущий плейлист к вечеринке, созданной на сервере"
-          >
-            Привязать к вечеринке
-          </button>
-        )}
       </div>
-
-      {isCheckingParty && (
-        <div className="party-editor-checking">
-          <div className="party-editor-checking-message">Проверка соединения с сервером...</div>
-        </div>
-      )}
-
-      {serverError && !linkedParty && !isCheckingParty && (
-        <div className="party-editor-error">
-          <div className="party-editor-error-header">
-            <strong className="party-editor-error-title">Ошибка подключения</strong>
-          </div>
-          <div className="party-editor-error-message">
-            <p>{serverError}</p>
-            <p className="party-editor-error-hint">Убедитесь, что сервер запущен и доступен.</p>
-          </div>
-          {onRetry && (
-            <div className="party-editor-error-actions">
-              <button
-                className="action-button party-editor-error-retry-button"
-                onClick={onRetry}
-                type="button"
-                disabled={isCheckingParty}
-              >
-                Переподключиться
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {displayParty && (
-        <div className="party-editor-party-block">
-          <div className="party-editor-party-block-header">
-            <span className="party-editor-party-block-icon">🔗</span>
-            <span className="party-editor-party-block-title">Связано с вечеринкой</span>
-          </div>
-          <div className="party-editor-party-block-info">
-            <div className="party-editor-party-block-code">
-              <strong>Код:</strong> {displayParty.shortCode}
-            </div>
-            {displayParty.url && (
-              <a
-                href={displayParty.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="party-editor-linked-party-link"
-              >
-                Открыть в браузере →
-              </a>
-            )}
-          </div>
-          <div className="party-editor-url-section">
-            <label className="party-editor-label">
-              URL вечеринки
-              <div className="party-editor-url-group">
-                <input
-                  type="text"
-                  readOnly
-                  value={displayParty.url ?? ''}
-                  className="input-base party-editor-url-input"
-                />
-                <button
-                  className="action-button party-editor-url-button"
-                  onClick={onCopyUrl}
-                  type="button"
-                >
-                  Копировать
-                </button>
-              </div>
-            </label>
-          </div>
-          <div className="party-editor-info">
-            <p className="party-editor-info-text">
-              Плеер подключается к серверу по привязанной вечеринке. Статус соединения отображается
-              в плеере.
-            </p>
-          </div>
-        </div>
-      )}
 
       {lockedThemeModal && (
         <div className="party-editor-locked-theme-modal-overlay" role="dialog" aria-modal="true">

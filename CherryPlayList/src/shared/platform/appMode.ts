@@ -7,12 +7,13 @@ export function getAppMode(): AppMode {
     return fromPlatform;
   }
 
-  if (import.meta.env.VITE_APP_MODE === 'demo') {
-    return 'demo';
-  }
-
   if (typeof window !== 'undefined' && typeof window.api !== 'undefined') {
     return 'electron';
+  }
+
+  // Pre-bootstrap: browser without preload bridge is web demo; Node/tests without window stay electron.
+  if (typeof window !== 'undefined') {
+    return 'demo';
   }
 
   return 'electron';
@@ -24,9 +25,5 @@ export function isNativePlatformAvailable(): boolean {
     return getAppMode() === 'electron';
   }
 
-  return (
-    import.meta.env.VITE_APP_MODE !== 'demo' &&
-    typeof window !== 'undefined' &&
-    typeof window.api !== 'undefined'
-  );
+  return typeof window !== 'undefined' && typeof window.api !== 'undefined';
 }

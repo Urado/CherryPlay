@@ -8,6 +8,7 @@ import {
   AIMP_WORKSPACE_ID,
   DEFAULT_PLAYLIST_WORKSPACE_ID,
   DEFAULT_PLAYER_WORKSPACE_ID,
+  PARTY_DISPLAY_WORKSPACE_ID,
   PARTY_WORKSPACE_ID,
   generateWorkspaceId,
 } from '../../core/constants/workspace';
@@ -504,12 +505,14 @@ function createPlayerLayout(): Layout {
  * Создает layout для party workspace
  * Структура:
  * - Root (horizontal)
- *   - Player workspace (60%) - слева плеер
- *   - Party workspace (40%) - справа создание вечеринки с превью
+ *   - Player workspace (55%) — слева плеер
+ *   - Vertical (45%): Party editor + Party display preview
  */
 function createPartyLayout(): Layout {
   const playerZoneId = uuidv4();
   const partyZoneId = uuidv4();
+  const partyDisplayZoneId = uuidv4();
+  const partyStackId = uuidv4();
   const rootContainerId = uuidv4();
 
   return {
@@ -523,17 +526,32 @@ function createPartyLayout(): Layout {
           type: 'workspace',
           workspaceId: DEFAULT_PLAYER_WORKSPACE_ID,
           workspaceType: 'player',
-          size: 60,
+          size: 55,
         },
         {
-          id: partyZoneId,
-          type: 'workspace',
-          workspaceId: PARTY_WORKSPACE_ID,
-          workspaceType: 'party',
-          size: 40,
+          id: partyStackId,
+          type: 'container',
+          direction: 'vertical',
+          zones: [
+            {
+              id: partyZoneId,
+              type: 'workspace',
+              workspaceId: PARTY_WORKSPACE_ID,
+              workspaceType: 'party',
+              size: 50,
+            },
+            {
+              id: partyDisplayZoneId,
+              type: 'workspace',
+              workspaceId: PARTY_DISPLAY_WORKSPACE_ID,
+              workspaceType: 'partyDisplay',
+              size: 50,
+            },
+          ],
+          sizes: [50, 50],
         },
       ],
-      sizes: [60, 40],
+      sizes: [55, 45],
     },
     version: 1,
   };
@@ -542,6 +560,8 @@ function createPartyLayout(): Layout {
 function createAimpPartyLayout(): Layout {
   const aimpZoneId = uuidv4();
   const partyZoneId = uuidv4();
+  const partyDisplayZoneId = uuidv4();
+  const partyStackId = uuidv4();
   const rootContainerId = uuidv4();
 
   return {
@@ -555,17 +575,32 @@ function createAimpPartyLayout(): Layout {
           type: 'workspace',
           workspaceId: AIMP_WORKSPACE_ID,
           workspaceType: 'aimp',
-          size: 60,
+          size: 55,
         },
         {
-          id: partyZoneId,
-          type: 'workspace',
-          workspaceId: PARTY_WORKSPACE_ID,
-          workspaceType: 'party',
-          size: 40,
+          id: partyStackId,
+          type: 'container',
+          direction: 'vertical',
+          zones: [
+            {
+              id: partyZoneId,
+              type: 'workspace',
+              workspaceId: PARTY_WORKSPACE_ID,
+              workspaceType: 'party',
+              size: 50,
+            },
+            {
+              id: partyDisplayZoneId,
+              type: 'workspace',
+              workspaceId: PARTY_DISPLAY_WORKSPACE_ID,
+              workspaceType: 'partyDisplay',
+              size: 50,
+            },
+          ],
+          sizes: [50, 50],
         },
       ],
-      sizes: [60, 40],
+      sizes: [55, 45],
     },
     version: 1,
   };

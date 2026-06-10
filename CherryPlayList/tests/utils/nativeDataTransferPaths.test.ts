@@ -1,5 +1,6 @@
 /// <reference types="jest" />
 
+import { resetPlatformForTests, setPlatform } from '../../src/shared/platform/platformContext';
 import {
   classifyNativePathsWithStat,
   collectNativePathsFromDataTransfer,
@@ -58,12 +59,23 @@ describe('nativeDataTransferPaths', () => {
     expect(getPathForFileInRenderer(f)).toBe('E:/a.mp3');
   });
 
-  it('getPathForFileInRenderer uses window.api.getPathForFile when present', () => {
-    (window as unknown as { api: { getPathForFile: (f: File) => string } }).api = {
-      getPathForFile: (file: File) => `R:/${file.name}`,
-    };
-    const f = new File([''], 'a.mp3');
-    expect(getPathForFileInRenderer(f)).toBe('R:/a.mp3');
+  it('getPathForFileInRenderer uses platform.getPathForFile when initialized', () => {
+    setPlatform(
+      {
+        getPathForFile: (file: File) => `R:/${file.name}`,
+        invoke: jest.fn(),
+        on: jest.fn(() => () => undefined),
+        aimp: {} as import('../../src/shared/platform/types').PlatformAimpApi,
+      },
+      'electron',
+    );
+
+    try {
+      const f = new File([''], 'a.mp3');
+      expect(getPathForFileInRenderer(f)).toBe('R:/a.mp3');
+    } finally {
+      resetPlatformForTests();
+    }
   });
 
   it('classifyNativePathsWithStat splits files and directories', async () => {

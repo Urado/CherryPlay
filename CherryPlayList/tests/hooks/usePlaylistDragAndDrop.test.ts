@@ -394,11 +394,20 @@ describe('usePlaylistDragAndDrop', () => {
     expect(options.onError).toHaveBeenCalled();
   });
 
-  it('uses window.api.getPathForFile when File has no legacy .path', async () => {
+  it('uses platform.getPathForFile when File has no legacy .path', async () => {
+    const { setPlatform, resetPlatformForTests } =
+      await import('../../src/shared/platform/platformContext');
     const getPathForFile = jest.fn().mockReturnValue('C:/from-preload/track.mp3');
-    (window as unknown as { api: { getPathForFile: (f: File) => string } }).api = {
-      getPathForFile,
-    };
+
+    setPlatform(
+      {
+        getPathForFile,
+        invoke: jest.fn(),
+        on: jest.fn(() => () => undefined),
+        aimp: {} as import('../../src/shared/platform/types').PlatformAimpApi,
+      },
+      'electron',
+    );
 
     try {
       const { result, options } = renderUsePlaylistDragAndDrop();
@@ -420,7 +429,7 @@ describe('usePlaylistDragAndDrop', () => {
         expect.any(Number),
       );
     } finally {
-      delete (window as unknown as { api?: unknown }).api;
+      resetPlatformForTests();
     }
   });
 

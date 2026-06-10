@@ -66,7 +66,7 @@ cross-env VITE_APP_MODE=demo VITE_API_URL=http://localhost:5000 npm run dev:web
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Electron / preload**     | Нет `window.api`; весь IPC идёт через `WebDemoPlatform`                                                                                                    |
 | **Сохранение проекта**     | `project:save`, `project:savePortableAs` и пункты Save в меню — **«Не доступно в демо»** (нет записи проекта в localStorage и нет обхода через скачивание) |
-| **Реальное аудио**         | `audio:getDuration`, `audio:getFileSource`; превью/демо-плеер — **«Не доступно в демо»**, без воспроизведения файлов с диска                               |
+| **Реальное аудио**         | `audio:getDuration`, `audio:getFileUrl`; превью/демо-плеер — **«Не доступно в демо»**, без воспроизведения файлов с диска (нет `cherryplay-audio://` в браузере) |
 | **Коллекции (Collection)** | UI коллекции работает; **экспорт в JSON**, **копирование треков в папку**, **импорт JSON** — **«Не доступно в демо»** (`collectionPersistenceService`)     |
 | **AIMP**                   | Workspace AIMP — заглушка; `AimpIntegrationController` не монтируется; пресет layout с AIMP скрыт                                                          |
 | **Вечеринка / Party**      | UI на фикстурах `demoPartyFixture` (вечеринка `DEMODK`); HTTP/SignalR к серверу нет                                                                        |

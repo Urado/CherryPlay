@@ -1,5 +1,5 @@
-let demoServerUrl =
-  (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) || 'http://localhost:5000';
+/** Default until web demo bootstrap or config:setServerUrl updates it. */
+let demoServerUrl = 'http://localhost:5000';
 
 /** Demo defaults applied on bootstrap (see demoReset / bootstrap). */
 export const DEMO_DEFAULT_ENABLE_STREAMING = true;

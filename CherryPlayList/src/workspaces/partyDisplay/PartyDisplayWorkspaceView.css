@@ -1,0 +1,35 @@
+.party-display-workspace {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-primary, #ffffff);
+}
+
+.party-display-workspace__title {
+  padding: 10px 12px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  border-bottom: 1px solid var(--ui-border);
+  background: var(--bg-secondary);
+  flex-shrink: 0;
+  color: var(--text-secondary);
+}
+
+.party-display-workspace--disabled {
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.party-display-workspace__disabled-message p {
+  margin: 0 0 8px;
+  color: var(--text-secondary, #666666);
+}
+
+.party-display-workspace__disabled-message p:first-child {
+  font-weight: 600;
+  color: var(--text-primary, #000000);
+}

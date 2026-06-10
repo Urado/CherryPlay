@@ -7,6 +7,8 @@ import './PartyTrackDisplaySection.css';
 export interface PartyTrackDisplaySectionProps {
   value: PartyTrackDisplaySettings;
   onChange: (next: PartyTrackDisplaySettings) => void;
+  /** Без собственной рамки — внутри группы PartyEditor */
+  embedded?: boolean;
 }
 
 /**
@@ -16,12 +18,18 @@ export interface PartyTrackDisplaySectionProps {
 export const PartyTrackDisplaySection: React.FC<PartyTrackDisplaySectionProps> = ({
   value,
   onChange,
+  embedded = false,
 }) => {
   return (
-    <section className="party-track-display-section" aria-labelledby="party-track-display-heading">
-      <h3 id="party-track-display-heading" className="party-track-display-section__title">
-        Отображение треков
-      </h3>
+    <section
+      className={`party-track-display-section${embedded ? ' party-track-display-section--embedded' : ''}`}
+      aria-labelledby={embedded ? undefined : 'party-track-display-heading'}
+    >
+      {!embedded && (
+        <h3 id="party-track-display-heading" className="party-track-display-section__title">
+          Отображение треков
+        </h3>
+      )}
       <p className="party-track-display-section__hint">
         Учитывается в превью и в именах треков при публикации плейлиста на сервер. Файлы и проект не
         переименовываются.

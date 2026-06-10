@@ -1,5 +1,6 @@
 import { DEMO_DEFAULT_ENABLE_STREAMING } from '../platform/fixtures/demoConfig';
 import { DEMO_MUSIC_ROOT } from '../platform/fixtures/fileBrowserTree';
+import { usePartyPreviewDraftStore } from '../stores/partyPreviewDraftStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useSettingsStore } from '../stores/settingsStore';
 
@@ -20,6 +21,12 @@ export function applyDemoStoreDefaults(): void {
   const project = useProjectStore.getState();
   project.setLinkedParty(DEMO_LINKED_PARTY);
   project.setPartyThemeId('cyberpunk');
+  usePartyPreviewDraftStore.getState().setDraft({
+    partyName: 'Demo Party',
+    partyTitle: 'Веб-демо вечеринка',
+    partySubtitle: '',
+    themeId: 'cyberpunk',
+  });
   useSettingsStore.setState({
     exportPath: '',
     lastOpenedPlaylist: '',

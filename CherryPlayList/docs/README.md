@@ -9,6 +9,7 @@
 - **[TECHNICAL.md](../TECHNICAL.md)** — техническая документация: стек, архитектура, структура проекта, IPC, хранение данных, интеграция с сервером и вебом.
 - **[README.md](../README.md)** — описание проекта, основные функции, установка и запуск.
 - **[web-demo.md](web-demo.md)** — веб-демо в браузере (`dev:web`, `dev:web:project`), ограничения режима.
+- **[android-capacitor-brief.md](android-capacitor-brief.md)** — бриф порта CherryPlayList на Android (Capacitor).
 
 ---
 

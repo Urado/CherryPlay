@@ -18,8 +18,8 @@ const LAYOUT_PRESET_SIGNATURES: Record<LayoutPreset, string> = {
   'collections-vertical':
     'horizontal(workspace:playlist,vertical(workspace:collection,workspace:collection),workspace:fileBrowser)',
   player: 'horizontal(workspace:player,workspace:fileBrowser)',
-  party: 'horizontal(workspace:player,workspace:party)',
-  'aimp-party': 'horizontal(workspace:aimp,workspace:party)',
+  party: 'horizontal(workspace:player,vertical(workspace:party,workspace:partyDisplay))',
+  'aimp-party': 'horizontal(workspace:aimp,vertical(workspace:party,workspace:partyDisplay))',
 };
 
 export function getLayoutPresetFromLayout(layout: Layout): LayoutPreset | null {

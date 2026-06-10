@@ -17,6 +17,9 @@ export const DEFAULT_PLAYER_WORKSPACE_ID: WorkspaceId = 'default-player-workspac
 // ID для party workspace
 export const PARTY_WORKSPACE_ID: WorkspaceId = 'party-workspace';
 
+// ID для party display (превью вечеринки в браузере)
+export const PARTY_DISPLAY_WORKSPACE_ID: WorkspaceId = 'party-display-workspace';
+
 // ID для AIMP workspace
 export const AIMP_WORKSPACE_ID: WorkspaceId = 'aimp-workspace';
 
@@ -24,6 +27,7 @@ const workspaceTypeRegistry = new Map<WorkspaceId, WorkspaceType>();
 workspaceTypeRegistry.set(DEFAULT_PLAYLIST_WORKSPACE_ID, 'playlist');
 workspaceTypeRegistry.set(DEFAULT_PLAYER_WORKSPACE_ID, 'player');
 workspaceTypeRegistry.set(PARTY_WORKSPACE_ID, 'party');
+workspaceTypeRegistry.set(PARTY_DISPLAY_WORKSPACE_ID, 'partyDisplay');
 workspaceTypeRegistry.set(AIMP_WORKSPACE_ID, 'aimp');
 
 /**

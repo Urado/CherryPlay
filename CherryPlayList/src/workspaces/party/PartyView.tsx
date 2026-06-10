@@ -1,11 +1,8 @@
 import {
-  PlaybackState,
   partyThemes,
   type PartyThemeId,
-  type CustomizationSettings,
   getDefaultCustomizationSettings,
   isValidPartyTheme,
-  normalizeBasicThemePaletteSettings,
   convertUtcToLocalDateTime,
   convertLocalDateTimeToUtc,
   getDefaultTimeZone,
@@ -15,7 +12,6 @@ import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 
 import { WorkspaceId } from '@core/types/workspace';
 import { Spinner } from '@shared/components';
-import { normalizeTrackKeyForComparison } from '@shared/contracts/aimp';
 import { getAppMode, getPlatform, isPlatformInitialized } from '@shared/platform';
 import { authService } from '@shared/services/authService';
 import {
@@ -31,26 +27,19 @@ import {
   useAuthStore,
   useAimpStore,
   useProjectStore,
-  usePlayerAudioStore,
+  usePartyPreviewDraftStore,
   useSettingsStore,
   useUIStore,
 } from '@shared/stores';
 import {
-  convertToComponentPlayerItems,
-  calculatePartyTotalDuration,
-  countTotalTracks,
-  canUseAimpLiveSnapshots,
   convertAimpPlaylistForApi,
   convertPlaylistForApi,
-  createAimpPlaybackStateDto,
-  applyPartyTrackDisplayToComponentPlaylist,
   sanitizeExternalUrl,
 } from '@shared/utils';
 import { setAuthSessionToken } from '@shared/utils/authSession';
 
 import { PartyEditor } from './components/PartyEditor';
-import { PartyTrackDisplaySection } from './components/PartyTrackDisplaySection';
-import { PartyPreview } from './PartyPreview';
+import { resolveLoadedCustomizationSettings } from './utils/partyPreviewDraftUtils';
 import './PartyView.css';
 
 const RECONNECT_INTERVAL_MS = 60_000;
@@ -108,32 +97,6 @@ interface ThemeEntitlementModalState {
 const REVOKED_THEME_PACKAGE_CODE = 'revoked-current-theme';
 const REVOKED_THEME_PACKAGE_NAME = 'Не доступна в пакетах';
 
-function resolveLoadedCustomizationSettings(
-  resolvedThemeId: PartyThemeId,
-  customizationSettings: Record<string, unknown> | undefined,
-): Record<string, unknown> {
-  const defaults = getDefaultCustomizationSettings(resolvedThemeId);
-  const hasMeaningful =
-    customizationSettings &&
-    typeof customizationSettings === 'object' &&
-    !Array.isArray(customizationSettings) &&
-    Object.keys(customizationSettings).length > 0;
-
-  if (!hasMeaningful) {
-    return defaults as Record<string, unknown>;
-  }
-
-  const raw = customizationSettings as Record<string, unknown>;
-  if (resolvedThemeId === 'basic') {
-    return normalizeBasicThemePaletteSettings({
-      ...defaults,
-      ...raw,
-    }) as Record<string, unknown>;
-  }
-
-  return { ...defaults, ...raw } as Record<string, unknown>;
-}
-
 export const PartyView: React.FC<PartyViewProps> = ({
   workspaceId: _workspaceId,
   zoneId: _zoneId,
@@ -153,30 +116,6 @@ export const PartyView: React.FC<PartyViewProps> = ({
   const setPartyCustomizationSettingsInMeta = useProjectStore(
     (state) => state.setPartyCustomizationSettings,
   );
-
-  const sessionState = useProjectStore((state) => state.sessionState);
-  const { mode, currentTrackId, playedTrackIds, disabledTrackIds, disabledGroupIds } = useMemo(
-    () => ({
-      mode: sessionState.mode,
-      currentTrackId: sessionState.currentTrackId,
-      playedTrackIds: sessionState.playedTrackIds,
-      disabledTrackIds: sessionState.disabledTrackIds,
-      disabledGroupIds: sessionState.disabledGroupIds,
-    }),
-    [sessionState],
-  );
-
-  const {
-    status: audioStatus,
-    position: audioPosition,
-    duration: audioDuration,
-    volume: audioVolume,
-  } = usePlayerAudioStore((state) => ({
-    status: state.status,
-    position: state.position,
-    duration: state.duration,
-    volume: state.volume,
-  }));
 
   const [partyName, setPartyName] = useState('');
   const [partyTitle, setPartyTitle] = useState('');
@@ -329,104 +268,15 @@ export const PartyView: React.FC<PartyViewProps> = ({
     }
   }, [meta.partyThemeId, meta.partyCustomizationSettings]);
 
-  const componentItems = useMemo(() => {
-    const converted = convertToComponentPlayerItems(items);
-    const removePath = (items: typeof converted): typeof converted => {
-      return items.map((item) => {
-        if (item.type === 'track') {
-          const { path: _path, ...trackWithoutPath } = item;
-          return trackWithoutPath;
-        } else if (item.type === 'group' && item.items) {
-          return {
-            ...item,
-            items: removePath(item.items),
-          };
-        }
-        return item;
-      });
-    };
-    return removePath(converted);
-  }, [items]);
-
-  const playlistData = useMemo(() => {
-    if (
-      streamingSource === 'aimp' &&
-      aimpBridgeState.playlistSnapshot &&
-      aimpBridgeState.playlistSnapshot.tracks.length > 0
-    ) {
-      const aimpPlaylist = convertAimpPlaylistForApi(aimpBridgeState.playlistSnapshot);
-      return {
-        items: aimpPlaylist.items,
-        totalDuration: aimpPlaylist.totalDuration,
-        totalTracks: aimpPlaylist.totalTracks,
-      };
-    }
-    return {
-      items: componentItems,
-      totalDuration: calculatePartyTotalDuration(items),
-      totalTracks: countTotalTracks(items),
-    };
-  }, [streamingSource, aimpBridgeState.playlistSnapshot, componentItems, items]);
-
-  const previewPlaylistData = useMemo(
-    () => ({
-      ...playlistData,
-      items: applyPartyTrackDisplayToComponentPlaylist(playlistData.items, partyTrackDisplay),
-    }),
-    [playlistData, partyTrackDisplay],
-  );
-
-  const playbackState: PlaybackState | null = useMemo(() => {
-    if (
-      streamingSource === 'aimp' &&
-      aimpBridgeState.liveStreamStarted &&
-      canUseAimpLiveSnapshots(aimpBridgeState)
-    ) {
-      const dto = createAimpPlaybackStateDto(aimpBridgeState) as PlaybackState;
-      const resolvedCurrentTrackId =
-        dto.currentTrackId && aimpBridgeState.playlistSnapshot
-          ? (() => {
-              const normalized = normalizeTrackKeyForComparison(dto.currentTrackId!);
-              const match = aimpBridgeState.playlistSnapshot!.tracks.find(
-                (t) => normalizeTrackKeyForComparison(t.trackKey) === normalized,
-              );
-              return match ? match.trackKey : dto.currentTrackId;
-            })()
-          : dto.currentTrackId;
-      return { ...dto, currentTrackId: resolvedCurrentTrackId };
-    }
-    if (mode !== 'session') {
-      return null;
-    }
-
-    return {
-      currentTrackId,
-      status: audioStatus,
-      position: audioPosition,
-      duration: audioDuration,
-      volume: audioVolume,
-      mode: 'session',
-      playedTrackIds,
-      disabledTrackIds,
-      disabledGroupIds,
-      lastUpdatedAt: new Date().toISOString(),
-    };
-  }, [
-    streamingSource,
-    aimpBridgeState.liveStreamStarted,
-    aimpBridgeState.playlistSnapshot,
-    aimpBridgeState.playbackSnapshot,
-    aimpBridgeState.connection.phase,
-    mode,
-    currentTrackId,
-    audioStatus,
-    audioPosition,
-    audioDuration,
-    audioVolume,
-    playedTrackIds,
-    disabledTrackIds,
-    disabledGroupIds,
-  ]);
+  useEffect(() => {
+    usePartyPreviewDraftStore.getState().setDraft({
+      partyName,
+      partyTitle,
+      partySubtitle,
+      themeId,
+      customizationSettings,
+    });
+  }, [partyName, partyTitle, partySubtitle, themeId, customizationSettings]);
 
   const stopReconnectTimer = useCallback(() => {
     if (reconnectIntervalRef.current !== null) {
@@ -1153,17 +1003,11 @@ export const PartyView: React.FC<PartyViewProps> = ({
           )}
         </div>
       )}
-      <div className="party-view-header">
-        <h2>Создание вечеринки</h2>
-      </div>
-
       <div className="party-view-content">
-        <div className="party-view-editor">
-          <PartyTrackDisplaySection
-            value={partyTrackDisplay}
-            onChange={setPartyTrackDisplaySettings}
-          />
+        <div className="party-view-editor party-view-editor--full">
           <PartyEditor
+            partyTrackDisplay={partyTrackDisplay}
+            onPartyTrackDisplayChange={setPartyTrackDisplaySettings}
             partyName={partyName}
             partyTitle={partyTitle}
             partySubtitle={partySubtitle}
@@ -1229,18 +1073,6 @@ export const PartyView: React.FC<PartyViewProps> = ({
             partyLifecycleState={partyLifecycleState}
             isTransitioningLifecycle={isTransitioningLifecycle}
             onLifecycleTransition={(target) => void handleLifecycleTransition(target)}
-          />
-        </div>
-
-        <div className="party-view-preview">
-          <h3>Превью (как будет выглядеть в браузере)</h3>
-          <PartyPreview
-            playlist={previewPlaylistData}
-            themeId={themeId}
-            customizationSettings={customizationSettings as CustomizationSettings<PartyThemeId>}
-            playbackState={playbackState}
-            partyName={partyTitle.trim() || partyName || 'Превью вечеринки'}
-            subtitle={partySubtitle.trim() || undefined}
           />
         </div>
       </div>
