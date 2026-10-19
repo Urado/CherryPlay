@@ -6,16 +6,17 @@ import type {
   ProjectTrackSettings,
 } from '@core/types/project';
 import type { AimpPlaylistSnapshotDto } from '@shared/contracts/aimp';
-import { convertAimpPlaylistForApi, convertPlaylistForApi } from '@shared/utils';
+import { convertAimpPlaylistForApi } from '@shared/utils/aimpStreamingAdapter';
+import { convertPlaylistForApi } from '@shared/utils/partyUtils';
 
 import type { PlaylistForApiPayload } from './PlaybackBroadcastSource';
 
 export type PartyPlaylistSource = 'aimp' | 'project';
 
-export function resolvePlaylistSource(params: {
+export const resolvePlaylistSource = (params: {
   streamingSource: string;
   aimpPlaylistSnapshot: AimpPlaylistSnapshotDto | null;
-}): PartyPlaylistSource {
+}): PartyPlaylistSource => {
   if (
     params.streamingSource === 'aimp' &&
     params.aimpPlaylistSnapshot != null &&
@@ -24,9 +25,9 @@ export function resolvePlaylistSource(params: {
     return 'aimp';
   }
   return 'project';
-}
+};
 
-export function buildPlaylistForApiPayload(params: {
+export const buildPlaylistForApiPayload = (params: {
   streamingSource: string;
   aimpPlaylistSnapshot: AimpPlaylistSnapshotDto | null;
   items: ProjectItem[];
@@ -37,7 +38,7 @@ export function buildPlaylistForApiPayload(params: {
   getItemPath?: (trackId: string) => string[];
   findItemById?: (id: string) => ProjectItem | null;
   isTrackDisabled?: (trackId: string) => boolean;
-}): PlaylistForApiPayload {
+}): PlaylistForApiPayload => {
   const {
     streamingSource,
     aimpPlaylistSnapshot,
@@ -64,4 +65,4 @@ export function buildPlaylistForApiPayload(params: {
     findItemById,
     isTrackDisabled,
   });
-}
+};
