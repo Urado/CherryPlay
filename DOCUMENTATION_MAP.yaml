@@ -3,15 +3,17 @@
 # Обновляйте при добавлении или перемещении .md файлов.
 
 version: "1.0"
-updated: "2026-10-25"
+updated: "2026-11-09"
 summary:
-  total_md_files: 117
-  project_documentation: 89
+  total_md_files: 126
+  project_documentation: 98
   not_project_documentation: 28
 
 # Точки входа — с чего начинать чтение по типу задачи
 entry_points:
   overview: README.md
+  architecture_designs: architecture/README.md
+  library_domain: architecture/Library/README.md
   dev_setup: DEV_SETUP.md
   quick_start: QUICK_START.md
   contracts_api: CONTRACTS.md
@@ -31,11 +33,34 @@ entry_points:
   add_theme: ADDING_THEME.md
 
 # ─────────────────────────────────────────────────────────────────────────────
-# ПРОЕКТНАЯ ДОКУМЕНТАЦИЯ (89 файлов)
+# ПРОЕКТНАЯ ДОКУМЕНТАЦИЯ (98 файлов)
 # Архитектура, контракты, setup, модули, ops — источник правды для разработки.
 # ─────────────────────────────────────────────────────────────────────────────
 
 project_documentation:
+  architecture_designs:
+    description: "Проекты доменных моделей и архитектуры; статусы решений указаны в документах"
+    hub: architecture/README.md
+    files:
+      - path: architecture/README.md
+        title: "Оглавление архитектурных проработок"
+      - path: architecture/Library/README.md
+        title: "Домен Library — цель, статусы и навигация"
+      - path: architecture/Library/glossary.md
+        title: "Library — словарь предметной области"
+      - path: architecture/Library/domain.md
+        title: "Library — границы, модель и инварианты"
+      - path: architecture/Library/folders-and-duplicates.md
+        title: "Library — папки, теги, файловые экземпляры, дубли и версии"
+      - path: architecture/Library/scenarios.md
+        title: "Library — сценарии и критерии приёмки"
+      - path: architecture/Library/application-architecture.md
+        title: "Library — слои, тонкие компоненты и сторы, интеграции"
+      - path: architecture/Library/storage-and-sync.md
+        title: "Library — хранение, восстановление и синхронизация"
+      - path: architecture/Library/decisions.md
+        title: "Library — подтверждённые решения, предложения и открытые вопросы"
+
   monorepo_root:
     description: "Общая документация монорепозитория — старт, окружение, контракты, планы"
     hub: README.md
