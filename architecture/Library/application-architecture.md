@@ -59,6 +59,8 @@ DDD здесь допускает типы и чистые функции вме
 
 Ниже приведены рабочие имена, а не утверждённый программный API.
 
+Цели пользователя описаны в [user stories](user-stories.md). Связь этих целей с командами, запросами, доменными правилами и границами сохранения раскрыта в [use cases](use-cases.md).
+
 Команды: `ImportSelection`, `AssignTag`, `RemoveTag`, `SetBpm`, `ResolveDuplicateGroup`, `EnsureFileInFolder`, `ResolveSyncConflict`. Команда несёт конкретное намерение и нужные идентификаторы; произвольная запись полей через универсальный UI-setter не обходит правила домена.
 
 Запросы: `SearchCatalog`, `GetFolderContents`, `GetTrackDetails`, `GetDuplicateCandidates`, `GetOperationStatus`. Поиск использует локальные индексы и модель чтения, не загружая полные агрегаты для каждой строки результата.

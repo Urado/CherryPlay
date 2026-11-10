@@ -3,10 +3,10 @@
 # Обновляйте при добавлении или перемещении .md файлов.
 
 version: "1.0"
-updated: "2026-11-09"
+updated: "2026-11-10"
 summary:
-  total_md_files: 126
-  project_documentation: 98
+  total_md_files: 129
+  project_documentation: 101
   not_project_documentation: 28
 
 # Точки входа — с чего начинать чтение по типу задачи
@@ -33,7 +33,7 @@ entry_points:
   add_theme: ADDING_THEME.md
 
 # ─────────────────────────────────────────────────────────────────────────────
-# ПРОЕКТНАЯ ДОКУМЕНТАЦИЯ (98 файлов)
+# ПРОЕКТНАЯ ДОКУМЕНТАЦИЯ (101 файл)
 # Архитектура, контракты, setup, модули, ops — источник правды для разработки.
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -46,6 +46,10 @@ project_documentation:
         title: "Оглавление архитектурных проработок"
       - path: architecture/Library/README.md
         title: "Домен Library — цель, статусы и навигация"
+      - path: architecture/Library/user-stories.md
+        title: "Library — пользовательские цели и истории"
+      - path: architecture/Library/use-cases.md
+        title: "Library — прикладные сценарии, ошибки и связь с доменной моделью"
       - path: architecture/Library/glossary.md
         title: "Library — словарь предметной области"
       - path: architecture/Library/domain.md
@@ -60,6 +64,8 @@ project_documentation:
         title: "Library — хранение, восстановление и синхронизация"
       - path: architecture/Library/decisions.md
         title: "Library — подтверждённые решения, предложения и открытые вопросы"
+      - path: architecture/Library/market-software-review.md
+        title: "Library — анализ конкурирующих программ и интерфейсов"
 
   monorepo_root:
     description: "Общая документация монорепозитория — старт, окружение, контракты, планы"
