@@ -55,7 +55,7 @@ project_documentation:
       - path: architecture/Library/domain.md
         title: "Library — границы, модель и инварианты"
       - path: architecture/Library/folders-and-duplicates.md
-        title: "Library — папки, теги, файловые экземпляры, дубли и версии"
+        title: "Library — импорт, разметка, имена файлов, дубли и версии"
       - path: architecture/Library/scenarios.md
         title: "Library — сценарии и критерии приёмки"
       - path: architecture/Library/application-architecture.md
