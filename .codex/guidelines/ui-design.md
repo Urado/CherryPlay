@@ -18,19 +18,31 @@ unrelated change into a redesign. Existing deviations are not design precedent.
 
 ## Shell foundations and components
 
-- Use the standard shared CherryPlay components and semantic shell tokens outside
-  PartyTheme. Consult `CherryPlayComponents/README.md` (shell UI primitives),
-  `CherryPlayComponents/src/styles/shell-palette.css`, and, for the theme
-  boundary, `CherryPlayComponents/docs/SHELL_THEME.md`. Reuse appropriate shared
-  forms, buttons, icons and controls rather than inventing parallel styles.
-- When no suitable shared component exists, create one if it serves a reusable
-  need. A control specific to one workflow may stay local, but must use the
-  shared visual language and tokens. Prefer consistency; deviate in form or
-  behavior only when it serves the task, as with playback controls.
+- Before designing or implementing UI, inspect the existing components in the
+  affected area and choose from the applicable catalog: the [CherryPlayList
+  desktop catalog](../../CherryPlayList/docs/STANDARD_COMPONENTS.md) for desktop
+  rows, lists, workspace headers and shell layout; the [CherryPlayComponents
+  shell catalog](../../CherryPlayComponents/docs/SHELL_COMPONENTS.md) for shared
+  shell primitives. The catalogs describe existing building blocks; confirm
+  their current exports and usage in source before adding a new component.
+- Reuse the selected standard components and preserve their shared behavior and
+  settings. Do not create a parallel visual version of an existing row, list,
+  header, button or control. For track lists, use `ListRow` and the configured
+  row-size setting; keep scrolling inside the long-content region so panel
+  controls remain available.
+- If the catalogs and source contain no suitable component, create a reusable
+  component when the need is shared; keep workflow-specific UI local. In either
+  case use the shared shell tokens and primitives. Document the reason when a
+  standard component cannot meet the requirement; deviations in form or
+  behavior should serve a concrete interaction need, as with playback controls.
 - Use a coherent icon set and visual weight throughout the shell, including new
   specialized icons. Provide accessible names and helpful tooltips for icon-only
   controls. Native system dialogs remain appropriate for operations such as
   choosing a file.
+- Choose surface, text, border, selection and status colors according to the
+  [semantic color roles](../../CherryPlayComponents/docs/SHELL_THEME.md#semantic-color-roles).
+  That section is the single reference for token meanings; do not duplicate its
+  definitions in workspace-specific styles or guides.
 - The current shell is dark, with neutral surfaces and a fixed blue accent. Use
   the accent sparingly for key actions, selection and focus. Use semantic state
   colors for their meaning. Reference tokens by purpose instead of hard-coding

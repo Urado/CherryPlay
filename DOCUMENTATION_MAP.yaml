@@ -3,10 +3,10 @@
 # Обновляйте при добавлении или перемещении .md файлов.
 
 version: "1.0"
-updated: "2026-11-09"
+updated: "2026-11-12"
 summary:
-  total_md_files: 126
-  project_documentation: 98
+  total_md_files: 128
+  project_documentation: 100
   not_project_documentation: 28
 
 # Точки входа — с чего начинать чтение по типу задачи
@@ -33,7 +33,7 @@ entry_points:
   add_theme: ADDING_THEME.md
 
 # ─────────────────────────────────────────────────────────────────────────────
-# ПРОЕКТНАЯ ДОКУМЕНТАЦИЯ (98 файлов)
+# ПРОЕКТНАЯ ДОКУМЕНТАЦИЯ (100 файлов)
 # Архитектура, контракты, setup, модули, ops — источник правды для разработки.
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -166,6 +166,8 @@ project_documentation:
         title: "Быстрый старт сборки"
       - path: CherryPlayList/docs/README.md
         title: "Оглавление документации CherryPashkaParty"
+      - path: CherryPlayList/docs/STANDARD_COMPONENTS.md
+        title: "Каталог общих компонентов desktop-приложения"
       - path: CherryPlayList/docs/web-demo.md
         title: "Веб-демо в браузере"
       - path: CherryPlayList/docs/android-capacitor-brief.md
@@ -229,6 +231,8 @@ project_documentation:
     files:
       - path: CherryPlayComponents/README.md
         title: "Обзор библиотеки компонентов"
+      - path: CherryPlayComponents/docs/SHELL_COMPONENTS.md
+        title: "Каталог shell-примитивов и их API"
       - path: CherryPlayComponents/src/themes/README.md
         title: "Темы компонентов"
       - path: CherryPlayComponents/docs/SHELL_THEME.md
