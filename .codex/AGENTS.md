@@ -87,6 +87,11 @@ changed files. At that final verification stage, read
 `.codex/guidelines/typescript-code-checks.md`. Do not repeat full-project lint
 after every edit. Reserve full release validation for a requested health check.
 
+## First setup
+
+For clean-clone dependency installation and first desktop launch, follow
+[`FIRST_START.md`](FIRST_START.md).
+
 ## Docker from the sandbox
 
 The `workspace-write` sandbox may block access to Docker Desktop's daemon named
