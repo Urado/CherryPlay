@@ -73,6 +73,11 @@ including Node scripts and contract tests, read
 resource-path conventions during development; run its lint/format pass at the
 end. For CSS-only changes in the frontend packages, read it at final validation.
 
+Before designing, changing, or reviewing visual UI, interaction design, or
+styling in CherryPlayList, CherryPlayWeb, or CherryPlayComponents, read
+`.codex/guidelines/ui-design.md`. Apply the shared shell design and preserve
+the independent PartyTheme boundary, including for CSS-only changes.
+
 Before designing, changing, or reviewing C# code, read
 `.codex/guidelines/csharp-code-style.md`. Target onion architecture, thin
 application services, and rich domain models.
