@@ -6,6 +6,7 @@ export type LayoutPreset =
   | 'collections'
   | 'collections-vertical'
   | 'player'
+  | 'library'
   | 'party'
   | 'aimp-party';
 

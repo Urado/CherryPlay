@@ -13,6 +13,12 @@
 
 Исходники: [shared components](../src/shared/components/index.ts), [ListRow](../src/shared/components/ListRow), [ItemList](../src/shared/components/ItemList), [готовые строки](../src/shared/components/rows).
 
+## Метки
+
+| Компонент | Назначение и правила использования |
+| --- | --- |
+| `Chip` | Пассивная компактная метка. Быстрое снятие доступно через отдельную кнопку при совместной передаче `onRemove` и понятного доступного имени `removeLabel`. Экспортируется из `@shared/components`. |
+
 ## Workspace и app shell
 
 | Компонент | Назначение |

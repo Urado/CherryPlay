@@ -46,12 +46,14 @@ project_documentation:
         title: "Оглавление архитектурных проработок"
       - path: architecture/Library/README.md
         title: "Домен Library — цель, статусы и навигация"
+      - path: architecture/Library/model-discussion-2026-11-19.md
+        title: "Library — уточнение модели треков и групп от 19 ноября"
       - path: architecture/Library/glossary.md
         title: "Library — словарь предметной области"
       - path: architecture/Library/domain.md
         title: "Library — границы, модель и инварианты"
       - path: architecture/Library/folders-and-duplicates.md
-        title: "Library — папки, теги, файловые экземпляры, дубли и версии"
+        title: "Library — папки, теги, группы треков, дубли и версии"
       - path: architecture/Library/scenarios.md
         title: "Library — сценарии и критерии приёмки"
       - path: architecture/Library/application-architecture.md
@@ -192,6 +194,8 @@ project_documentation:
     hub: CherryPlayList/docs/modules/README.md
     workspaces:
       - path: CherryPlayList/docs/modules/workspaces/playlist.md
+      - path: CherryPlayList/docs/modules/workspaces/library.md
+        title: "Library — каталог, карточка и раскладки подбора/разбора"
       - path: CherryPlayList/docs/modules/workspaces/collections.md
       - path: CherryPlayList/docs/modules/workspaces/file-browser.md
       - path: CherryPlayList/docs/modules/workspaces/player.md
