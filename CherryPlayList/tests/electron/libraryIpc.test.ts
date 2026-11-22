@@ -52,7 +52,6 @@ describe('Library IPC persistence', () => {
     chosenDirectory = directory;
     chosenFile = join(directory, 'source.mp3');
     // The source is placed in a unique temporary directory owned by this test.
-    // eslint-disable-next-line security/detect-non-literal-fs-filename
     await writeFile(chosenFile, 'audio bytes');
   });
 
@@ -104,7 +103,6 @@ describe('Library IPC persistence', () => {
     expect(restoredTrack.fileRef).not.toBe(chosenFile);
     expect(restoredTrack.bpm).toBeUndefined();
     // This file reference comes from the domain snapshot saved during the test.
-    // eslint-disable-next-line security/detect-non-literal-fs-filename
     expect(await readFile(restoredTrack.fileRef, 'utf8')).toBe('audio bytes');
   });
 

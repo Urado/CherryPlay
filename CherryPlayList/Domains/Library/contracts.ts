@@ -2,6 +2,7 @@ export interface TrackSnapshot {
   id: string;
   fileRef: string;
   sourceRef?: string;
+  sourceRefs?: string[];
   tagIds: string[];
   bpm?: number;
   timeSignature?: string;
@@ -48,6 +49,11 @@ export interface LibraryRepository {
 export type CopyResult = { status: 'copied'; fileRef: string } | { status: 'error'; error: Error };
 
 export interface LibraryFileStore {
-  copyToLibrary(sourceFile: string, libraryDirectory: string): Promise<CopyResult>;
+  contentHash?(sourceFile: string, signal?: AbortSignal): Promise<string>;
+  copyToLibrary(
+    sourceFile: string,
+    libraryDirectory: string,
+    signal?: AbortSignal,
+  ): Promise<CopyResult>;
   removeFromLibrary?(fileRef: string): Promise<void>;
 }

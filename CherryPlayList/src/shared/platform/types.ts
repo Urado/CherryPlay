@@ -28,6 +28,8 @@ export type InvokeChannel =
   | 'library:chooseCatalog'
   | 'library:getSnapshot'
   | 'library:importFile'
+  | 'library:previewFolderImport'
+  | 'library:importFolder'
   | 'library:createTag'
   | 'library:createGroup'
   | 'library:assignTagToTrack'
@@ -65,7 +67,7 @@ export type InvokeChannel =
   | 'auth:cancelCallback'
   | 'auth:deliverCallbackUrl';
 
-export type OnChannel = 'project:save-progress';
+export type OnChannel = 'project:save-progress' | 'library:folderImportProgress';
 
 export type {
   LoudnessAnalyzeError,

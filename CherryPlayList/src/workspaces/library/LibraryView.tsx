@@ -4,6 +4,7 @@ import { usePlaybackPreview } from '@shared/hooks';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { useLibraryStore } from './libraryDomainStore';
+import { LibraryFolderImport } from './LibraryFolderImport';
 import { getLibraryVisibleTagCount } from './libraryTagCapacity';
 import { LibraryTagPicker } from './LibraryTagPicker';
 import { LibraryTrackRow } from './LibraryTrackRow';
@@ -52,6 +53,44 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ workspaceId }) => {
   }, [filterTags, query, tracks]);
   const [visibleTagCount, setVisibleTagCount] = useState(2);
   const workspaceRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const [scrollTop, setScrollTop] = useState(0);
+  const [viewportHeight, setViewportHeight] = useState(600);
+  const [rowHeight, setRowHeight] = useState(40);
+  const overscan = 8;
+  const windowSize = Math.ceil(viewportHeight / rowHeight) + overscan * 2;
+  const startIndex = Math.min(
+    Math.max(0, Math.floor(scrollTop / rowHeight) - overscan),
+    Math.max(0, filteredTracks.length - windowSize),
+  );
+  const endIndex = Math.min(filteredTracks.length, startIndex + windowSize);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    list.scrollTop = 0;
+    setScrollTop(0);
+  }, [query, filterTags]);
+
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const row = list.querySelector<HTMLElement>('.library-track-row');
+    const measure = () => {
+      if (list.clientHeight > 0) setViewportHeight(list.clientHeight);
+      if (row) {
+        const height = row.getBoundingClientRect().height;
+        const margin = Number.parseFloat(window.getComputedStyle(row).marginBottom) || 0;
+        if (height > 0) setRowHeight(height + margin);
+      }
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(list);
+    if (row) observer.observe(row);
+    return () => observer.disconnect();
+  }, [startIndex, filteredTracks.length, ready]);
   useLayoutEffect(() => {
     const workspace = workspaceRef.current;
     if (!workspace || typeof ResizeObserver === 'undefined') return;
@@ -103,11 +142,22 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ workspaceId }) => {
           >
             Добавить аудиофайл
           </Button>
+          <LibraryFolderImport
+            disabled={!ready || busy}
+            onComplete={refresh}
+            existingTagTypes={tagTypesByName}
+          />
         </div>
       </div>
       {error && <div role="alert">{error}</div>}
       <div className="library-workspace__content">
-        <div className="library-track-list">
+        <div
+          ref={listRef}
+          className="library-track-list"
+          role="region"
+          aria-label="Треки библиотеки"
+          onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
+        >
           <div className="library-workspace__columns" aria-hidden="true">
             <span />
             <span>BPM</span>
@@ -122,8 +172,9 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ workspaceId }) => {
               Откройте папку библиотеки
             </div>
           )}
+          {ready && <div aria-hidden="true" style={{ height: startIndex * rowHeight }} />}
           {ready &&
-            filteredTracks.map((track) => (
+            filteredTracks.slice(startIndex, endIndex).map((track) => (
               <LibraryTrackRow
                 key={track.id}
                 track={track}
@@ -160,6 +211,12 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ workspaceId }) => {
                 }}
               />
             ))}
+          {ready && (
+            <div
+              aria-hidden="true"
+              style={{ height: (filteredTracks.length - endIndex) * rowHeight }}
+            />
+          )}
           {ready && filteredTracks.length === 0 && (
             <div className="library-workspace__empty" role="status">
               Библиотека пуста

@@ -49,16 +49,13 @@ describe('selected library catalog', () => {
     const sourceDirectory = join(directory, 'source');
     const sourcePath = join(sourceDirectory, 'song.mp3');
     // Both paths are created under the temporary directory allocated above.
-    // eslint-disable-next-line security/detect-non-literal-fs-filename
     await mkdir(sourceDirectory, { recursive: true });
-    // eslint-disable-next-line security/detect-non-literal-fs-filename
     await writeFile(sourcePath, 'audio');
 
     try {
       const application = new LibraryApplication(new FileLibraryRepository(), catalogPath);
       await application.importFile(sourcePath);
       // This path is created under the temporary directory allocated above.
-      // eslint-disable-next-line security/detect-non-literal-fs-filename
       const persisted: unknown = JSON.parse(await readFile(catalogPath, 'utf8'));
       if (
         !persisted ||
@@ -84,7 +81,6 @@ describe('selected library catalog', () => {
       expect(persisted.snapshot.tracks).toHaveLength(1);
       expect(track.fileRef).toBe(join(dirname(catalogPath), 'song.mp3'));
       // The file reference was read from the validated temporary catalog above.
-      // eslint-disable-next-line security/detect-non-literal-fs-filename
       expect(await readFile(track.fileRef, 'utf8')).toBe('audio');
     } finally {
       await rm(directory, { recursive: true, force: true });

@@ -6,12 +6,36 @@ import { TagType } from '../../Domains/Library';
 import { LibraryApplication } from '../../Domains/Library/application.js';
 import type { LibrarySnapshot } from '../../Domains/Library/contracts.js';
 import { NodeLibraryFileStore } from '../../Domains/Library/fileStore.js';
+import {
+  buildFolderImportPlan,
+  type FolderImportPlan,
+} from '../../Domains/Library/folderImportPlan.js';
 import { Library } from '../../Domains/Library/library.js';
 import { FileLibraryRepository } from '../../Domains/Library/repository.js';
 import { isAudioFile } from '../utils/fsHelpers.js';
 
+import { scanFolderForAudio } from './libraryFolderScan.js';
+
 let selectedDirectory: string | undefined;
 let operationQueue: Promise<void> = Promise.resolve();
+const folderImportJobs = new Map<string, { controller: AbortController; committing: boolean }>();
+
+const withFolderImportJob = async <T>(
+  jobId: string,
+  action: (signal: AbortSignal, onCommit: () => void) => Promise<T>,
+) => {
+  if (folderImportJobs.has(jobId))
+    throw new Error('Операция с таким идентификатором уже выполняется');
+  const job = { controller: new AbortController(), committing: false };
+  folderImportJobs.set(jobId, job);
+  try {
+    return await action(job.controller.signal, () => {
+      job.committing = true;
+    });
+  } finally {
+    folderImportJobs.delete(jobId);
+  }
+};
 
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item: unknown) => typeof item === 'string');
@@ -101,6 +125,61 @@ export const registerLibraryHandlers = (): void => {
       return { ...imported, snapshot: await snapshotFor(directory) };
     }),
   );
+
+  ipcMain.handle(
+    'library:previewFolderImport',
+    (event, payload: { path?: unknown; sharedTagNames?: unknown; jobId?: unknown }) =>
+      withResult(async () => {
+        if (
+          typeof payload?.path !== 'string' ||
+          typeof payload.jobId !== 'string' ||
+          !Array.isArray(payload.sharedTagNames) ||
+          !payload.sharedTagNames.every((tag) => typeof tag === 'string')
+        )
+          throw new Error('Некорректные данные импорта');
+        const { files, errors } = await withFolderImportJob(payload.jobId, (signal) =>
+          scanFolderForAudio(
+            payload.path as string,
+            (progress) =>
+              event.sender.send('library:folderImportProgress', {
+                ...progress,
+                jobId: payload.jobId,
+              }),
+            signal,
+          ),
+        );
+        if (files.length === 0 && errors.length > 0)
+          throw new Error(errors[0]?.error ?? 'Не удалось прочитать папку');
+        return {
+          plan: buildFolderImportPlan(payload.path, files, payload.sharedTagNames),
+          fileCount: files.length,
+          scanErrors: errors,
+        };
+      }),
+  );
+
+  ipcMain.handle('library:importFolder', (_event, payload: { plan?: unknown; jobId?: unknown }) =>
+    withResult(async () => {
+      const directory = requireDirectory();
+      if (!payload?.plan || typeof payload.plan !== 'object' || typeof payload.jobId !== 'string')
+        throw new Error('Нет плана импорта');
+      const result = await withFolderImportJob(payload.jobId, (signal, onCommit) =>
+        applicationFor(directory).importFolder(payload.plan as FolderImportPlan, signal, onCommit),
+      );
+      return { ...result, snapshot: await snapshotFor(directory) };
+    }),
+  );
+
+  ipcMain.handle('library:cancelFolderImport', (_event, payload: { jobId?: unknown }) => {
+    if (typeof payload?.jobId !== 'string')
+      return { success: false, error: 'Некорректная операция' };
+    const job = folderImportJobs.get(payload.jobId);
+    if (!job || job.committing) return { success: true, data: { cancelled: false } };
+    const error = new Error('Операция отменена');
+    error.name = 'AbortError';
+    job.controller.abort(error);
+    return { success: true, data: { cancelled: true } };
+  });
 
   ipcMain.handle('library:createTag', (_event, payload: { name?: unknown; type?: unknown }) =>
     withResult(async () => {

@@ -19,7 +19,6 @@ describe('create library in a selected folder', () => {
       if (result.status !== 'created') throw new Error('Expected library creation to succeed');
       await access(result.catalogRef);
       // The catalog path is created in the temporary directory allocated above.
-      // eslint-disable-next-line security/detect-non-literal-fs-filename
       const catalog: unknown = JSON.parse(await readFile(result.catalogRef, 'utf8'));
       if (!catalog || typeof catalog !== 'object' || !('snapshot' in catalog)) {
         throw new Error('Expected a catalog snapshot');
@@ -37,14 +36,12 @@ describe('create library in a selected folder', () => {
       const first = await LibraryApplication.createLibrary(new FileLibraryRepository(), directory);
       if (first.status !== 'created') throw new Error('Expected first library creation to succeed');
       // The catalog path is returned by createLibrary in the temporary directory.
-      // eslint-disable-next-line security/detect-non-literal-fs-filename
       const before = await readFile(first.catalogRef, 'utf8');
 
       const second = await LibraryApplication.createLibrary(new FileLibraryRepository(), directory);
 
       expect(second.status).toBe('already-exists');
       // The catalog path is returned by createLibrary in the temporary directory.
-      // eslint-disable-next-line security/detect-non-literal-fs-filename
       expect(await readFile(first.catalogRef, 'utf8')).toBe(before);
     } finally {
       await rm(directory, { recursive: true, force: true });

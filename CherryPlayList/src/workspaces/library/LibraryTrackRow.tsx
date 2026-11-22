@@ -1,4 +1,5 @@
 import { Chip, Content, ListRow, PlayButton, Secondary } from '@shared/components';
+import { useDragDropStore } from '@shared/stores/dragDropStore';
 import { formatDuration } from '@shared/utils/durationUtils';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
@@ -43,6 +44,7 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
   onPlay,
   onPause,
 }) => {
+  const clearDragState = useDragDropStore((state) => state.clearDragState);
   const isLibraryRow = variant === 'library';
   const rowTitle = variant === 'group' ? (track.versionLabel ?? track.title) : track.title;
   const secondaryLabel =
@@ -275,7 +277,19 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
       isSelected={isSelected}
       isActive={isActive}
       isPlaying={isPlaying}
-      draggable={false}
+      draggable={Boolean(track.audioFilePath)}
+      onDragStart={(event) => {
+        if (!track.audioFilePath) {
+          event.preventDefault();
+          return;
+        }
+        event.dataTransfer.effectAllowed = 'copy';
+        event.dataTransfer.setData(
+          'application/json',
+          JSON.stringify({ type: 'fileBrowser', paths: [track.audioFilePath], directories: [] }),
+        );
+      }}
+      onDragEnd={clearDragState}
       onClick={() => onSelect(track.id)}
     >
       <PlayButton

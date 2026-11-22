@@ -35,6 +35,9 @@ const VALID_INVOKE_CHANNELS = [
   'library:chooseCatalog',
   'library:getSnapshot',
   'library:importFile',
+  'library:previewFolderImport',
+  'library:importFolder',
+  'library:cancelFolderImport',
   'library:createTag',
   'library:createGroup',
   'library:assignTagToTrack',
@@ -75,7 +78,7 @@ const VALID_INVOKE_CHANNELS = [
   'settings:loadBundle',
 ] as const;
 
-const VALID_ON_CHANNELS = ['project:save-progress'] as const;
+const VALID_ON_CHANNELS = ['project:save-progress', 'library:folderImportProgress'] as const;
 
 const assertValidInvokeChannel = (channel: string): void => {
   if (!(VALID_INVOKE_CHANNELS as readonly string[]).includes(channel)) {

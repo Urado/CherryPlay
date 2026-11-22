@@ -43,6 +43,7 @@ const validate = (snapshot: LibrarySnapshot): string | undefined => {
   const tagIds = new Set(snapshot.tags.map((item) => item.id));
   const trackIds = new Set(snapshot.tracks.map((item) => item.id));
   const groupedTrackIds = new Set<string>();
+  const sourceRefs = new Set<string>();
   for (const track of snapshot.tracks) {
     if (
       !track.id ||
@@ -51,6 +52,18 @@ const validate = (snapshot: LibrarySnapshot): string | undefined => {
       track.tagIds.some((id) => !tagIds.has(id))
     )
       return 'Invalid track reference';
+    if (track.sourceRefs !== undefined && !Array.isArray(track.sourceRefs))
+      return 'Invalid source references';
+    const allReferences = [track.sourceRef, ...(track.sourceRefs ?? [])].filter(
+      (reference): reference is string => reference !== undefined,
+    );
+    const references = new Set(allReferences);
+    if (
+      references.size !== allReferences.length ||
+      allReferences.some((reference) => !reference || sourceRefs.has(reference))
+    )
+      return 'Source references must be unique';
+    references.forEach((reference) => sourceRefs.add(reference));
     if (track.bpm !== undefined && (!Number.isFinite(track.bpm) || track.bpm <= 0))
       return 'Invalid BPM';
     if (track.timeSignature !== undefined && !isTimeSignature(track.timeSignature))
@@ -137,8 +150,6 @@ export class FileLibraryRepository implements LibraryRepository {
     const deadline = Date.now() + 5000;
     while (!handle) {
       try {
-        // The catalog path comes from the user's selected library location.
-        // eslint-disable-next-line security/detect-non-literal-fs-filename
         handle = await fs.open(lockPath, 'wx');
       } catch (error) {
         if (
@@ -165,8 +176,6 @@ export class FileLibraryRepository implements LibraryRepository {
 
   async load(catalogRef: string): Promise<LoadResult> {
     try {
-      // The catalog path comes from the user's selected library location.
-      // eslint-disable-next-line security/detect-non-literal-fs-filename
       const parsed: unknown = JSON.parse(await fs.readFile(resolve(catalogRef), 'utf8'));
       if (
         !parsed ||
@@ -203,8 +212,6 @@ export class FileLibraryRepository implements LibraryRepository {
     const problem = validate(snapshot);
     if (problem) return { status: 'invalid', reason: problem };
     const target = resolve(catalogRef);
-    // The catalog directory comes from the user's selected library location.
-    // eslint-disable-next-line security/detect-non-literal-fs-filename
     await fs.mkdir(dirname(target), { recursive: true });
     const previousLock = FileLibraryRepository.locks.get(target) ?? Promise.resolve();
     let release!: () => void;
@@ -227,17 +234,11 @@ export class FileLibraryRepository implements LibraryRepository {
         const revision = currentRevision + 1;
         const temporary = `${target}.${crypto.randomUUID()}.tmp`;
         try {
-          // The catalog directory comes from the user's selected library location.
-          // eslint-disable-next-line security/detect-non-literal-fs-filename
           await fs.mkdir(dirname(target), { recursive: true });
-          // The temporary file is created beside the user's selected catalog.
-          // eslint-disable-next-line security/detect-non-literal-fs-filename
           await fs.writeFile(temporary, JSON.stringify({ revision, snapshot }), {
             encoding: 'utf8',
             flag: 'w',
           });
-          // Both paths are derived from the user's selected catalog location.
-          // eslint-disable-next-line security/detect-non-literal-fs-filename
           await fs.rename(temporary, target);
           return { status: 'saved', revision };
         } catch (error) {

@@ -29,6 +29,7 @@ interface LibraryTagPickerProps {
   emptyLabel?: string;
   readOnlyTags?: boolean;
   sharedTags?: readonly string[];
+  portalContainer?: Element | null;
   className?: string;
 }
 
@@ -52,6 +53,7 @@ export const LibraryTagPicker: React.FC<LibraryTagPickerProps> = ({
   emptyLabel = 'Все',
   readOnlyTags = false,
   sharedTags = [],
+  portalContainer,
   className,
 }) => {
   const [query, setQuery] = useState('');
@@ -99,6 +101,7 @@ export const LibraryTagPicker: React.FC<LibraryTagPickerProps> = ({
     if (!triggerBounds || !panel) {
       return;
     }
+    const containerBounds = portalContainer?.getBoundingClientRect();
 
     const margin = 8;
     const gap = 4;
@@ -112,15 +115,12 @@ export const LibraryTagPicker: React.FC<LibraryTagPickerProps> = ({
         : triggerBounds.top - panelHeight - gap;
     const left = Math.max(
       margin,
-      Math.min(
-        triggerBounds.right - panelBounds.width,
-        window.innerWidth - panelBounds.width - margin,
-      ),
+      Math.min(triggerBounds.left, window.innerWidth - panelBounds.width - margin),
     );
 
     setPosition({
-      top: Math.max(margin, top),
-      left,
+      top: Math.max(margin, top) - (containerBounds?.top ?? 0) + (portalContainer?.scrollTop ?? 0),
+      left: left - (containerBounds?.left ?? 0) + (portalContainer?.scrollLeft ?? 0),
       maxHeight,
     });
     const searchInput = panel.querySelector<HTMLInputElement>('input[type="search"]');
@@ -129,7 +129,7 @@ export const LibraryTagPicker: React.FC<LibraryTagPickerProps> = ({
     } else if (readOnlyTags) {
       panel.focus();
     }
-  }, [canCreateTag, isOpen, readOnlyTags, visibleTags.length]);
+  }, [canCreateTag, isOpen, portalContainer, readOnlyTags, visibleTags.length]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -142,6 +142,7 @@ export const LibraryTagPicker: React.FC<LibraryTagPickerProps> = ({
       if (!triggerBounds || !panel) {
         return;
       }
+      const containerBounds = portalContainer?.getBoundingClientRect();
       const margin = 8;
       const gap = 4;
       const maxHeight = Math.min(300, window.innerHeight - margin * 2);
@@ -154,11 +155,12 @@ export const LibraryTagPicker: React.FC<LibraryTagPickerProps> = ({
           : triggerBounds.top - panelHeight - gap;
 
       setPosition({
-        top: Math.max(margin, top),
-        left: Math.max(
-          margin,
-          Math.min(triggerBounds.right - panelWidth, window.innerWidth - panelWidth - margin),
-        ),
+        top:
+          Math.max(margin, top) - (containerBounds?.top ?? 0) + (portalContainer?.scrollTop ?? 0),
+        left:
+          Math.max(margin, Math.min(triggerBounds.left, window.innerWidth - panelWidth - margin)) -
+          (containerBounds?.left ?? 0) +
+          (portalContainer?.scrollLeft ?? 0),
         maxHeight,
       });
     };
@@ -193,7 +195,7 @@ export const LibraryTagPicker: React.FC<LibraryTagPickerProps> = ({
       window.removeEventListener('resize', updatePosition);
       window.removeEventListener('scroll', updatePosition, true);
     };
-  }, [closePicker, isOpen]);
+  }, [closePicker, isOpen, portalContainer]);
 
   const handleCreateTag = () => {
     onCreateTag?.(trimmedQuery, newTagType);
@@ -269,7 +271,7 @@ export const LibraryTagPicker: React.FC<LibraryTagPickerProps> = ({
           <div
             ref={panelRef}
             id={searchId}
-            className="library-tag-picker__panel"
+            className={`library-tag-picker__panel${portalContainer ? ' library-tag-picker__panel--contained' : ''}`}
             role={readOnlyTags ? 'group' : undefined}
             aria-label={readOnlyTags ? ariaLabel : undefined}
             tabIndex={readOnlyTags ? -1 : undefined}
@@ -390,7 +392,7 @@ export const LibraryTagPicker: React.FC<LibraryTagPickerProps> = ({
               )}
             </div>
           </div>,
-          document.body,
+          portalContainer ?? document.body,
         )}
     </div>
   );

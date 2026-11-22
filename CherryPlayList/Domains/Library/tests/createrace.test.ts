@@ -22,7 +22,6 @@ describe('concurrent library creation', () => {
       const created = results.find((result) => result.status === 'created');
       if (!created || created.status !== 'created') throw new Error('No creation result');
       // The catalog path is created in the temporary directory allocated above.
-      // eslint-disable-next-line security/detect-non-literal-fs-filename
       const catalog: unknown = JSON.parse(await readFile(created.catalogRef, 'utf8'));
       if (
         !catalog ||

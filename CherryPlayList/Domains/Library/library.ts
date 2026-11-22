@@ -23,7 +23,9 @@ export class Library {
   }
 
   trackBySourceRef(sourceRef: string): CatalogTrack | undefined {
-    const record = this.model.tracks.find((track) => track.sourceRef === sourceRef);
+    const record = this.model.tracks.find(
+      (track) => track.sourceRef === sourceRef || track.sourceRefs?.includes(sourceRef),
+    );
     return record ? this.toTrack(record) : undefined;
   }
 
@@ -58,20 +60,48 @@ export class Library {
     return tag;
   }
 
-  addTrack(input: CatalogTrackInput, sourceRef?: string): CatalogTrack {
+  addTrack(input: CatalogTrackInput, sourceRef?: string, sourceRefs: string[] = []): CatalogTrack {
     if (
       this.model.tracks.some(
         (track) =>
           track.id === input.id ||
           track.fileRef === input.fileRef ||
-          (sourceRef !== undefined && track.sourceRef === sourceRef),
+          (sourceRef !== undefined &&
+            (track.sourceRef === sourceRef || track.sourceRefs?.includes(sourceRef))) ||
+          sourceRefs.some(
+            (reference) => track.sourceRef === reference || track.sourceRefs?.includes(reference),
+          ),
       )
     ) {
       throw new Error('Track already exists');
     }
     const track = CatalogTrack.create(input);
-    this.model.tracks.push({ id: track.id, fileRef: track.fileRef, sourceRef, tagIds: [] });
+    this.model.tracks.push({
+      id: track.id,
+      fileRef: track.fileRef,
+      sourceRef,
+      sourceRefs: [...new Set(sourceRefs.filter((reference) => reference !== sourceRef))],
+      tagIds: [],
+    });
     return track;
+  }
+
+  addSourceRefs(trackId: string, sourceRefs: string[]): void {
+    const track = this.model.tracks.find((item) => item.id === trackId);
+    if (!track) throw new Error('Track not found');
+    const known = new Set([track.sourceRef, ...(track.sourceRefs ?? [])]);
+    const conflicts = sourceRefs.filter((reference) =>
+      this.model.tracks.some(
+        (candidate) =>
+          candidate.id !== trackId &&
+          (candidate.sourceRef === reference || candidate.sourceRefs?.includes(reference)),
+      ),
+    );
+    if (conflicts.length > 0) throw new Error('Source file already belongs to another track');
+    known.delete(track.sourceRef);
+    track.sourceRefs = [...new Set([...known, ...sourceRefs])].filter(
+      (reference): reference is string => reference !== undefined && reference !== track.sourceRef,
+    );
   }
 
   createTrackGroup(trackIds: string[]): TrackGroup {
