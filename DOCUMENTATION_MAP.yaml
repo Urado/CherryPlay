@@ -3,10 +3,10 @@
 # Обновляйте при добавлении или перемещении .md файлов.
 
 version: "1.0"
-updated: "2026-11-12"
+updated: "2026-11-23"
 summary:
-  total_md_files: 128
-  project_documentation: 100
+  total_md_files: 134
+  project_documentation: 106
   not_project_documentation: 28
 
 # Точки входа — с чего начинать чтение по типу задачи
@@ -33,7 +33,7 @@ entry_points:
   add_theme: ADDING_THEME.md
 
 # ─────────────────────────────────────────────────────────────────────────────
-# ПРОЕКТНАЯ ДОКУМЕНТАЦИЯ (100 файлов)
+# ПРОЕКТНАЯ ДОКУМЕНТАЦИЯ (106 файлов)
 # Архитектура, контракты, setup, модули, ops — источник правды для разработки.
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -62,6 +62,18 @@ project_documentation:
         title: "Library — хранение, восстановление и синхронизация"
       - path: architecture/Library/decisions.md
         title: "Library — подтверждённые решения, предложения и открытые вопросы"
+      - path: architecture/Library/planned-requirements.md
+        title: "Library — согласованные направления развития"
+      - path: architecture/Library/user-stories.md
+        title: "Library — исторические пользовательские истории"
+      - path: architecture/Library/use-cases.md
+        title: "Library — исторические use cases"
+      - path: architecture/Library/market-software-review.md
+        title: "Library — исторический анализ рынка"
+      - path: architecture/Library/decisions-2026-11-10.md
+        title: "Library — исторический реестр решений от 10 ноября"
+      - path: architecture/Library/scenarios-2026-11-10.md
+        title: "Library — исторические сценарии от 10 ноября"
 
   monorepo_root:
     description: "Общая документация монорепозитория — старт, окружение, контракты, планы"
