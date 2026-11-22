@@ -98,6 +98,7 @@ const KNOWN_LAYOUT_PRESET_KEYS: readonly LayoutPreset[] = [
   'collections',
   'collections-vertical',
   'player',
+  'library',
   'party',
   'aimp-party',
 ];
@@ -314,9 +315,7 @@ export const normalizeWorkspacePersistSlice = (
 
   if (slice.activeWorkspace.kind === 'user') {
     const activeWorkspace = slice.activeWorkspace;
-    const userWorkspace = userWorkspaces.find(
-      (workspace) => workspace.id === activeWorkspace.id,
-    );
+    const userWorkspace = userWorkspaces.find((workspace) => workspace.id === activeWorkspace.id);
     if (!userWorkspace) {
       return {
         activeWorkspace: { kind: 'builtin', preset: DEFAULT_BUILTIN_PRESET },

@@ -1,0 +1,52 @@
+.cp-chip {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  max-width: 100%;
+  min-height: 24px;
+  box-sizing: border-box;
+  gap: 2px;
+  padding: 1px 4px;
+  overflow: hidden;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: var(--font-size-small, 11px);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.cp-chip__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cp-chip__remove.cp-button--icon-only.cp-button--sm {
+  flex: 0 0 auto;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: -2px -6px -2px 0;
+  color: var(--text-secondary);
+}
+
+.cp-chip__remove:hover:not(:disabled) {
+  color: var(--state-error);
+}
+
+[data-track-item-size='tiny'] .cp-chip {
+  min-height: 20px;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: 10px;
+}
+
+[data-track-item-size='tiny'] .cp-chip__remove.cp-button--icon-only.cp-button--sm {
+  width: 16px;
+  min-width: 16px;
+  height: 16px;
+  min-height: 16px;
+}

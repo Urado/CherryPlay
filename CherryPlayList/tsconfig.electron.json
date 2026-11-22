@@ -10,6 +10,6 @@
     "skipLibCheck": true,
     "strict": true
   },
-  "include": ["electron/**/*", "src/shared/contracts/**/*"],
-  "exclude": ["electron/preload.ts"]
+  "include": ["electron/**/*", "src/shared/contracts/**/*", "Domains/Library/**/*"],
+  "exclude": ["electron/preload.ts", "Domains/Library/tests/**/*"]
 }

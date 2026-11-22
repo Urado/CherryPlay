@@ -12,6 +12,7 @@ import { registerDialogHandlers } from './ipc/dialogs.js';
 import { registerExportHandlers } from './ipc/export.js';
 import { registerFileBrowserHandlers } from './ipc/fileBrowser.js';
 import { registerLegalHandlers } from './ipc/legal.js';
+import { registerLibraryHandlers } from './ipc/library.js';
 import { registerPlaylistHandlers } from './ipc/playlist.js';
 import { registerProjectHandlers } from './ipc/project.js';
 import { registerSettingsBundleHandlers } from './ipc/settingsBundle.js';
@@ -107,6 +108,7 @@ void app.whenReady().then(() => {
   registerDialogHandlers();
   registerSystemHandlers();
   registerLegalHandlers();
+  registerLibraryHandlers();
   registerConfigHandlers();
   registerExportHandlers();
   registerProjectHandlers();

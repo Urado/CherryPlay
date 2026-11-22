@@ -97,8 +97,8 @@ UX-политика (без отдельного dual-audio engine):
 
 ## Интеграция с модулями
 
-- **Playlist / Collections / File Browser**:
-  - Используют `usePlaybackPreview` для запуска Demo Player при нажатии на кнопку Play рядом с треком.
+- **Playlist / Collections / File Browser / Library**:
+  - Используют `usePlaybackPreview` для запуска Demo Player при нажатии на кнопку Play рядом с треком. В Library действие доступно у вариантов записи; мокам Library ещё требуются локальные пути к файлам.
   - Позволяют быстро прослушать любой трек, не влияя на основной плейлист и сессию плеера.
 
 - **Player workspace**:

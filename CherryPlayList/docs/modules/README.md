@@ -20,6 +20,7 @@ Stores, сервисы, хуки и утилиты считаются подде
 ### Workspaces (модули)
 
 - [Playlist](./workspaces/playlist.md) - Модуль основного плейлиста
+- [Library](./workspaces/library.md) - Каталог треков и отдельное окно группы
 - [Collections](./workspaces/collections.md) - Подборки (облегчённые плейлисты; UI **«Подборка»**, id `collection`)
 - [File Browser](./workspaces/file-browser.md) - Обозреватель файлов (**«Файлы»** в UI; id `fileBrowser`; несколько панелей per layout, path по `workspaceId`)
 - [Player](./workspaces/player.md) - Модуль плеера для автоматического воспроизведения и сессий

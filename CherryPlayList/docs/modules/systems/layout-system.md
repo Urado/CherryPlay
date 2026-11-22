@@ -53,7 +53,7 @@
 
 Фабрики пресетов — `layoutPresetFactories.ts` (`createLayoutByPreset`, `createSimpleLayout`, `createCollectionsLayout`, `createPartyLayout` и др.); сигнатуры сопоставления — `layoutPreset.ts` (`getLayoutPresetFromLayout`). Имена и one-line описания в UI — на русском (`LAYOUT_PRESET_DISPLAY_NAMES_RU` / `LAYOUT_PRESET_DESCRIPTIONS_RU` в `src/core/constants/layoutPresetDisplayNames.ts`). Меню / aria / секция встроенных — **«Рабочие окна»** (`WorkspaceMenu`); не продуктовый термин «Layout».
 
-Список пунктов меню встроенных (`ALL_BUILTIN_PRESETS`): `simple`, `collections-vertical`, `player`, `party`. Id `complex` / `collections` / `aimp-party` в меню **не** перечисляются.
+Список пунктов меню встроенных (`ALL_BUILTIN_PRESETS`): `simple`, `collections-vertical`, `library`, `player`, `party`. Id `complex` / `collections` / `aimp-party` в меню **не** перечисляются.
 
 | `LayoutPreset`         | Отображаемое имя (RU) | Описание (`LAYOUT_PRESET_DESCRIPTIONS_RU`) / доступность                                                                       |
 | ---------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
@@ -61,6 +61,7 @@
 | `collections`          | **Сборка плейлиста**  | без one-liner в map; legacy id — при rehydrate мигрирует на `collections-vertical`; в меню встроенных **не** отдельным пунктом |
 | `collections-vertical` | **Сборка плейлиста**  | secondary — «Вертикальная раскладка: подборки (буфер) и файлы»; в меню; **`DEFAULT_BUILTIN_PRESET`** (first-run / fallback)    |
 | `player`               | **Играть и править**  | «Играть локально и править список / файлы в одной раскладке»; в меню                                                           |
+| `library`              | **Библиотека**        | «Каталог и отдельная группа треков»; в меню                                                                                    |
 | `party`                | **Играть для гостей** | «Вечеринка для гостей: настройка и превью страницы»; в меню (`partyDiscoverabilityEnabled`; офлайн — in-zone stub)             |
 | `complex`              | Сложный (display map) | без one-liner; **скрыт** всегда (ни prod, ни DEV); factory/id/render сохранены                                                 |
 | `aimp-party`           | AIMP + Party          | без one-liner; **legacy:** не в меню; persist мигрирует на `party`; copy clarity **отложено**                                  |
@@ -111,16 +112,18 @@ Structural-правки встроенного пресета **не** созд�
 
 ### Placeholder-значения (могут уточняться продуктом)
 
-| `workspaceType` | `minWidth` | `minHeight` | Примечание                                                                                                      |
-| --------------- | ---------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
-| `playlist`      | 280        | 200         | Список треков                                                                                                   |
-| `fileBrowser`   | 240        | 200         | UI **«Файлы»** (id `fileBrowser`)                                                                               |
-| `collection`    | 200        | 150         | UI **«Подборка»**                                                                                               |
-| `player`        | 360        | 120         | UI **«Проигрывание»**                                                                                           |
-| `demo-player`   | 280        | 100         | UI **«Предпросмотр (только у вас)»**                                                                            |
-| `party-editor`  | 400        | 300         | Редактор вечеринки                                                                                              |
-| `party-preview` | 320        | 240         | Превью                                                                                                          |
-| `test1`…`test8` | 150        | 100         | Зарегистрированы всегда (`entry.tsx`); **не** в picker «добавить зону» (даже DEV); уже открытые зоны рендерятся |
+| `workspaceType`       | `minWidth` | `minHeight` | Примечание                                                                                                      |
+| --------------------- | ---------- | ----------- | --------------------------------------------------------------------------------------------------------------- |
+| `playlist`            | 280        | 200         | Список треков                                                                                                   |
+| `fileBrowser`         | 240        | 200         | UI **«Файлы»** (id `fileBrowser`)                                                                               |
+| `library`             | 360        | 300         | UI **«Библиотека»**: каталог и фильтры на моках                                                                 |
+| `library-track-group` | 240        | 200         | UI **«Варианты записи»**: связанные версии выбранного трека в пресете «Библиотека»                              |
+| `collection`          | 200        | 150         | UI **«Подборка»**                                                                                               |
+| `player`              | 360        | 120         | UI **«Проигрывание»**                                                                                           |
+| `demo-player`         | 280        | 100         | UI **«Предпросмотр (только у вас)»**                                                                            |
+| `party-editor`        | 400        | 300         | Редактор вечеринки                                                                                              |
+| `party-preview`       | 320        | 240         | Превью                                                                                                          |
+| `test1`…`test8`       | 150        | 100         | Зарегистрированы всегда (`entry.tsx`); **не** в picker «добавить зону» (даже DEV); уже открытые зоны рендерятся |
 
 Неизвестный тип → консервативный fallback **200×150** (`DEFAULT_WORKSPACE_MIN_SIZE`) + предупреждение в dev.
 

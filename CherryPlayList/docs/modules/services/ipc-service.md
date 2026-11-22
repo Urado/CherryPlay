@@ -86,7 +86,12 @@ Renderer: `ipcService.statAudioFile(path)`; используется `loudnessSe
 - **Export**: `export:execute`, `export:aimp`, `export:copyTracksToFolder`
 - **Project**: `project:save`, `project:load`
 - **Dialog**: `dialog:showOpenDialog`, `dialog:showSaveDialog`, `dialog:showOpenFileDialog`
+- **Library**: `library:chooseCatalog`, `library:getSnapshot`, `library:importFile`, `library:createTag`, `library:createGroup`, `library:assignTagToTrack`, `library:assignTagToGroup`, `library:removeTagFromTrack`, `library:removeTagFromGroup`, `library:setBpm`, `library:setTimeSignature`, `library:setBpmFromTaps`, `library:filterByTags`, `library:commonTagIds`
 - **System**: `system:getPath`
+
+### Library
+
+The main process selects or creates the catalog folder, persists domain snapshots through `FileLibraryRepository`, and applies mutations through `LibraryApplication` or `Library`. `library:chooseCatalog` returns `{ catalogRef, snapshot }` or `null` when cancelled. The renderer chooses audio files with `dialog:showOpenFileDialog` and passes the selected path to `library:importFile`. Snapshot and mutation calls return the standard IPC response envelope; mutations return the updated domain snapshot, except tag filtering and common-tag lookup, which return track or tag IDs.
 
 ## Обработка ошибок
 

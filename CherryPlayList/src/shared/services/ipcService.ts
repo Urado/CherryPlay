@@ -28,6 +28,13 @@ export const isIpcRendererAvailable = (): boolean => {
 };
 
 class IPCService {
+  on(channel: string, listener: (...args: unknown[]) => void): () => void {
+    if (!isPlatformInitialized() || typeof window === 'undefined' || !window.api) {
+      return () => undefined;
+    }
+    return getPlatform().on(channel, (_event, ...args) => listener(...args));
+  }
+
   async invoke<T>(
     channel: string,
     payload?: unknown,

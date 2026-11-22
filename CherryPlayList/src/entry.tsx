@@ -3,6 +3,7 @@ import '@workspaces/fileBrowser';
 import '@workspaces/collection';
 import '@workspaces/testZone';
 import '@workspaces/player';
+import '@workspaces/library';
 import '@workspaces/demoPlayer';
 import '@workspaces/party';
 import '@workspaces/aimp';
@@ -13,7 +14,6 @@ import { loadDemoProjectSafe, shouldAutoLoadDemoProject } from '@shared/demo/loa
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 
-// After workspace imports register stores; persisted data was cleared in bootstrap.
 applyDemoStoreDefaults();
 
 import './styles/index.css';

@@ -6,8 +6,9 @@ export type { OnlineUnavailableReason } from './OnlineUnavailablePanel';
 export { Spinner } from './Spinner';
 export { StreamingConnectionIndicator } from './StreamingConnectionIndicator';
 export type { StreamingConnectionIndicatorProps } from './StreamingConnectionIndicator';
+export { Chip } from './Chip';
+export type { ChipProps } from './Chip';
 
-// ListRow - Compound Components for list items
 export {
   ListRow,
   ListRowCompound,
@@ -44,11 +45,9 @@ export type {
   SecondaryProps,
 } from './ListRow';
 
-// Row components - pre-configured compositions
 export { ProjectItemRow } from './rows';
 export type { ProjectItemRowProps, ProjectItemRowMode } from './rows';
 
-// ItemList - Container with drop logic on container level
 export {
   ItemList,
   ItemListCompound,
@@ -70,7 +69,6 @@ export type {
   EmptyStateProps,
 } from './ItemList';
 
-// WorkspaceHeader - Unified header for workspace views
 export { WorkspaceHeader } from './WorkspaceHeader';
 export type { WorkspaceHeaderProps } from './WorkspaceHeader';
 

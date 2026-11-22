@@ -38,6 +38,7 @@ lerna-debug.log*
 # Testing
 coverage/
 .nyc_output/
+/test-artifacts/
 
 # Environment (only .env.example and .env.*.example are committed)
 .env

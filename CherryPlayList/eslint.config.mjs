@@ -36,6 +36,7 @@ const listOverlays = [
     rules: {
       ...softenPreset(security.configs.recommended?.rules ?? {}),
       'security/detect-object-injection': 'off',
+      'security/detect-non-literal-fs-filename': 'off',
     },
   },
   {
@@ -52,7 +53,6 @@ const listOverlays = [
       'electron/no-deprecated-props': 'error',
       'electron/default-value-changed': 'warn',
       'import/no-extraneous-dependencies': 'off',
-      'security/detect-non-literal-fs-filename': 'off',
     },
   },
 ];

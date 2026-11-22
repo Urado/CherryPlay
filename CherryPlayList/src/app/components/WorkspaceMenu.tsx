@@ -25,7 +25,13 @@ import { WorkspaceDeleteConfirmDialog } from './WorkspaceDeleteConfirmDialog';
 import { LAYOUT_EDIT_DISABLED_TITLE } from './workspaceLayoutEditOptions';
 import { WorkspaceNameModal } from './WorkspaceNameModal';
 
-const ALL_BUILTIN_PRESETS: LayoutPreset[] = ['simple', 'collections-vertical', 'player', 'party'];
+const ALL_BUILTIN_PRESETS: LayoutPreset[] = [
+  'simple',
+  'collections-vertical',
+  'library',
+  'player',
+  'party',
+];
 
 const getActiveWorkspaceLabel = (
   activeWorkspace: ActiveWorkspace,

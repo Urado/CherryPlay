@@ -3,30 +3,20 @@ import React from 'react';
 
 import { useListRowContext } from '../ListRowContext';
 
-/**
- * Props for PlayButton component
- */
 export interface PlayButtonProps {
-  /** Called when play is clicked */
   onPlay?: () => void;
-  /** Called when pause is clicked */
   onPause?: () => void;
-  /** When true, play is disabled (e.g. missing file on disk) */
   disabled?: boolean;
-  /** Tooltip when disabled */
   disabledTitle?: string;
+  ariaLabel?: string;
 }
 
-/**
- * PlayButton - Play/Pause button for audio items
- *
- * Automatically switches between play and pause icons based on context state.
- */
 export const PlayButton: React.FC<PlayButtonProps> = ({
   onPlay,
   onPause,
   disabled = false,
   disabledTitle,
+  ariaLabel,
 }) => {
   // isLocked still blocks drag/edit on played/current rows; demo play must stay clickable.
   const { baseClassName, isActive, isPlaying } = useListRowContext();
@@ -53,7 +43,7 @@ export const PlayButton: React.FC<PlayButtonProps> = ({
       className={`${baseClassName}-play ${isActive ? 'active' : ''}`}
       disabled={disabled}
       title={disabled ? disabledTitle : undefined}
-      aria-label={playing ? 'Pause' : 'Play'}
+      aria-label={ariaLabel ?? (playing ? 'Pause' : 'Play')}
     />
   );
 };

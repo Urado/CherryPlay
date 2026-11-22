@@ -3,13 +3,14 @@ import { v4 as uuidv4 } from 'uuid';
 
 import {
   DEFAULT_FILEBROWSER_WORKSPACE_ID,
-  DEFAULT_PLAYLIST_WORKSPACE_ID,
   DEFAULT_PLAYER_WORKSPACE_ID,
+  DEFAULT_PLAYLIST_WORKSPACE_ID,
+  LIBRARY_TRACK_GROUP_WORKSPACE_ID,
+  LIBRARY_WORKSPACE_ID,
   PARTY_PREVIEW_WORKSPACE_ID,
   generateWorkspaceId,
 } from '../../core/constants/workspace';
 import type { ContainerZone, Layout, WorkspaceZone } from '../../core/types/layout';
-
 
 export const createSimpleLayout = (): Layout => {
   const playlistZoneId = uuidv4();
@@ -69,7 +70,6 @@ const createCollectionsVerticalLayout = (): Layout => {
     workspaceType: 'collection',
     size: 50,
   };
-
 
   const verticalContainer: ContainerZone = {
     id: verticalContainerId,
@@ -134,7 +134,6 @@ export const createCollectionsLayout = (): Layout => {
     workspaceType: 'collection',
     size: 50,
   };
-
 
   const horizontalContainer: ContainerZone = {
     id: horizontalContainerId,
@@ -380,6 +379,38 @@ const createAimpPartyLayout = (): Layout => {
   return createPartyLayout();
 };
 
+export const createLibraryLayout = (): Layout => {
+  const libraryZoneId = uuidv4();
+  const trackGroupZoneId = uuidv4();
+  const rootContainerId = uuidv4();
+
+  return {
+    rootZone: {
+      id: rootContainerId,
+      type: 'container',
+      direction: 'horizontal',
+      zones: [
+        {
+          id: libraryZoneId,
+          type: 'workspace',
+          workspaceId: LIBRARY_WORKSPACE_ID,
+          workspaceType: 'library',
+          size: 68,
+        },
+        {
+          id: trackGroupZoneId,
+          type: 'workspace',
+          workspaceId: LIBRARY_TRACK_GROUP_WORKSPACE_ID,
+          workspaceType: 'library-track-group',
+          size: 32,
+        },
+      ],
+      sizes: [68, 32],
+    },
+    version: 1,
+  };
+};
+
 export const createLayoutByPreset = (preset: LayoutPreset): Layout => {
   switch (preset) {
     case 'simple':
@@ -392,6 +423,8 @@ export const createLayoutByPreset = (preset: LayoutPreset): Layout => {
       return createCollectionsVerticalLayout();
     case 'player':
       return createPlayerLayout();
+    case 'library':
+      return createLibraryLayout();
     case 'party':
       return createPartyLayout();
     case 'aimp-party':

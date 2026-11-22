@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": { "vitest": ["../../../../CherryPlayComponents/node_modules/vitest/dist/index.d.ts"] }
+  },
+  "include": ["./*.test.ts"]
+}

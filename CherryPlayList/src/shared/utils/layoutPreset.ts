@@ -4,7 +4,7 @@ import type { Layout } from '../../core/types/layout';
 
 import { getLayoutStructureSignature } from './layoutSignature';
 
-const LAYOUT_PRESET_SIGNATURES: Record<LayoutPreset, string> = {
+const LAYOUT_PRESET_SIGNATURES: Partial<Record<LayoutPreset, string>> = {
   simple: 'horizontal(workspace:playlist,workspace:fileBrowser)',
   complex:
     'horizontal(workspace:playlist,workspace:test7,vertical(horizontal(workspace:test1,workspace:test2,workspace:test5),horizontal(workspace:test3,workspace:test4,workspace:test6),horizontal(workspace:test8)))',
@@ -13,6 +13,7 @@ const LAYOUT_PRESET_SIGNATURES: Record<LayoutPreset, string> = {
   'collections-vertical':
     'horizontal(workspace:playlist,vertical(workspace:collection,workspace:collection),workspace:fileBrowser)',
   player: 'horizontal(workspace:player,workspace:fileBrowser)',
+  library: 'horizontal(workspace:library,workspace:library-track-group)',
   party: 'horizontal(workspace:player,workspace:party-preview)',
 };
 

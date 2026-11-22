@@ -3,10 +3,10 @@
 # Обновляйте при добавлении или перемещении .md файлов.
 
 version: "1.0"
-updated: "2026-11-10"
+updated: "2026-11-12"
 summary:
-  total_md_files: 126
-  project_documentation: 98
+  total_md_files: 128
+  project_documentation: 100
   not_project_documentation: 28
 
 # Точки входа — с чего начинать чтение по типу задачи
@@ -33,7 +33,7 @@ entry_points:
   add_theme: ADDING_THEME.md
 
 # ─────────────────────────────────────────────────────────────────────────────
-# ПРОЕКТНАЯ ДОКУМЕНТАЦИЯ (98 файлов)
+# ПРОЕКТНАЯ ДОКУМЕНТАЦИЯ (100 файлов)
 # Архитектура, контракты, setup, модули, ops — источник правды для разработки.
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -45,21 +45,23 @@ project_documentation:
       - path: architecture/README.md
         title: "Оглавление архитектурных проработок"
       - path: architecture/Library/README.md
-        title: "Library — назначение, границы и навигация"
+        title: "Домен Library — цель, статусы и навигация"
+      - path: architecture/Library/model-discussion-2026-11-19.md
+        title: "Library — уточнение модели треков и групп от 19 ноября"
       - path: architecture/Library/glossary.md
         title: "Library — словарь предметной области"
       - path: architecture/Library/domain.md
-        title: "Library — модель исполнений, файлов, тегов и инвариантов"
+        title: "Library — границы, модель и инварианты"
       - path: architecture/Library/folders-and-duplicates.md
-        title: "Library — импорт, варианты, дедупликация и выгрузка"
+        title: "Library — папки, теги, группы треков, дубли и версии"
       - path: architecture/Library/scenarios.md
-        title: "Library — сценарии и критерии"
+        title: "Library — сценарии и критерии приёмки"
       - path: architecture/Library/application-architecture.md
-        title: "Library — слои, операции, порты и интеграции"
+        title: "Library — слои, тонкие компоненты и сторы, интеграции"
       - path: architecture/Library/storage-and-sync.md
-        title: "Library — формат хранения, восстановление и синхронизация"
+        title: "Library — хранение, восстановление и синхронизация"
       - path: architecture/Library/decisions.md
-        title: "Library — подтверждённые решения и открытые вопросы"
+        title: "Library — подтверждённые решения, предложения и открытые вопросы"
 
   monorepo_root:
     description: "Общая документация монорепозитория — старт, окружение, контракты, планы"
@@ -166,6 +168,8 @@ project_documentation:
         title: "Быстрый старт сборки"
       - path: CherryPlayList/docs/README.md
         title: "Оглавление документации CherryPashkaParty"
+      - path: CherryPlayList/docs/STANDARD_COMPONENTS.md
+        title: "Каталог общих компонентов desktop-приложения"
       - path: CherryPlayList/docs/web-demo.md
         title: "Веб-демо в браузере"
       - path: CherryPlayList/docs/android-capacitor-brief.md
@@ -190,6 +194,8 @@ project_documentation:
     hub: CherryPlayList/docs/modules/README.md
     workspaces:
       - path: CherryPlayList/docs/modules/workspaces/playlist.md
+      - path: CherryPlayList/docs/modules/workspaces/library.md
+        title: "Library — каталог, карточка и раскладки подбора/разбора"
       - path: CherryPlayList/docs/modules/workspaces/collections.md
       - path: CherryPlayList/docs/modules/workspaces/file-browser.md
       - path: CherryPlayList/docs/modules/workspaces/player.md
@@ -229,6 +235,8 @@ project_documentation:
     files:
       - path: CherryPlayComponents/README.md
         title: "Обзор библиотеки компонентов"
+      - path: CherryPlayComponents/docs/SHELL_COMPONENTS.md
+        title: "Каталог shell-примитивов и их API"
       - path: CherryPlayComponents/src/themes/README.md
         title: "Темы компонентов"
       - path: CherryPlayComponents/docs/SHELL_THEME.md

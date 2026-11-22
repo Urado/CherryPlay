@@ -111,7 +111,7 @@ export const ListRow: React.FC<ListRowProps> = ({
   };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Enter') {
+    if (event.target === event.currentTarget && event.key === 'Enter') {
       event.preventDefault();
       onClick?.(event as unknown as React.MouseEvent);
     }
