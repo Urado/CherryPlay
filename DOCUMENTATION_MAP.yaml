@@ -3,7 +3,7 @@
 # Обновляйте при добавлении или перемещении .md файлов.
 
 version: "1.0"
-updated: "2026-11-09"
+updated: "2026-11-10"
 summary:
   total_md_files: 126
   project_documentation: 98
@@ -45,21 +45,21 @@ project_documentation:
       - path: architecture/README.md
         title: "Оглавление архитектурных проработок"
       - path: architecture/Library/README.md
-        title: "Домен Library — цель, статусы и навигация"
+        title: "Library — назначение, границы и навигация"
       - path: architecture/Library/glossary.md
         title: "Library — словарь предметной области"
       - path: architecture/Library/domain.md
-        title: "Library — границы, модель и инварианты"
+        title: "Library — модель исполнений, файлов, тегов и инвариантов"
       - path: architecture/Library/folders-and-duplicates.md
-        title: "Library — папки, теги, файловые экземпляры, дубли и версии"
+        title: "Library — импорт, варианты, дедупликация и выгрузка"
       - path: architecture/Library/scenarios.md
-        title: "Library — сценарии и критерии приёмки"
+        title: "Library — сценарии и критерии"
       - path: architecture/Library/application-architecture.md
-        title: "Library — слои, тонкие компоненты и сторы, интеграции"
+        title: "Library — слои, операции, порты и интеграции"
       - path: architecture/Library/storage-and-sync.md
-        title: "Library — хранение, восстановление и синхронизация"
+        title: "Library — формат хранения, восстановление и синхронизация"
       - path: architecture/Library/decisions.md
-        title: "Library — подтверждённые решения, предложения и открытые вопросы"
+        title: "Library — подтверждённые решения и открытые вопросы"
 
   monorepo_root:
     description: "Общая документация монорепозитория — старт, окружение, контракты, планы"
