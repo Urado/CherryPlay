@@ -27,6 +27,9 @@ export type InvokeChannel =
   | 'audio:statAudioFile'
   | 'library:chooseCatalog'
   | 'library:getSnapshot'
+  | 'library:previewScan'
+  | 'library:applyScan'
+  | 'library:cancelScan'
   | 'library:importFile'
   | 'library:previewFolderImport'
   | 'library:importFolder'
@@ -67,7 +70,10 @@ export type InvokeChannel =
   | 'auth:cancelCallback'
   | 'auth:deliverCallbackUrl';
 
-export type OnChannel = 'project:save-progress' | 'library:folderImportProgress';
+export type OnChannel =
+  | 'project:save-progress'
+  | 'library:folderImportProgress'
+  | 'library:scanProgress';
 
 export type {
   LoudnessAnalyzeError,

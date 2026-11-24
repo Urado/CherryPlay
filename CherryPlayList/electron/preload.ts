@@ -34,6 +34,9 @@ const VALID_INVOKE_CHANNELS = [
   'audio:statAudioFile',
   'library:chooseCatalog',
   'library:getSnapshot',
+  'library:previewScan',
+  'library:applyScan',
+  'library:cancelScan',
   'library:importFile',
   'library:previewFolderImport',
   'library:importFolder',
@@ -78,7 +81,11 @@ const VALID_INVOKE_CHANNELS = [
   'settings:loadBundle',
 ] as const;
 
-const VALID_ON_CHANNELS = ['project:save-progress', 'library:folderImportProgress'] as const;
+const VALID_ON_CHANNELS = [
+  'project:save-progress',
+  'library:folderImportProgress',
+  'library:scanProgress',
+] as const;
 
 const assertValidInvokeChannel = (channel: string): void => {
   if (!(VALID_INVOKE_CHANNELS as readonly string[]).includes(channel)) {

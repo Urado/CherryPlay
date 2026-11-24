@@ -1,4 +1,5 @@
-import { join } from 'node:path';
+import { stat } from 'node:fs/promises';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 import { app, BrowserWindow, dialog, ipcMain } from 'electron';
 
@@ -11,6 +12,7 @@ import {
   type FolderImportPlan,
 } from '../../Domains/Library/folderImportPlan.js';
 import { Library } from '../../Domains/Library/library.js';
+import type { LibraryScanChange, LibraryScanPlan } from '../../Domains/Library/libraryScanPlan.js';
 import { FileLibraryRepository } from '../../Domains/Library/repository.js';
 import { isAudioFile } from '../utils/fsHelpers.js';
 
@@ -19,6 +21,18 @@ import { scanFolderForAudio } from './libraryFolderScan.js';
 let selectedDirectory: string | undefined;
 let operationQueue: Promise<void> = Promise.resolve();
 const folderImportJobs = new Map<string, { controller: AbortController; committing: boolean }>();
+const scanJobs = new Map<string, { controller: AbortController }>();
+
+const withScanJob = async <T>(jobId: string, action: (signal: AbortSignal) => Promise<T>) => {
+  if (scanJobs.has(jobId)) throw new Error('Операция с таким идентификатором уже выполняется');
+  const controller = new AbortController();
+  scanJobs.set(jobId, { controller });
+  try {
+    return await action(controller.signal);
+  } finally {
+    scanJobs.delete(jobId);
+  }
+};
 
 const withFolderImportJob = async <T>(
   jobId: string,
@@ -41,6 +55,39 @@ const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item: unknown) => typeof item === 'string');
 const isNumberArray = (value: unknown): value is number[] =>
   Array.isArray(value) && value.every((item: unknown) => typeof item === 'number');
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+
+const isLibraryScanPlan = (value: unknown): value is LibraryScanPlan => {
+  if (!isRecord(value) || !Array.isArray(value.tags) || !Array.isArray(value.tracks)) return false;
+  const tagsAreValid = value.tags.every(
+    (tag: unknown) => isRecord(tag) && typeof tag.name === 'string' && typeof tag.type === 'string',
+  );
+  const tracksAreValid = value.tracks.every((track: unknown): track is LibraryScanChange => {
+    if (
+      !isRecord(track) ||
+      typeof track.kind !== 'string' ||
+      !['new-track', 'attach-path', 'changed-path'].includes(track.kind) ||
+      !Array.isArray(track.fileRefs) ||
+      !track.fileRefs.every((fileRef: unknown) => typeof fileRef === 'string') ||
+      typeof track.contentHash !== 'string' ||
+      !Array.isArray(track.tagNames) ||
+      !track.tagNames.every((name: unknown) => typeof name === 'string')
+    )
+      return false;
+    if (track.existingTrackId !== undefined && typeof track.existingTrackId !== 'string')
+      return false;
+    if (track.previousContentHash !== undefined && typeof track.previousContentHash !== 'string')
+      return false;
+    return (
+      track.resolution === undefined ||
+      (typeof track.resolution === 'string' &&
+        ['new-track', 'same-track'].includes(track.resolution))
+    );
+  });
+  return tagsAreValid && tracksAreValid;
+};
 
 const repositoryFor = (): FileLibraryRepository => new FileLibraryRepository();
 const catalogRefFor = (directory: string): string => join(directory, 'library.json');
@@ -67,12 +114,49 @@ const requireDirectory = (): string => {
 const applicationFor = (directory: string): LibraryApplication =>
   new LibraryApplication(repositoryFor(), catalogRefFor(directory), new NodeLibraryFileStore());
 
-const snapshotFor = async (directory: string): Promise<LibrarySnapshot> => {
+type LibraryUiSnapshot = Omit<LibrarySnapshot, 'tracks'> & {
+  tracks: Array<LibrarySnapshot['tracks'][number] & { resolvedFilePath: string | null }>;
+};
+
+const resolvePlayablePath = async (
+  directory: string,
+  fileRefs: string[],
+): Promise<string | null> => {
+  const root = resolve(directory);
+  for (const fileRef of fileRefs) {
+    const candidate = isAbsolute(fileRef) ? resolve(fileRef) : resolve(root, fileRef);
+    if (!isAbsolute(fileRef)) {
+      const relativePath = relative(root, candidate);
+      if (relativePath === '..' || relativePath.startsWith(`..${sep}`) || isAbsolute(relativePath))
+        continue;
+    }
+    try {
+      if ((await stat(candidate)).isFile() && isAudioFile(candidate)) return candidate;
+    } catch {
+      continue;
+    }
+  }
+  return null;
+};
+
+const snapshotFor = async (directory: string): Promise<LibraryUiSnapshot> => {
   const result = await repositoryFor().load(catalogRefFor(directory));
-  if (result.status === 'found') return result.snapshot;
   if (result.status === 'not-found') throw new Error('Каталог библиотеки не найден');
   if (result.status === 'corrupt') throw new Error('Каталог библиотеки повреждён');
-  throw new Error(`Не удалось прочитать библиотеку: ${String(result.error)}`);
+  if (result.status !== 'found')
+    throw new Error(`Не удалось прочитать библиотеку: ${String(result.error)}`);
+  return {
+    ...result.snapshot,
+    tracks: await Promise.all(
+      result.snapshot.tracks.map(async (track) => ({
+        ...track,
+        resolvedFilePath: await resolvePlayablePath(
+          directory,
+          track.fileRefs ?? (track.fileRef ? [track.fileRef] : []),
+        ),
+      })),
+    ),
+  };
 };
 
 const success = <T>(data: T) => ({ success: true as const, data });
@@ -106,13 +190,54 @@ export const registerLibraryHandlers = (): void => {
         throw new Error(`Не удалось открыть каталог библиотеки: ${String(created.error)}`);
       }
       selectedDirectory = directory;
-      return { catalogRef: catalogRefFor(directory), snapshot: await snapshotFor(directory) };
+      return {
+        status: created.status,
+        catalogRef: catalogRefFor(directory),
+        snapshot: await snapshotFor(directory),
+      };
     }),
   );
 
   ipcMain.handle('library:getSnapshot', () =>
     withResult(async () => snapshotFor(requireDirectory())),
   );
+
+  ipcMain.handle('library:previewScan', (event, payload: { jobId?: unknown }) =>
+    withResult(async () => {
+      const directory = requireDirectory();
+      if (typeof payload?.jobId !== 'string' || !payload.jobId)
+        throw new Error('Некорректный идентификатор сканирования');
+      return withScanJob(payload.jobId, async (signal) => {
+        const { files, errors } = await scanFolderForAudio(
+          directory,
+          (progress) =>
+            event.sender.send('library:scanProgress', { ...progress, jobId: payload.jobId }),
+          signal,
+        );
+        const plan = await applicationFor(directory).previewLibraryScan(files);
+        return { plan, fileCount: files.length, scanErrors: errors };
+      });
+    }),
+  );
+
+  ipcMain.handle('library:applyScan', (_event, payload: { plan?: unknown; jobId?: unknown }) =>
+    withResult(async () => {
+      const directory = requireDirectory();
+      if (!isLibraryScanPlan(payload?.plan) || typeof payload.jobId !== 'string' || !payload.jobId)
+        throw new Error('Некорректный план сканирования');
+      await applicationFor(directory).applyLibraryScan(payload.plan);
+      return { snapshot: await snapshotFor(directory) };
+    }),
+  );
+
+  ipcMain.handle('library:cancelScan', (_event, payload: { jobId?: unknown }) => {
+    if (typeof payload?.jobId !== 'string' || !payload.jobId)
+      return failure(new Error('Некорректный идентификатор сканирования'));
+    const job = scanJobs.get(payload.jobId);
+    if (!job) return success({ cancelled: false });
+    job.controller.abort(new Error('Сканирование отменено'));
+    return success({ cancelled: true });
+  });
 
   ipcMain.handle('library:importFile', (_event, payload: { path?: unknown }) =>
     withResult(async () => {
