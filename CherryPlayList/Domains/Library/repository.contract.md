@@ -9,9 +9,9 @@ This contract describes the infrastructure boundary for the standalone Library m
 - `save(catalogRef, state, expectedRevision)` persists a complete valid state atomically. On success it returns a new revision.
 - A stale expected revision reports a conflict and leaves the persisted state unchanged.
 - A write failure leaves the previous persisted state readable and does not report success.
-- A save rejects duplicate entity IDs and tag names (case-insensitive within one catalog), dangling tag references, group references to missing tracks, empty groups, invalid tag types, and invalid persisted BPM values. The legacy persisted type `style` remains readable as `Обычный`.
+- A save rejects duplicate entity IDs and tag names (case-insensitive within one catalog), dangling tag references, group references to missing tracks, empty groups, invalid tag types, and invalid persisted BPM values. File-reference strings are unique within a track and across tracks; a non-empty `fileRefs` list includes the primary `fileRef`. An explicit empty `fileRefs` list denotes no active audio path, and the domain clears the primary `fileRef` when the last path is released. A provided `contentHash` must be non-empty. The legacy persisted type `style` remains readable as `Обычный`.
 - Load validates persisted data and reports corruption without returning a partial catalog.
-- Serialization and reload preserve track IDs, one-file-per-track references, BPM, optional musical time signature, tag types and assignments, optional group membership, and group membership IDs. Catalogs without a time signature remain valid; invalid time signatures are rejected.
+- Serialization and reload preserve track IDs, the primary `fileRef`, optional multiple physical `fileRefs` (root-scan references are relative to the catalog root), optional byte-content hash, BPM, optional musical time signature, tag types and assignments, optional group membership, and group membership IDs. Catalogs without a time signature remain valid; invalid time signatures are rejected. Legacy tracks with only `fileRef` remain readable.
 - Empty catalog state is valid. Tracks may be ungrouped. Groups have at least one member.
 - Concurrent saves using the same expected revision allow at most one success.
 
@@ -45,3 +45,5 @@ interface LibraryRepository {
 15. A stale revision cannot overwrite newer catalog data.
 16. Two concurrent saves against one revision produce at most one success.
 17. Repeating an identical save is well-defined and does not duplicate entities.
+18. Saving and loading multiple relative file references and a content hash preserves every path and the track identity.
+19. Duplicate file-reference strings within one track or across tracks are rejected without changing the persisted catalog.

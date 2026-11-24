@@ -3,10 +3,10 @@
 # Обновляйте при добавлении или перемещении .md файлов.
 
 version: "1.0"
-updated: "2026-11-23"
+updated: "2026-11-24"
 summary:
-  total_md_files: 134
-  project_documentation: 106
+  total_md_files: 135
+  project_documentation: 107
   not_project_documentation: 28
 
 # Точки входа — с чего начинать чтение по типу задачи
@@ -33,7 +33,7 @@ entry_points:
   add_theme: ADDING_THEME.md
 
 # ─────────────────────────────────────────────────────────────────────────────
-# ПРОЕКТНАЯ ДОКУМЕНТАЦИЯ (106 файлов)
+# ПРОЕКТНАЯ ДОКУМЕНТАЦИЯ (107 файлов)
 # Архитектура, контракты, setup, модули, ops — источник правды для разработки.
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -46,6 +46,8 @@ project_documentation:
         title: "Оглавление архитектурных проработок"
       - path: architecture/Library/README.md
         title: "Домен Library — цель, статусы и навигация"
+      - path: architecture/Library/folder-preserving-library-2026-11-24.md
+        title: "Library — сохранение папок, сканирование и импорт"
       - path: architecture/Library/model-discussion-2026-11-19.md
         title: "Library — уточнение модели треков и групп от 19 ноября"
       - path: architecture/Library/glossary.md
