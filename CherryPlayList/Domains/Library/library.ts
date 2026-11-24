@@ -65,7 +65,9 @@ export class Library {
       this.model.tracks.some(
         (track) =>
           track.id === input.id ||
-          track.fileRef === input.fileRef ||
+          this.physicalRefs(track).some((reference) =>
+            (input.fileRefs ?? [input.fileRef]).includes(reference),
+          ) ||
           (sourceRef !== undefined &&
             (track.sourceRef === sourceRef || track.sourceRefs?.includes(sourceRef))) ||
           sourceRefs.some(
@@ -79,11 +81,40 @@ export class Library {
     this.model.tracks.push({
       id: track.id,
       fileRef: track.fileRef,
+      fileRefs: [...(input.fileRefs ?? [input.fileRef])],
+      contentHash: input.contentHash,
       sourceRef,
       sourceRefs: [...new Set(sourceRefs.filter((reference) => reference !== sourceRef))],
       tagIds: [],
     });
     return track;
+  }
+
+  attachFileRefs(trackId: string, fileRefs: string[], contentHash?: string): void {
+    const track = this.requireTrack(trackId);
+    const current = this.physicalRefs(track);
+    const conflicts = fileRefs.filter((reference) =>
+      this.model.tracks.some(
+        (candidate) => candidate.id !== trackId && this.physicalRefs(candidate).includes(reference),
+      ),
+    );
+    if (conflicts.length > 0) throw new Error('File path already belongs to another track');
+    track.fileRefs = [...new Set([...current, ...fileRefs])];
+    if (fileRefs[0]) track.fileRef = fileRefs[0];
+    else if (!track.fileRef && track.fileRefs.length > 0) track.fileRef = track.fileRefs[0] ?? '';
+    if (contentHash !== undefined) track.contentHash = contentHash;
+  }
+
+  releaseFileRef(trackId: string, fileRef: string): void {
+    const track = this.requireTrack(trackId);
+    track.fileRefs = this.physicalRefs(track).filter((reference) => reference !== fileRef);
+    if (track.fileRef === fileRef) track.fileRef = track.fileRefs[0] ?? '';
+  }
+
+  setContentHash(trackId: string, contentHash: string): void {
+    const track = this.requireTrack(trackId);
+    if (!contentHash.trim()) throw new Error('Content hash is required');
+    track.contentHash = contentHash;
   }
 
   addSourceRefs(trackId: string, sourceRefs: string[]): void {
@@ -197,6 +228,10 @@ export class Library {
 
   get currentRevision(): number {
     return this.revision;
+  }
+
+  private physicalRefs(track: LibrarySnapshot['tracks'][number]): string[] {
+    return track.fileRefs ?? [track.fileRef];
   }
 
   private requireTrack(id: string) {

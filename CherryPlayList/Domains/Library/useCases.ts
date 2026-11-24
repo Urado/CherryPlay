@@ -1,6 +1,9 @@
+import { basename, isAbsolute, relative, resolve, sep } from 'node:path';
+
 import type { LibraryFileStore, LibraryRepository } from './contracts';
 import type { FolderImportPlan } from './folderImportPlan';
 import { Library } from './library';
+import type { LibraryScanChange, LibraryScanFile, LibraryScanPlan } from './libraryScanPlan';
 
 import { TagType, tapTempo } from '.';
 
@@ -48,6 +51,251 @@ export class LibraryUseCases {
     } finally {
       release();
     }
+  }
+
+  async previewLibraryScan(files: LibraryScanFile[]): Promise<LibraryScanPlan> {
+    const library = await this.library();
+    const tracks = library.snapshot().tracks;
+    const pathOwners = new Map<string, (typeof tracks)[number]>();
+    const hashes = new Map<string, (typeof tracks)[number]>();
+    const rootPath = resolve(this.audioDirectory);
+    const normalize = (value: string) => value.replace(/[\\\\/]+/g, '/').toLocaleLowerCase();
+    const relativeToRoot = (value: string): string => {
+      const resolved = resolve(rootPath, value);
+      const rootRelative = relative(rootPath, resolved);
+      if (
+        !rootRelative ||
+        rootRelative === '..' ||
+        rootRelative.startsWith(`..${sep}`) ||
+        isAbsolute(rootRelative)
+      )
+        throw new Error('Scanned file path must stay inside the selected library folder');
+      return rootRelative;
+    };
+    for (const track of tracks) {
+      for (const fileRef of track.fileRefs ?? [track.fileRef]) {
+        pathOwners.set(normalize(fileRef), track);
+        if (isAbsolute(fileRef)) {
+          const legacyRelative = relative(resolve(this.audioDirectory), resolve(fileRef));
+          if (!legacyRelative.startsWith('..')) pathOwners.set(normalize(legacyRelative), track);
+        }
+      }
+      if (track.contentHash && !hashes.has(track.contentHash)) hashes.set(track.contentHash, track);
+    }
+    const grouped = new Map<string, LibraryScanFile[]>();
+    const changes: LibraryScanChange[] = [];
+    const tagTypes = new Map(library.tags().map((tag) => [tag.name.toLocaleLowerCase(), tag.type]));
+    const suggestions = new Map<string, { name: string; type: string }>();
+    const rootName = basename(resolve(this.audioDirectory));
+    const folderNames = (file: LibraryScanFile): string[] => {
+      const segments = file.relativePath.split(/[\\\\/]+/).filter(Boolean);
+      return [rootName, ...segments.slice(0, -1)];
+    };
+    const addSuggestions = (
+      change: LibraryScanChange,
+      sources: LibraryScanFile[],
+      includeRoot = true,
+    ) => {
+      const names = sources.flatMap((source) => {
+        const folders = folderNames(source);
+        return includeRoot ? folders : folders.slice(1);
+      });
+      const uniqueNames = new Map<string, string>();
+      for (const name of names) {
+        const key = name.trim().toLocaleLowerCase();
+        if (!uniqueNames.has(key)) uniqueNames.set(key, name);
+      }
+      for (const name of uniqueNames.values()) {
+        const key = name.trim().toLocaleLowerCase();
+        if (!key) continue;
+        const type = tagTypes.get(key) ?? TagType.Ordinary;
+        if (!suggestions.has(key)) suggestions.set(key, { name, type });
+        if (!change.tagNames.includes(name)) change.tagNames.push(name);
+      }
+    };
+    for (const file of files) {
+      if (!file.relativePath.trim() || !file.contentHash.trim())
+        throw new Error('Scanned file path and content hash are required');
+      if (isAbsolute(file.relativePath))
+        throw new Error('Scanned relative path must be relative to the selected library folder');
+      const relativePath = relativeToRoot(file.relativePath.replace(/[\\\\/]+/g, sep)).replace(
+        /[\\\\]+/g,
+        '/',
+      );
+      const suppliedPath = isAbsolute(file.path) ? file.path : resolve(rootPath, file.path);
+      const suppliedRelativePath = relativeToRoot(suppliedPath);
+      if (normalize(suppliedRelativePath) !== normalize(relativePath))
+        throw new Error('Scanned absolute and relative paths do not match');
+      const owner = pathOwners.get(normalize(relativePath));
+      if (owner) {
+        if (owner.contentHash === file.contentHash) continue;
+        if (owner.contentHash === undefined) {
+          changes.push({
+            kind: 'attach-path',
+            fileRefs: [relativePath],
+            contentHash: file.contentHash,
+            existingTrackId: owner.id,
+            tagNames: [],
+          });
+          continue;
+        }
+        const conflict: LibraryScanChange = {
+          kind: 'changed-path',
+          fileRefs: [relativePath],
+          contentHash: file.contentHash,
+          previousContentHash: owner.contentHash,
+          existingTrackId: owner.id,
+          resolution: 'new-track',
+          tagNames: [],
+        };
+        addSuggestions(conflict, [{ ...file, relativePath }]);
+        changes.push(conflict);
+        continue;
+      }
+      const storedRef = relativePath;
+      const matchedByHash = hashes.get(file.contentHash);
+      if (matchedByHash) {
+        const change = changes.find(
+          (candidate) =>
+            candidate.kind === 'attach-path' && candidate.existingTrackId === matchedByHash.id,
+        );
+        if (change) change.fileRefs.push(storedRef);
+        else
+          changes.push({
+            kind: 'attach-path',
+            fileRefs: [storedRef],
+            contentHash: file.contentHash,
+            existingTrackId: matchedByHash.id,
+            tagNames: [],
+          });
+        const target = changes.find(
+          (candidate) =>
+            candidate.kind === 'attach-path' && candidate.existingTrackId === matchedByHash.id,
+        );
+        if (target) addSuggestions(target, [file], false);
+      } else {
+        const sameHash = grouped.get(file.contentHash) ?? [];
+        sameHash.push({ ...file, relativePath: storedRef });
+        grouped.set(file.contentHash, sameHash);
+      }
+    }
+    for (const [contentHash, sources] of grouped) {
+      const changedPath = changes.find(
+        (change) => change.kind === 'changed-path' && change.contentHash === contentHash,
+      );
+      if (changedPath) {
+        changedPath.fileRefs = [
+          ...new Set([...changedPath.fileRefs, ...sources.map((file) => file.relativePath)]),
+        ];
+        addSuggestions(changedPath, sources);
+        continue;
+      }
+      const change: LibraryScanChange = {
+        kind: 'new-track',
+        fileRefs: [...new Set(sources.map((file) => file.relativePath))],
+        contentHash,
+        tagNames: [],
+      };
+      addSuggestions(change, sources);
+      changes.push(change);
+    }
+    return { tracks: changes, tags: [...suggestions.values()] };
+  }
+
+  async applyLibraryScan(plan: LibraryScanPlan): Promise<void> {
+    const rootPath = resolve(this.audioDirectory);
+    const normalize = (value: string) => value.replace(/[\\\\/]+/g, '/').toLocaleLowerCase();
+    const validateFileRef = (fileRef: unknown): string => {
+      if (typeof fileRef !== 'string' || !fileRef.trim() || isAbsolute(fileRef))
+        throw new Error('Scan plan paths must be non-empty relative paths');
+      const resolved = resolve(rootPath, fileRef.replace(/[\\\\/]+/g, sep));
+      const rootRelative = relative(rootPath, resolved);
+      if (
+        !rootRelative ||
+        rootRelative === '..' ||
+        rootRelative.startsWith(`..${sep}`) ||
+        isAbsolute(rootRelative)
+      )
+        throw new Error('Scan plan paths must stay inside the selected library folder');
+      return rootRelative.replace(/[\\\\]+/g, '/');
+    };
+    if (!plan || !Array.isArray(plan.tracks) || !Array.isArray(plan.tags))
+      throw new Error('Invalid library scan plan');
+    const plannedRefs = new Set<string>();
+    const validatedPlan: LibraryScanPlan = {
+      tags: plan.tags,
+      tracks: plan.tracks.map((change) => {
+        if (!change || !Array.isArray(change.fileRefs) || change.fileRefs.length === 0)
+          throw new Error('Each scan change requires at least one file path');
+        const fileRefs = change.fileRefs.map(validateFileRef);
+        if (
+          new Set(fileRefs.map(normalize)).size !== fileRefs.length ||
+          fileRefs.some((fileRef) => plannedRefs.has(normalize(fileRef)))
+        )
+          throw new Error('Scan plan paths must be unique');
+        fileRefs.forEach((fileRef) => plannedRefs.add(normalize(fileRef)));
+        return { ...change, fileRefs };
+      }),
+    };
+    await this.mutate((library) => {
+      const tagIds = new Map<string, string>();
+      const getTagId = (name: string): string => {
+        const key = name.trim().toLocaleLowerCase();
+        const existingId = tagIds.get(key);
+        if (existingId) return existingId;
+        const existing = library.tags().find((tag) => tag.name.toLocaleLowerCase() === key);
+        const suggestion = validatedPlan.tags.find((tag) => tag.name.toLocaleLowerCase() === key);
+        const tag =
+          existing ??
+          library.createTag(name, (suggestion?.type as TagType | undefined) ?? TagType.Ordinary);
+        tagIds.set(key, tag.id);
+        return tag.id;
+      };
+      const applyTags = (trackId: string, names: string[]) => {
+        for (const name of names) library.assignTag(trackId, getTagId(name));
+      };
+      for (const change of validatedPlan.tracks) {
+        if (change.kind === 'attach-path' && change.existingTrackId) {
+          const existing = library
+            .snapshot()
+            .tracks.find((track) => track.id === change.existingTrackId);
+          for (const fileRef of existing?.fileRefs ?? (existing ? [existing.fileRef] : [])) {
+            if (!isAbsolute(fileRef)) continue;
+            const existingRelativePath = relative(rootPath, resolve(fileRef));
+            if (
+              existingRelativePath === '..' ||
+              existingRelativePath.startsWith(`..${sep}`) ||
+              isAbsolute(existingRelativePath)
+            )
+              continue;
+            const normalizedPath = existingRelativePath.replace(/[\\\\]+/g, '/');
+            if (change.fileRefs.some((path) => normalize(path) === normalize(normalizedPath)))
+              library.releaseFileRef(change.existingTrackId, fileRef);
+          }
+          library.attachFileRefs(change.existingTrackId, change.fileRefs, change.contentHash);
+          applyTags(change.existingTrackId, change.tagNames);
+          continue;
+        }
+        if (change.kind === 'changed-path' && change.existingTrackId) {
+          if (change.resolution === 'same-track') {
+            library.attachFileRefs(change.existingTrackId, change.fileRefs, change.contentHash);
+            applyTags(change.existingTrackId, change.tagNames);
+            continue;
+          }
+          for (const fileRef of change.fileRefs)
+            library.releaseFileRef(change.existingTrackId, fileRef);
+        }
+        const fileRef = change.fileRefs[0];
+        if (!fileRef) continue;
+        const track = library.addTrack({
+          id: crypto.randomUUID(),
+          fileRef,
+          fileRefs: [...new Set(change.fileRefs)],
+          contentHash: change.contentHash,
+        });
+        applyTags(track.id, change.tagNames);
+      }
+    });
   }
 
   async importFile(

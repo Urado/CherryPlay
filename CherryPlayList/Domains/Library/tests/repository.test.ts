@@ -22,6 +22,75 @@ describe('InMemoryLibraryRepository contract', () => {
     expect(await repo.load('missing')).toEqual({ status: 'not-found' });
   });
 
+  it('round-trips several relative paths and the content hash for one audio version', async () => {
+    const repo = new InMemoryLibraryRepository();
+    const snapshot = {
+      tracks: [
+        {
+          id: 'track',
+          fileRef: 'Tango/song.mp3',
+          fileRefs: ['Tango/song.mp3', 'Favorites/song-copy.mp3'],
+          contentHash: 'sha256:version-1',
+          tagIds: [],
+          bpm: 120,
+        },
+      ],
+      tags: [],
+      groups: [],
+    };
+
+    expect(await repo.save('catalog', snapshot, 0)).toMatchObject({ status: 'saved' });
+    const loaded = await repo.load('catalog');
+    if (loaded.status !== 'found') throw new Error('Expected the catalog to load');
+    const track = loaded.snapshot.tracks[0];
+    if (!track) throw new Error('Expected a persisted track');
+
+    expect(track.id).toBe('track');
+    expect(snapshot.tracks[0]?.fileRefs).toContain(track.fileRef);
+    expect(new Set(Reflect.get(track, 'fileRefs'))).toEqual(
+      new Set(['Tango/song.mp3', 'Favorites/song-copy.mp3']),
+    );
+    expect(Reflect.get(track, 'contentHash')).toBe('sha256:version-1');
+  });
+
+  it('rejects a physical path owned by more than one track', async () => {
+    const repo = new InMemoryLibraryRepository();
+    const snapshot = {
+      tracks: [
+        { id: 'first', fileRef: 'Tango/song.mp3', fileRefs: ['Tango/song.mp3'], tagIds: [] },
+        {
+          id: 'second',
+          fileRef: 'Favorites/copy.mp3',
+          fileRefs: ['Favorites/copy.mp3', 'Tango/song.mp3'],
+          tagIds: [],
+        },
+      ],
+      tags: [],
+      groups: [],
+    };
+
+    expect(await repo.save('catalog', snapshot, 0)).toMatchObject({ status: 'invalid' });
+    expect(await repo.load('catalog')).toEqual({ status: 'not-found' });
+  });
+
+  it('rejects duplicate paths within one track', async () => {
+    const repo = new InMemoryLibraryRepository();
+    const snapshot = {
+      tracks: [
+        {
+          id: 'track',
+          fileRef: 'Tango/song.mp3',
+          fileRefs: ['Tango/song.mp3', 'Tango/song.mp3'],
+          tagIds: [],
+        },
+      ],
+      tags: [],
+      groups: [],
+    };
+
+    expect(await repo.save('catalog', snapshot, 0)).toMatchObject({ status: 'invalid' });
+  });
+
   it('accepts and round-trips an empty snapshot', async () => {
     const repo = new InMemoryLibraryRepository();
     await repo.save('empty', empty, 0);

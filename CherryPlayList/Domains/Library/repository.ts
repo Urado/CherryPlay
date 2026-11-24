@@ -44,14 +44,30 @@ const validate = (snapshot: LibrarySnapshot): string | undefined => {
   const trackIds = new Set(snapshot.tracks.map((item) => item.id));
   const groupedTrackIds = new Set<string>();
   const sourceRefs = new Set<string>();
+  const fileRefs = new Set<string>();
   for (const track of snapshot.tracks) {
     if (
       !track.id ||
-      !track.fileRef ||
+      typeof track.fileRef !== 'string' ||
       !Array.isArray(track.tagIds) ||
       track.tagIds.some((id) => !tagIds.has(id))
     )
       return 'Invalid track reference';
+    if (track.fileRefs !== undefined && !Array.isArray(track.fileRefs))
+      return 'Invalid file references';
+    const physicalRefs = track.fileRefs ?? [track.fileRef];
+    if (
+      new Set(physicalRefs).size !== physicalRefs.length ||
+      physicalRefs.some(
+        (reference) => typeof reference !== 'string' || !reference || fileRefs.has(reference),
+      ) ||
+      (physicalRefs.length === 0 && track.fileRefs === undefined) ||
+      (physicalRefs.length > 0 && (!track.fileRef || !physicalRefs.includes(track.fileRef)))
+    )
+      return 'File references must be unique and include the primary path';
+    physicalRefs.forEach((reference) => fileRefs.add(reference));
+    if (track.contentHash !== undefined && (!track.contentHash || !track.contentHash.trim()))
+      return 'Invalid content hash';
     if (track.sourceRefs !== undefined && !Array.isArray(track.sourceRefs))
       return 'Invalid source references';
     const allReferences = [track.sourceRef, ...(track.sourceRefs ?? [])].filter(

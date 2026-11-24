@@ -39,6 +39,29 @@ describe('in-memory Library model', () => {
     expect(repository.save).not.toHaveBeenCalled();
   });
 
+  it('retains multiple file paths and content identity on a track snapshot', async () => {
+    const library = await Library.open(
+      { load: vi.fn(() => Promise.resolve({ status: 'not-found' as const })), save: vi.fn() },
+      'catalog.json',
+    );
+    const input = {
+      id: 'one',
+      fileRef: 'Tango/one.mp3',
+      fileRefs: ['Tango/one.mp3', 'Favorites/one-copy.mp3'],
+      contentHash: 'sha256:one',
+    };
+
+    library.addTrack(input);
+
+    const track = library.snapshot().tracks[0];
+    if (!track) throw new Error('Expected a track snapshot');
+
+    expect(track.id).toBe('one');
+    expect(input.fileRefs).toContain(track.fileRef);
+    expect(new Set(Reflect.get(track, 'fileRefs'))).toEqual(new Set(input.fileRefs));
+    expect(Reflect.get(track, 'contentHash')).toBe(input.contentHash);
+  });
+
   it('rejects placing one track into two groups without changing either group', async () => {
     const library = await Library.open(
       { load: vi.fn(() => Promise.resolve({ status: 'not-found' as const })), save: vi.fn() },

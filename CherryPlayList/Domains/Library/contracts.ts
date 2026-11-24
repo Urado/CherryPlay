@@ -1,6 +1,8 @@
 export interface TrackSnapshot {
   id: string;
   fileRef: string;
+  fileRefs?: string[];
+  contentHash?: string;
   sourceRef?: string;
   sourceRefs?: string[];
   tagIds: string[];

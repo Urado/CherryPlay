@@ -11,10 +11,19 @@ import {
 } from '..';
 
 describe('CatalogTrack', () => {
-  it('represents one audio file and may exist outside a group', () => {
-    const track = CatalogTrack.create({ id: 'track-1', fileRef: 'song.mp3' });
+  it('represents one audio version at one or more paths and may exist outside a group', () => {
+    const input = {
+      id: 'track-1',
+      fileRef: 'Tango/song.mp3',
+      fileRefs: ['Tango/song.mp3', 'Favorites/song-copy.mp3'],
+      contentHash: 'sha256:version-1',
+    };
+    const track = CatalogTrack.create(input);
+
     expect(track.groupId).toBeUndefined();
-    expect(track.fileRef).toBe('song.mp3');
+    expect(input.fileRefs).toContain(track.fileRef);
+    expect(new Set(Reflect.get(track, 'fileRefs'))).toEqual(new Set(input.fileRefs));
+    expect(Reflect.get(track, 'contentHash')).toBe(input.contentHash);
     expect(track.bpm).toBeUndefined();
   });
 

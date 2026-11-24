@@ -27,6 +27,8 @@ export class Tag {
 export interface CatalogTrackInput {
   id: string;
   fileRef: string;
+  fileRefs?: string[];
+  contentHash?: string;
 }
 
 export const isTimeSignature = (value: unknown): value is string =>
@@ -40,12 +42,31 @@ export class CatalogTrack {
     readonly tagIds: readonly string[],
     readonly bpm: number | undefined,
     readonly timeSignature: string | undefined,
+    readonly fileRefs: readonly string[],
+    readonly contentHash: string | undefined,
   ) {}
 
   static create(input: CatalogTrackInput, groupId?: string): CatalogTrack {
-    if (!input.id.trim() || !input.fileRef.trim())
-      throw new Error('Track id and file reference are required');
-    return new CatalogTrack(input.id, input.fileRef, groupId, [], undefined, undefined);
+    if (!input.id.trim()) throw new Error('Track id is required');
+    const fileRefs = [...new Set(input.fileRefs ?? [input.fileRef])];
+    if (
+      fileRefs.some((fileRef) => !fileRef.trim()) ||
+      (fileRefs.length > 0 && (!input.fileRef.trim() || !fileRefs.includes(input.fileRef))) ||
+      (input.fileRefs === undefined && !input.fileRef.trim())
+    )
+      throw new Error('Track paths must include the primary file reference');
+    if (input.contentHash !== undefined && !input.contentHash.trim())
+      throw new Error('Content hash is required when provided');
+    return new CatalogTrack(
+      input.id,
+      input.fileRef,
+      groupId,
+      [],
+      undefined,
+      undefined,
+      fileRefs,
+      input.contentHash,
+    );
   }
 
   assignTag(tagId: string): CatalogTrack {
@@ -57,6 +78,8 @@ export class CatalogTrack {
       this.tagIds.includes(tagId) ? this.tagIds : [...this.tagIds, tagId],
       this.bpm,
       this.timeSignature,
+      this.fileRefs,
+      this.contentHash,
     );
   }
 
@@ -69,6 +92,8 @@ export class CatalogTrack {
       this.tagIds.filter((currentTagId) => currentTagId !== tagId),
       this.bpm,
       this.timeSignature,
+      this.fileRefs,
+      this.contentHash,
     );
   }
 
@@ -81,6 +106,8 @@ export class CatalogTrack {
       this.tagIds,
       bpm,
       this.timeSignature,
+      this.fileRefs,
+      this.contentHash,
     );
   }
 
@@ -93,6 +120,8 @@ export class CatalogTrack {
       this.tagIds,
       this.bpm,
       timeSignature,
+      this.fileRefs,
+      this.contentHash,
     );
   }
 }
