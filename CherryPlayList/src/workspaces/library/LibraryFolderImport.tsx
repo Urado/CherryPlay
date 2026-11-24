@@ -6,6 +6,7 @@ import type { FolderImportPlan } from '../../../Domains/Library/folderImportPlan
 
 import type { LibraryTagType } from './libraryData';
 import { LibraryTagPicker } from './LibraryTagPicker';
+import { LibraryWorkflowDialog } from './LibraryWorkflowDialog';
 
 interface PreviewResult {
   plan: FolderImportPlan;
@@ -37,8 +38,7 @@ const filterPlan = (plan: FolderImportPlan, removedNames: Set<string>): FolderIm
   };
 };
 
-const sourceLocation = (path: string): string =>
-  path.replace(/[\\/][^\\/]+$/, '') || 'Корень папки';
+const sourceLocation = (path: string): string => path || 'Корень папки';
 
 const planWithSharedTags = (
   source: FolderImportPlan,
@@ -98,6 +98,7 @@ export const LibraryFolderImport: React.FC<Props> = ({
   const [sourcePlan, setSourcePlan] = useState<FolderImportPlan | null>(null);
   const [busy, setBusy] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [workflowContentElement, setWorkflowContentElement] = useState<HTMLDivElement | null>(null);
   const [progress, setProgress] = useState({ processed: 0, total: 0, currentPath: '' });
   const [message, setMessage] = useState('');
   const [failures, setFailures] = useState<Array<{ path: string; error: string }>>([]);
@@ -105,7 +106,7 @@ export const LibraryFolderImport: React.FC<Props> = ({
   const activeTask = useRef<Promise<unknown> | null>(null);
   const folderTagNames = sourcePlan?.tags.map((tag) => tag.name) ?? [];
   const availableTagNames = Array.from(
-    new Set([...Object.keys(existingTagTypes), ...folderTagNames]),
+    new Set([...Object.keys(existingTagTypes), ...folderTagNames, ...sharedTags]),
   );
   const pickerTagTypes = { ...existingTagTypes, ...sharedTagTypes };
   useEffect(
@@ -116,6 +117,7 @@ export const LibraryFolderImport: React.FC<Props> = ({
             jobId?: unknown;
             processed?: unknown;
             total?: unknown;
+            currentPath?: unknown;
           };
           if (
             typeof update.processed === 'number' &&
@@ -125,19 +127,13 @@ export const LibraryFolderImport: React.FC<Props> = ({
             setProgress({
               processed: update.processed,
               total: update.total,
-              currentPath: '',
+              currentPath: typeof update.currentPath === 'string' ? update.currentPath : '',
             });
           }
         }
       }),
     [],
   );
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || !dialogOpen || dialog.open) return;
-    dialog.showModal();
-  }, [dialogOpen]);
   const prepare = async (
     path: string,
     tags = sharedTags,
@@ -171,7 +167,6 @@ export const LibraryFolderImport: React.FC<Props> = ({
         setPreview(null);
         setFolder(null);
         setDialogOpen(false);
-        dialogRef.current?.close();
       } else {
         setMessage(error instanceof Error ? error.message : String(error));
       }
@@ -241,26 +236,7 @@ export const LibraryFolderImport: React.FC<Props> = ({
     setPreview(null);
     setFolder(null);
     setDialogOpen(false);
-    dialogRef.current?.close();
   };
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const handleBackdropClick = (event: MouseEvent) => {
-      if (event.target !== dialog) return;
-      const bounds = dialog.getBoundingClientRect();
-      if (
-        event.clientX < bounds.left ||
-        event.clientX > bounds.right ||
-        event.clientY < bounds.top ||
-        event.clientY > bounds.bottom
-      ) {
-        closeDialog();
-      }
-    };
-    dialog.addEventListener('click', handleBackdropClick);
-    return () => dialog.removeEventListener('click', handleBackdropClick);
-  });
   const apply = async () => {
     if (!preview) return;
     setBusy(true);
@@ -281,14 +257,12 @@ export const LibraryFolderImport: React.FC<Props> = ({
       setPreview(null);
       setFolder(null);
       setDialogOpen(false);
-      dialogRef.current?.close();
     } catch (error) {
       if (isAbortError(error)) {
         setMessage('Импорт отменён');
         setPreview(null);
         setFolder(null);
         setDialogOpen(false);
-        dialogRef.current?.close();
       } else {
         setMessage(error instanceof Error ? error.message : String(error));
       }
@@ -298,218 +272,200 @@ export const LibraryFolderImport: React.FC<Props> = ({
       setBusy(false);
     }
   };
+  const workflowProgress = busy
+    ? {
+        message: progress.total
+          ? `Обработано ${progress.processed} из ${progress.total}`
+          : 'Подсчёт файлов…',
+        processed: progress.processed,
+        total: progress.total,
+        ariaLabel: progress.total > 0 ? 'Прогресс сканирования' : 'Сканирование папок',
+        currentPath: progress.currentPath,
+        action: (
+          <Button variant="secondary" size="sm" onClick={() => void cancelActiveJob()}>
+            {progress.total ? 'Отменить сканирование' : 'Остановить импорт'}
+          </Button>
+        ),
+      }
+    : undefined;
+  const workflowFooter = !dialogOpen ? undefined : preview ? (
+    <>
+      <Button variant="secondary" size="sm" disabled={busy} onClick={closeDialog}>
+        Отмена
+      </Button>
+      <Button
+        variant="primary"
+        size="sm"
+        disabled={busy || preview.fileCount === 0}
+        onClick={() => void apply()}
+      >
+        {busy ? 'Импорт…' : 'Импортировать'}
+      </Button>
+    </>
+  ) : !busy ? (
+    <Button variant="secondary" size="sm" onClick={closeDialog}>
+      Отмена
+    </Button>
+  ) : undefined;
+  const workflowErrors = preview
+    ? {
+        label: 'Ошибки сканирования',
+        items: preview.scanErrors.map(({ path, error }) => ({ path, message: error })),
+      }
+    : undefined;
+
   return (
     <section className="library-folder-import" aria-label="Импорт папки библиотеки">
       <Button
         variant="secondary"
         size="sm"
         disabled={disabled || busy}
-        onClick={() => setDialogOpen(true)}
+        onClick={() => {
+          setMessage('');
+          setDialogOpen(true);
+        }}
       >
         Импортировать папку…
       </Button>
-      {dialogOpen && (
-        <dialog
-          ref={dialogRef}
-          className="library-folder-import__preview"
-          aria-labelledby="library-folder-import-title"
-          onCancel={(event) => {
-            event.preventDefault();
-            closeDialog();
-          }}
-        >
-          <div className="library-folder-import__content">
-            <h2 id="library-folder-import-title">Импорт папки</h2>
-            {!folder && <p>Выберите папку, из которой нужно перенести музыку.</p>}
-            {folder && (
-              <strong>Источник: {folder.split(/[\\/]/).filter(Boolean).pop() ?? folder}</strong>
-            )}
-            {!folder && (
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={busy}
-                onClick={() => void chooseFolder()}
-              >
-                Выбрать папку
-              </Button>
-            )}
-            {busy && (
-              <div aria-live="polite">
-                <p>
-                  {progress.total
-                    ? `Обработано ${progress.processed} из ${progress.total}`
-                    : 'Подсчёт файлов…'}
+      <LibraryWorkflowDialog
+        open={dialogOpen}
+        title="Импорт папки"
+        dialogClassName="library-folder-import__dialog"
+        bodyClassName="library-folder-import__content"
+        progress={workflowProgress}
+        error={dialogOpen && message !== 'Сканирование папки…' ? message : null}
+        errors={workflowErrors}
+        footer={workflowFooter}
+        onEscape={closeDialog}
+        onBackdropClose={closeDialog}
+        onContentElement={setWorkflowContentElement}
+      >
+        {!folder && <p>Выберите папку, из которой нужно перенести музыку.</p>}
+        {folder && (
+          <strong>Источник: {folder.split(/[\\/]/).filter(Boolean).pop() ?? folder}</strong>
+        )}
+        {!folder && (
+          <Button variant="secondary" size="sm" disabled={busy} onClick={() => void chooseFolder()}>
+            Выбрать папку…
+          </Button>
+        )}
+        {preview && (
+          <>
+            <div className="library-folder-import__summary">
+              <p>
+                Найдено аудиофайлов: {preview.fileCount}. Одинаковые копии станут одной записью.
+              </p>
+              <span>Аудиофайлов найдено</span>
+              <strong>{preview.fileCount}</strong>
+              <span>Записей после объединения копий</span>
+              <strong>{preview.plan.tracks.length}</strong>
+              <div className="library-folder-import__rescan">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={busy}
+                  onClick={() => void prepare(folder)}
+                >
+                  Пересканировать
+                </Button>
+              </div>
+            </div>
+            <section className="library-folder-import__shared-tags" aria-label="Общие теги">
+              <h3>Общие теги</h3>
+              <p>Выбранные теги будут назначены каждой записи.</p>
+              <LibraryTagPicker
+                label="Общие теги"
+                ariaLabel="Общие теги для импорта"
+                tags={availableTagNames}
+                allTags={availableTagNames}
+                selectedTags={sharedTags}
+                tagTypesByName={pickerTagTypes}
+                portalContainer={workflowContentElement}
+                onToggle={(tag) => {
+                  const normalized = tag.toLocaleLowerCase();
+                  const changedTags = sharedTags.some(
+                    (item) => item.toLocaleLowerCase() === normalized,
+                  )
+                    ? sharedTags.filter((item) => item.toLocaleLowerCase() !== normalized)
+                    : [...sharedTags, tag];
+                  setSharedTags(changedTags);
+                  if (sourcePlan)
+                    setPreview(
+                      (current) =>
+                        current && {
+                          ...current,
+                          plan: planWithSharedTags(
+                            sourcePlan,
+                            changedTags,
+                            sharedTagTypes,
+                            existingTagTypes,
+                            removedTagNames,
+                          ),
+                        },
+                    );
+                }}
+                onCreateTag={(tag, type) => {
+                  const normalized = tag.toLocaleLowerCase();
+                  const tags = [...sharedTags, tag];
+                  const types = { ...sharedTagTypes, [normalized]: type };
+                  setSharedTags(tags);
+                  setSharedTagTypes(types);
+                  if (sourcePlan)
+                    setPreview(
+                      (current) =>
+                        current && {
+                          ...current,
+                          plan: planWithSharedTags(
+                            sourcePlan,
+                            tags,
+                            types,
+                            existingTagTypes,
+                            removedTagNames,
+                          ),
+                        },
+                    );
+                }}
+                defaultTagType="general"
+                emptyLabel="Нет"
+                className="library-folder-import__tag-picker"
+              />
+              {sharedTags.length > 0 && (
+                <p className="library-folder-import__selected-tags">
+                  Общих тегов выбрано: {sharedTags.length}
                 </p>
-                {progress.total === 0 ? (
-                  <progress aria-label="Сканирование папок" />
-                ) : (
-                  <progress
-                    aria-label="Прогресс сканирования"
-                    max={progress.total}
-                    value={progress.processed}
-                  />
-                )}
-                <Button variant="secondary" size="sm" onClick={() => void cancelActiveJob()}>
-                  {progress.total ? 'Отменить сканирование' : 'Остановить импорт'}
-                </Button>
+              )}
+            </section>
+            <section className="library-folder-import__folder-tags">
+              <h3>Теги из папок</h3>
+              <p>Снимите отметку у тегов, которые не нужно переносить.</p>
+              <div className="library-folder-import__tags">
+                {(sourcePlan?.tags ?? []).map((sourceTag) => {
+                  const tag =
+                    preview.plan.tags.find(
+                      (item) =>
+                        item.name.toLocaleLowerCase() === sourceTag.name.toLocaleLowerCase(),
+                    ) ?? sourceTag;
+                  return (
+                    <label key={tag.name}>
+                      <input
+                        type="checkbox"
+                        checked={
+                          !removedTagNames.some(
+                            (name) => name.toLocaleLowerCase() === tag.name.toLocaleLowerCase(),
+                          )
+                        }
+                        onChange={(event) => toggleTag(tag.name, event.target.checked)}
+                      />
+                      {tag.name} <small>({tag.type})</small>
+                    </label>
+                  );
+                })}
               </div>
-            )}
-            {preview && (
-              <>
-                <div className="library-folder-import__summary">
-                  <span>Аудиофайлов найдено</span>
-                  <strong>{preview.fileCount}</strong>
-                  <span>Записей после объединения копий</span>
-                  <strong>{preview.plan.tracks.length}</strong>
-                  <div className="library-folder-import__rescan">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      disabled={busy}
-                      onClick={() => void prepare(folder)}
-                    >
-                      Пересканировать
-                    </Button>
-                  </div>
-                </div>
-                <section className="library-folder-import__shared-tags" aria-label="Общие теги">
-                  <h3>Общие теги</h3>
-                  <p>Выбранные теги будут назначены каждой записи.</p>
-                  <LibraryTagPicker
-                    label="Общие теги"
-                    ariaLabel="Общие теги для импорта"
-                    tags={availableTagNames}
-                    allTags={availableTagNames}
-                    selectedTags={sharedTags}
-                    tagTypesByName={pickerTagTypes}
-                    portalContainer={dialogRef.current}
-                    onToggle={(tag) => {
-                      const normalized = tag.toLocaleLowerCase();
-                      const changedTags = sharedTags.some(
-                        (item) => item.toLocaleLowerCase() === normalized,
-                      )
-                        ? sharedTags.filter((item) => item.toLocaleLowerCase() !== normalized)
-                        : [...sharedTags, tag];
-                      setSharedTags(changedTags);
-                      if (sourcePlan)
-                        setPreview(
-                          (current) =>
-                            current && {
-                              ...current,
-                              plan: planWithSharedTags(
-                                sourcePlan,
-                                changedTags,
-                                sharedTagTypes,
-                                existingTagTypes,
-                                removedTagNames,
-                              ),
-                            },
-                        );
-                    }}
-                    onCreateTag={(tag, type) => {
-                      const normalized = tag.toLocaleLowerCase();
-                      const tags = [...sharedTags, tag];
-                      const types = { ...sharedTagTypes, [normalized]: type };
-                      setSharedTags(tags);
-                      setSharedTagTypes(types);
-                      if (sourcePlan)
-                        setPreview(
-                          (current) =>
-                            current && {
-                              ...current,
-                              plan: planWithSharedTags(
-                                sourcePlan,
-                                tags,
-                                types,
-                                existingTagTypes,
-                                removedTagNames,
-                              ),
-                            },
-                        );
-                    }}
-                    defaultTagType="general"
-                    emptyLabel="Нет"
-                    className="library-folder-import__tag-picker"
-                  />
-                  {sharedTags.length > 0 && (
-                    <p className="library-folder-import__selected-tags">
-                      Общих тегов выбрано: {sharedTags.length}
-                    </p>
-                  )}
-                </section>
-                <section className="library-folder-import__folder-tags">
-                  <h3>Теги из папок</h3>
-                  <p>Снимите отметку у тегов, которые не нужно переносить.</p>
-                  <div className="library-folder-import__tags">
-                    {(sourcePlan?.tags ?? []).map((sourceTag) => {
-                      const tag =
-                        preview.plan.tags.find(
-                          (item) =>
-                            item.name.toLocaleLowerCase() === sourceTag.name.toLocaleLowerCase(),
-                        ) ?? sourceTag;
-                      return (
-                        <label key={tag.name}>
-                          <input
-                            type="checkbox"
-                            checked={
-                              !removedTagNames.some(
-                                (name) => name.toLocaleLowerCase() === tag.name.toLocaleLowerCase(),
-                              )
-                            }
-                            onChange={(event) => toggleTag(tag.name, event.target.checked)}
-                          />
-                          {tag.name} <small>({tag.type})</small>
-                        </label>
-                      );
-                    })}
-                  </div>
-                </section>
-                {preview.scanErrors.length > 0 && (
-                  <ul className="library-folder-import__failures" aria-label="Ошибки сканирования">
-                    {preview.scanErrors.map((failure) => (
-                      <li key={failure.path}>
-                        {sourceLocation(failure.path)}: {failure.error}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <div className="library-folder-import__actions">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    disabled={busy}
-                    onClick={() => {
-                      setPreview(null);
-                      setFolder(null);
-                      setDialogOpen(false);
-                      dialogRef.current?.close();
-                    }}
-                  >
-                    Отмена
-                  </Button>
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    disabled={busy || preview.fileCount === 0}
-                    onClick={() => void apply()}
-                  >
-                    {busy ? 'Импорт…' : 'Импортировать'}
-                  </Button>
-                </div>
-              </>
-            )}
-            {!preview && !busy && (
-              <div className="library-folder-import__actions">
-                <Button variant="secondary" size="sm" onClick={closeDialog}>
-                  Отмена
-                </Button>
-              </div>
-            )}
-          </div>
-        </dialog>
-      )}
-      {message && <p role="status">{message}</p>}
+            </section>
+          </>
+        )}
+      </LibraryWorkflowDialog>
+      {message && !dialogOpen && <p role="status">{message}</p>}
       {failures.length > 0 && (
         <ul role="status" className="library-folder-import__failures">
           {failures.map((failure) => (

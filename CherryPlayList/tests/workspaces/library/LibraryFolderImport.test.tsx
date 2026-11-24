@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { ipcService } from '../../../src/shared/services/ipcService';
@@ -16,6 +16,17 @@ jest.mock('../../../src/shared/services/ipcService', () => ({
 const mockInvoke = () => jest.mocked(ipcService).invoke;
 const mockShowFolderDialog = () => jest.mocked(ipcService).showFolderDialog;
 const mockOn = () => jest.mocked(ipcService).on;
+
+const expectSharedModal = (dialog: HTMLElement) => {
+  const overlays = document.querySelectorAll('.modal-overlay');
+  const contents = document.querySelectorAll('.modal-content');
+  expect(overlays).toHaveLength(1);
+  expect(contents).toHaveLength(1);
+  expect(overlays[0]).toContainElement(contents[0] as HTMLElement);
+  expect(contents[0]).toBe(dialog);
+  expect(dialog).toHaveAttribute('role', 'dialog');
+  expect(dialog).toHaveAttribute('aria-modal', 'true');
+};
 
 const folderPlan = {
   tags: [
@@ -112,6 +123,38 @@ test('opens the import dialog before asking for a folder', async () => {
   expect(mockShowFolderDialog()).not.toHaveBeenCalled();
 });
 
+test('uses the shared modal shell before and after choosing an import folder', async () => {
+  const user = userEvent.setup();
+  mockShowFolderDialog().mockResolvedValue('C:/Music/Кросс');
+  mockInvoke().mockImplementation((channel) => {
+    if (channel === 'library:previewFolderImport') return Promise.resolve(clonePreview());
+    if (channel === 'library:importFolder')
+      return Promise.resolve({ imported: ['track'], alreadyImported: [], failed: [] });
+    return Promise.reject(new Error(`Unexpected IPC channel: ${channel}`));
+  });
+  render(<LibraryFolderImport disabled={false} onComplete={jest.fn()} existingTagTypes={{}} />);
+
+  await user.click(screen.getByRole('button', { name: 'Импортировать папку…' }));
+  const dialogBeforeFolder = await screen.findByRole('dialog', { name: 'Импорт папки' });
+  expectSharedModal(dialogBeforeFolder);
+  expect(dialogBeforeFolder).toContainElement(
+    screen.getByRole('heading', { name: 'Импорт папки' }),
+  );
+  expect(
+    within(dialogBeforeFolder).getByRole('button', { name: 'Выбрать папку…' }),
+  ).toBeInTheDocument();
+
+  await user.click(within(dialogBeforeFolder).getByRole('button', { name: 'Выбрать папку…' }));
+  await screen.findByText('Найдено аудиофайлов: 1. Одинаковые копии станут одной записью.');
+  const dialogAfterFolder = screen.getByRole('dialog', { name: 'Импорт папки' });
+  expectSharedModal(dialogAfterFolder);
+  expect(dialogAfterFolder).toContainElement(screen.getByText('Источник: Кросс'));
+  expect(
+    within(dialogAfterFolder).getByRole('button', { name: 'Импортировать', exact: true }),
+  ).toBeInTheDocument();
+  expect(within(dialogAfterFolder).getByRole('button', { name: 'Отмена' })).toBeInTheDocument();
+});
+
 test('shows scan progress updates while folder preview is running', async () => {
   const user = userEvent.setup();
   let publishProgress: ((value: unknown) => void) | undefined;
@@ -131,7 +174,24 @@ test('shows scan progress updates while folder preview is running', async () => 
   await user.click(screen.getByRole('button', { name: /импортировать папку/i }));
   await user.click(screen.getByRole('button', { name: 'Выбрать папку…' }));
   await screen.findByText('Подсчёт файлов…');
-  publishProgress?.({ processed: 3, total: 10, currentPath: 'Танго/song.mp3' });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  const previewCall = mockInvoke().mock.calls.find(
+    ([channel]) => channel === 'library:previewFolderImport',
+  );
+  const previewPayload = previewCall?.[1];
+  if (
+    typeof previewPayload !== 'object' ||
+    previewPayload === null ||
+    !('jobId' in previewPayload) ||
+    typeof previewPayload.jobId !== 'string'
+  )
+    throw new Error('Expected a folder scan job identifier');
+  publishProgress?.({
+    jobId: previewPayload.jobId,
+    processed: 3,
+    total: 10,
+    currentPath: 'Танго/song.mp3',
+  });
 
   expect(await screen.findByText('Обработано 3 из 10')).toBeInTheDocument();
   expect(screen.getByRole('progressbar', { name: 'Прогресс сканирования' })).toHaveAttribute(
@@ -157,35 +217,44 @@ test('previews a readable folder and explains scan errors by path', async () => 
 test('keeps folder tags deselected after adding a shared tag and applies the selected plan', async () => {
   const { user, onComplete } = await setup();
   await user.click(screen.getByRole('checkbox', { name: /Танго/ }));
-  await user.type(screen.getByLabelText('Общий тег для всех треков'), 'На разбор');
-  await user.selectOptions(screen.getByLabelText('Тип нового общего тега'), 'dance');
-  await user.click(screen.getByRole('button', { name: 'Добавить общий тег' }));
+  await user.click(screen.getByRole('button', { name: 'Общие теги для импорта' }));
+  await user.type(screen.getByLabelText('Поиск тегов'), 'На разбор');
+  await user.selectOptions(screen.getByLabelText('Тип нового тега'), 'dance');
+  await user.click(screen.getByRole('button', { name: 'Добавить «На разбор»' }));
 
-  await waitFor(() =>
-    expect(mockInvoke()).toHaveBeenCalledWith(
-      'library:previewFolderImport',
-      expect.objectContaining({ sharedTagNames: ['На разбор'] }),
-    ),
-  );
-  expect(await screen.findByRole('checkbox', { name: /Танго/ })).not.toBeChecked();
+  const folderTagSection = screen.getByRole('heading', { name: 'Теги из папок' }).closest('section');
+  if (!folderTagSection) throw new Error('Expected a folder tag section');
+  await waitFor(() => {
+    expect(within(folderTagSection).getByRole('checkbox', { name: /Танго/ })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /На разбор/ })).toBeChecked();
+  });
+  expect(await within(folderTagSection).findByRole('checkbox', { name: /Танго/ })).not.toBeChecked();
   expect(screen.getByRole('checkbox', { name: /На разбор/ })).toBeChecked();
 
   await user.click(screen.getByRole('button', { name: 'Импортировать', exact: true }));
   const importCall = mockInvoke().mock.calls.find(([channel]) => channel === 'library:importFolder');
-  expect(importCall?.[1]).toEqual({
-    plan: {
-      tags: [
-        { name: 'Кросс', type: 'Обычный' },
-        { name: 'Необработанные', type: 'Обычный' },
-        { name: 'На разбор', type: 'Танец' },
-      ],
-      tracks: [
-        {
-          sourcePaths: ['C:/Music/Кросс/Танго/song.mp3'],
-          tagNames: ['Кросс', 'Необработанные', 'На разбор'],
-        },
-      ],
-    },
+  const importPayload = importCall?.[1];
+  if (
+    typeof importPayload !== 'object' ||
+    importPayload === null ||
+    !('jobId' in importPayload) ||
+    typeof importPayload.jobId !== 'string' ||
+    !('plan' in importPayload)
+  )
+    throw new Error('Expected an import plan with a job identifier');
+  expect(importPayload.jobId).not.toBe('');
+  expect(importPayload.plan).toEqual({
+    tags: [
+      { name: 'Кросс', type: 'Обычный' },
+      { name: 'Необработанные', type: 'Обычный' },
+      { name: 'На разбор', type: 'Танец' },
+    ],
+    tracks: [
+      {
+        sourcePaths: ['C:/Music/Кросс/Танго/song.mp3'],
+        tagNames: ['Кросс', 'Необработанные', 'На разбор'],
+      },
+    ],
   });
   expect(onComplete).toHaveBeenCalledTimes(1);
 });

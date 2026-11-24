@@ -60,7 +60,7 @@ const setupImport = async (user: ReturnType<typeof userEvent.setup>) => {
     />,
   );
   await user.click(screen.getByRole('button', { name: /импортировать папку/i }));
-  await user.click(screen.getByRole('button', { name: 'Выбрать папку' }));
+  await user.click(screen.getByRole('button', { name: /Выбрать папку/ }));
   await screen.findByText('Аудиофайлов найдено');
 };
 

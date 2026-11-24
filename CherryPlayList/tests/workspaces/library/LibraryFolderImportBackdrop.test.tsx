@@ -19,10 +19,13 @@ beforeAll(() => {
 
 test('closes on the backdrop and can be opened again', async () => {
   const user = userEvent.setup();
-  render(<LibraryFolderImport disabled={false} onComplete={jest.fn()} existingTagTypes={{}} />);
+  const { container } = render(
+    <LibraryFolderImport disabled={false} onComplete={jest.fn()} existingTagTypes={{}} />,
+  );
   await user.click(screen.getByRole('button', { name: /импортировать папку/i }));
-  const dialog = screen.getByRole('dialog', { name: 'Импорт папки' });
-  fireEvent.click(dialog, { clientX: -1, clientY: -1 });
+  const overlay = container.querySelector('.modal-overlay');
+  expect(overlay).toBeInTheDocument();
+  fireEvent.click(overlay, { clientX: -1, clientY: -1 });
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: /импортировать папку/i }));
   expect(screen.getByRole('dialog')).toBeInTheDocument();

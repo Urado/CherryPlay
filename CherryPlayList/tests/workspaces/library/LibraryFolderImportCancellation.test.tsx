@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { ipcService } from '../../../src/shared/services/ipcService';
@@ -55,7 +55,7 @@ test('adds an existing library tag to all imported tracks from the shared tag pi
   );
 
   await user.click(screen.getByRole('button', { name: /импортировать папку/i }));
-  await user.click(screen.getByRole('button', { name: 'Выбрать папку' }));
+  await user.click(screen.getByRole('button', { name: /Выбрать папку/ }));
   await screen.findByText('Аудиофайлов найдено');
   await user.click(screen.getByRole('button', { name: 'Общие теги для импорта' }));
   await user.click(screen.getByRole('checkbox', { name: /Необработанные/ }));
@@ -93,7 +93,7 @@ test('cancels a folder scan and reports that it was cancelled', async () => {
   render(<LibraryFolderImport disabled={false} onComplete={jest.fn()} existingTagTypes={{}} />);
 
   await user.click(screen.getByRole('button', { name: /импортировать папку/i }));
-  await user.click(screen.getByRole('button', { name: 'Выбрать папку' }));
+  await user.click(screen.getByRole('button', { name: /Выбрать папку/ }));
   await screen.findByText('Подсчёт файлов…');
   await user.click(screen.getByRole('button', { name: 'Остановить импорт' }));
 
@@ -102,6 +102,42 @@ test('cancels a folder scan and reports that it was cancelled', async () => {
     expect.objectContaining({ jobId: expect.any(String) }),
   );
   expect(await screen.findByText('Импорт отменён')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: /импортировать папку/i }));
+  await screen.findByRole('dialog', { name: 'Импорт папки' });
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+test('Escape cancels an active folder scan and closes the dialog when cancellation settles', async () => {
+  const user = userEvent.setup();
+  let cancelScan!: (reason: DOMException) => void;
+  invoke().mockImplementation((channel) => {
+    if (channel === 'library:previewFolderImport')
+      return new Promise((_resolve, reject) => {
+        cancelScan = reject;
+      });
+    if (channel === 'library:cancelFolderImport') {
+      cancelScan(new DOMException('Cancelled', 'AbortError'));
+      return Promise.resolve({ cancelled: true });
+    }
+    return Promise.reject(new Error(`Unexpected IPC channel: ${channel}`));
+  });
+  render(<LibraryFolderImport disabled={false} onComplete={jest.fn()} existingTagTypes={{}} />);
+
+  await user.click(screen.getByRole('button', { name: /импортировать папку/i }));
+  await user.click(screen.getByRole('button', { name: /Выбрать папку/ }));
+  await screen.findByText('Подсчёт файлов…');
+  const dialog = screen.getByRole('dialog', { name: 'Импорт папки' });
+
+  act(() => {
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+  });
+
+  expect(invoke()).toHaveBeenCalledWith(
+    'library:cancelFolderImport',
+    expect.objectContaining({ jobId: expect.any(String) }),
+  );
+  expect(await screen.findByText('Импорт отменён')).toBeInTheDocument();
+  expect(screen.queryByRole('dialog', { name: 'Импорт папки' })).not.toBeInTheDocument();
 });
 
 test('cancels a folder import and leaves the dialog in a settled state', async () => {
@@ -131,7 +167,7 @@ test('cancels a folder import and leaves the dialog in a settled state', async (
   render(<LibraryFolderImport disabled={false} onComplete={jest.fn()} existingTagTypes={{}} />);
 
   await user.click(screen.getByRole('button', { name: /импортировать папку/i }));
-  await user.click(screen.getByRole('button', { name: 'Выбрать папку' }));
+  await user.click(screen.getByRole('button', { name: /Выбрать папку/ }));
   await screen.findByText('Аудиофайлов найдено');
   await user.click(screen.getByRole('button', { name: 'Импортировать', exact: true }));
   await user.click(await screen.findByRole('button', { name: 'Остановить импорт' }));

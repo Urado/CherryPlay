@@ -1,0 +1,115 @@
+.library-workflow-dialog {
+  width: min(760px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100vh - 32px);
+  min-height: 0;
+  overflow: visible;
+  color: var(--text-primary);
+}
+
+.library-workflow-dialog__header > div {
+  display: grid;
+  gap: var(--spacing-xs);
+  min-width: 0;
+}
+
+.library-workflow-dialog__header p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-secondary);
+  overflow-wrap: anywhere;
+}
+
+.library-workflow-dialog__progress {
+  display: grid;
+  flex: 0 0 auto;
+  gap: var(--spacing-sm);
+  margin: var(--spacing-md) var(--spacing-md) 0;
+  padding: var(--spacing-md);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--bg-tertiary);
+}
+
+.library-workflow-dialog__progress p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-secondary);
+}
+
+.library-workflow-dialog__progress progress {
+  display: block;
+  width: 100%;
+  accent-color: var(--accent-primary);
+}
+
+.library-workflow-dialog__progress code,
+.library-workflow-dialog__errors code {
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.library-workflow-dialog__progress .cp-button {
+  justify-self: start;
+}
+
+.library-workflow-dialog__error {
+  flex: 0 0 auto;
+  margin: var(--spacing-md) var(--spacing-md) 0;
+  color: var(--state-error-text);
+}
+
+.library-workflow-dialog__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  gap: var(--spacing-md);
+  overflow: auto;
+  padding: var(--spacing-md);
+}
+
+.library-workflow-dialog__errors {
+  display: grid;
+  flex: 0 0 auto;
+  max-height: 140px;
+  gap: var(--spacing-sm);
+  overflow: auto;
+  padding: 0 var(--spacing-md) var(--spacing-md);
+}
+
+.library-workflow-dialog__errors h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+}
+
+.library-workflow-dialog__errors ul {
+  display: grid;
+  gap: var(--spacing-xs);
+  margin: 0;
+  padding-inline-start: var(--spacing-lg);
+}
+
+.library-workflow-dialog__errors li {
+  color: var(--state-error-text);
+  font-size: var(--font-size-small);
+  overflow-wrap: anywhere;
+}
+
+.library-workflow-dialog__footer {
+  flex: 0 0 auto;
+  padding: var(--spacing-md);
+}
+
+@media (width <= 560px) {
+  .library-workflow-dialog {
+    width: calc(100vw - 24px);
+    max-height: calc(100vh - 24px);
+  }
+
+  .library-workflow-dialog__header {
+    padding: var(--spacing-md);
+  }
+}
