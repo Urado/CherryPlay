@@ -39,6 +39,40 @@ const showSaveDialog = async (options: {
   return result.filePath;
 };
 
+const showOpenFilesDialog = async (options: {
+  title?: string;
+  defaultPath?: string;
+  filters?: Array<{ name: string; extensions: string[] }>;
+}): Promise<string[] | null> => {
+  const mainWindow = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
+
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: options.title || 'Select Audio Files',
+    defaultPath: options.defaultPath,
+    properties: ['openFile', 'multiSelections'],
+    filters: options.filters,
+  });
+
+  if (result.canceled || result.filePaths.length === 0) return null;
+  return result.filePaths;
+};
+
+const showOpenFoldersDialog = async (options: {
+  title?: string;
+  defaultPath?: string;
+}): Promise<string[] | null> => {
+  const mainWindow = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0];
+
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: options.title || 'Select Folders',
+    defaultPath: options.defaultPath,
+    properties: ['openDirectory', 'multiSelections'],
+  });
+
+  if (result.canceled || result.filePaths.length === 0) return null;
+  return result.filePaths;
+};
+
 const showOpenFileDialog = async (options: {
   title?: string;
   defaultPath?: string;
@@ -106,6 +140,41 @@ export const registerDialogHandlers = (): void => {
           success: false,
           error: (error as Error).message,
         };
+      }
+    },
+  );
+
+  ipcMain.handle(
+    'dialog:showOpenFilesDialog',
+    async (
+      _event,
+      payload: {
+        title?: string;
+        defaultPath?: string;
+        filters?: Array<{ name: string; extensions: string[] }>;
+      },
+    ) => {
+      try {
+        return { success: true, data: await showOpenFilesDialog(payload) };
+      } catch (error) {
+        return { success: false, error: (error as Error).message };
+      }
+    },
+  );
+
+  ipcMain.handle(
+    'dialog:showOpenFoldersDialog',
+    async (
+      _event,
+      payload: {
+        title?: string;
+        defaultPath?: string;
+      },
+    ) => {
+      try {
+        return { success: true, data: await showOpenFoldersDialog(payload) };
+      } catch (error) {
+        return { success: false, error: (error as Error).message };
       }
     },
   );

@@ -224,6 +224,8 @@ project_documentation:
       - path: CherryPlayList/docs/modules/systems/storage-architecture.md
       - path: CherryPlayList/docs/modules/systems/persisted-client-state.md
       - path: CherryPlayList/docs/modules/systems/demo-player.md
+      - path: CherryPlayList/docs/modules/systems/floating-panels.md
+        title: "Общие hooks перемещения и изменения размера плавающих панелей"
       - path: CherryPlayList/docs/modules/systems/commands-system.md
       - path: CherryPlayList/docs/modules/systems/streaming.md
       - path: CherryPlayList/docs/modules/systems/save-load.md

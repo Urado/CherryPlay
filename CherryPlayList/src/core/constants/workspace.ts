@@ -15,6 +15,7 @@ export const AIMP_WORKSPACE_ID: WorkspaceId = 'aimp-workspace';
 export const DEFAULT_FILEBROWSER_WORKSPACE_ID: WorkspaceId = 'default-filebrowser-workspace';
 export const LIBRARY_WORKSPACE_ID: WorkspaceId = 'library-workspace';
 export const LIBRARY_TRACK_GROUP_WORKSPACE_ID: WorkspaceId = 'library-track-group-workspace';
+export const LIBRARY_WORKFLOW_WORKSPACE_ID: WorkspaceId = 'library-workflow-workspace';
 
 const workspaceTypeRegistry = new Map<WorkspaceId, WorkspaceType>();
 workspaceTypeRegistry.set(DEFAULT_PLAYLIST_WORKSPACE_ID, 'playlist');
@@ -26,6 +27,7 @@ workspaceTypeRegistry.set(AIMP_WORKSPACE_ID, 'aimp');
 workspaceTypeRegistry.set(DEFAULT_FILEBROWSER_WORKSPACE_ID, 'fileBrowser');
 workspaceTypeRegistry.set(LIBRARY_WORKSPACE_ID, 'library');
 workspaceTypeRegistry.set(LIBRARY_TRACK_GROUP_WORKSPACE_ID, 'library-track-group');
+workspaceTypeRegistry.set(LIBRARY_WORKFLOW_WORKSPACE_ID, 'library-workflow');
 
 export const generateWorkspaceId = (): WorkspaceId => {
   return uuidv4();

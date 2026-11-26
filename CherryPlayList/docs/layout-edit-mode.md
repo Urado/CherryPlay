@@ -352,8 +352,8 @@ Dirty / commit для **builtin** сравнивает **структуру** (`
 1. `npm run dev` (Electron) или `npm run dev:web`.
 2. **✎** — inline-подсказка «Редактирование окон — Esc для выхода» рядом с **✎** в шапке; у каждой зоны air-области (клик по зоне → picker) и **× справа** в chrome; контент затемнён; рамка видна со всех сторон.
 3. У горизонтального ряда из 2+ зон — span-полосы **сверху/снизу**; у вертикального столбца — **слева/справа**; клик **в любой точке** полосы открывает picker и добавляет workspace на весь ряд (полоса занимает **24px**, клики не проходят к air-зонам workspace).
-4. Клик по air-зоне одной workspace → добавить рядом с ней; **Enter** / **Space** на air-зоне — тот же picker; singleton (`playlist`, `player`, `demo-player`, …) не дублируется в picker; **`fileBrowser`** можно добавить повторно; при успехе toast нет, при отказе — toast `warning`.
-5. **×** — зона удаляется; для collection очищается store; для fileBrowser — запись path в settings.
+4. Клик по air-зоне одной workspace → добавить рядом с ней; **Enter** / **Space** на air-зоне — тот же picker; singleton (`playlist`, `player`, `demo-player`, `library-workflow`, …) не дублируется в picker; **`fileBrowser`** можно добавить повторно; при успехе toast нет, при отказе — toast `warning`.
+5. **×** — зона удаляется; для collection очищается store; для fileBrowser — запись path в settings; удаление `library-workflow` возвращает окно операций библиотеки в плавающий режим.
 6. Удалить все зоны → **✎** → центральный **+** для первой зоны.
 7. Перетащить divider — пропорции меняются.
 8. **Structural-правка builtin** (добавить/удалить зону) → **✎** / Esc выход → **нет** новой записи в **Мои**; активный workspace тот же builtin; метка **«изменено»**; после перезапуска Electron override на месте.

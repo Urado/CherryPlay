@@ -175,6 +175,21 @@ class IPCService {
     return this.invoke<string | null>('dialog:showOpenFileDialog', options || {});
   }
 
+  async showOpenFilesDialog(options?: {
+    title?: string;
+    defaultPath?: string;
+    filters?: Array<{ name: string; extensions: string[] }>;
+  }): Promise<string[] | null> {
+    return this.invoke<string[] | null>('dialog:showOpenFilesDialog', options || {});
+  }
+
+  async showOpenFoldersDialog(options?: {
+    title?: string;
+    defaultPath?: string;
+  }): Promise<string[] | null> {
+    return this.invoke<string[] | null>('dialog:showOpenFoldersDialog', options || {});
+  }
+
   async getSystemPath(name: string): Promise<string> {
     return this.invoke<string>('system:getPath', { name });
   }

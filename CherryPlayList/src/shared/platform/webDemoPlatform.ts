@@ -165,6 +165,18 @@ export class WebDemoPlatform implements PlatformAPI {
           data: DEMO_DIALOG_FIXTURE_PATH,
         });
 
+      case 'dialog:showOpenFilesDialog':
+        return Promise.resolve({
+          success: true,
+          data: [DEMO_DIALOG_FIXTURE_PATH],
+        });
+
+      case 'dialog:showOpenFoldersDialog':
+        return Promise.resolve({
+          success: true,
+          data: [DEMO_OPEN_DIALOG_PATH],
+        });
+
       case 'system:getPath': {
         const name =
           typeof payload === 'object' &&

@@ -9,6 +9,7 @@ import type { LibrarySnapshot } from '../../Domains/Library/contracts.js';
 import { NodeLibraryFileStore } from '../../Domains/Library/fileStore.js';
 import {
   buildFolderImportPlan,
+  buildImportPlan,
   type FolderImportPlan,
 } from '../../Domains/Library/folderImportPlan.js';
 import { Library } from '../../Domains/Library/library.js';
@@ -16,7 +17,7 @@ import type { LibraryScanChange, LibraryScanPlan } from '../../Domains/Library/l
 import { FileLibraryRepository } from '../../Domains/Library/repository.js';
 import { isAudioFile } from '../utils/fsHelpers.js';
 
-import { scanFolderForAudio } from './libraryFolderScan.js';
+import { scanFolderForAudio, scanImportSources } from './libraryFolderScan.js';
 
 let selectedDirectory: string | undefined;
 let operationQueue: Promise<void> = Promise.resolve();
@@ -215,7 +216,10 @@ export const registerLibraryHandlers = (): void => {
           signal,
         );
         const plan = await applicationFor(directory).previewLibraryScan(files);
-        return { plan, fileCount: files.length, scanErrors: errors };
+        const playablePathsByFileRef = Object.fromEntries(
+          files.map((file) => [file.relativePath.split('\\').join('/'), file.path]),
+        );
+        return { plan, fileCount: files.length, scanErrors: errors, playablePathsByFileRef };
       });
     }),
   );
@@ -249,6 +253,56 @@ export const registerLibraryHandlers = (): void => {
       const imported = await applicationFor(directory).importFile(fileRef);
       return { ...imported, snapshot: await snapshotFor(directory) };
     }),
+  );
+
+  ipcMain.handle(
+    'library:previewImport',
+    (event, payload: { sources?: unknown; sharedTagNames?: unknown; jobId?: unknown }) =>
+      withResult(async () => {
+        if (
+          !Array.isArray(payload?.sources) ||
+          !payload.sources.every(
+            (source: unknown) =>
+              isRecord(source) &&
+              (source.kind === 'file' || source.kind === 'folder') &&
+              typeof source.path === 'string' &&
+              source.path.trim().length > 0,
+          ) ||
+          payload.sources.length === 0 ||
+          typeof payload.jobId !== 'string' ||
+          !payload.jobId ||
+          (payload.sharedTagNames !== undefined && !isStringArray(payload.sharedTagNames))
+        )
+          throw new Error('Некорректные данные импорта');
+        return withFolderImportJob(payload.jobId, async (signal) => {
+          const { files, errors } = await scanImportSources(
+            payload.sources as Array<{ kind: 'file' | 'folder'; path: string }>,
+            (progress) =>
+              event.sender.send('library:folderImportProgress', {
+                ...progress,
+                jobId: payload.jobId,
+              }),
+            signal,
+          );
+          if (files.length === 0 && errors.length > 0)
+            throw new Error(errors[0]?.error ?? 'Не удалось прочитать источники');
+          const plan = buildImportPlan(
+            files.map((file) => ({
+              path: file.path,
+              contentHash: file.contentHash,
+              tagNames: file.tagNames,
+            })),
+          );
+          const matches = await applicationFor(requireDirectory()).previewImportMatches(plan, signal);
+          const matchesByContentHash = Object.fromEntries(
+            plan.tracks.flatMap((track, index) => {
+              const match = matches[index];
+              return match ? [[track.contentHash, match]] : [];
+            }),
+          );
+          return { plan, fileCount: files.length, scanErrors: errors, matchesByContentHash };
+        });
+      }),
   );
 
   ipcMain.handle(

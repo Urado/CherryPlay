@@ -1,12 +1,11 @@
 import { AdaptiveSearchInput, Button } from '@cherryplay/components';
 import type { WorkspaceId } from '@core/types/workspace';
 import { usePlaybackPreview } from '@shared/hooks';
-import { ipcService } from '@shared/services/ipcService';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import { useLibraryWorkflowWindow } from '../../app/components/LibraryWorkflowWindowHost';
+
 import { useLibraryStore } from './libraryDomainStore';
-import { LibraryFolderImport } from './LibraryFolderImport';
-import { LibraryScanReview } from './LibraryScanReview';
 import { getLibraryVisibleTagCount } from './libraryTagCapacity';
 import { LibraryTagPicker } from './LibraryTagPicker';
 import { LibraryTrackRow } from './LibraryTrackRow';
@@ -26,125 +25,24 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ workspaceId }) => {
     tagTypesByName,
     selectedTrackId,
     selectTrack,
-    chooseCatalog,
-    previewScan,
-    applyScan,
-    cancelScan,
-    importFile,
     refresh,
     assignTag,
     createTag,
     removeTag,
     removeGroupTag,
     groupTagsByGroupId,
-    busy,
+    workflowLocked,
     error,
   } = useLibraryStore();
+  const { openLibraryWorkflow, isDocked } = useLibraryWorkflowWindow();
   const [query, setQuery] = useState('');
   const { activeTrackId, playerStatus, startPlayback, pausePlayback } = usePlaybackPreview({
     workspaceId,
   });
   const [filterTags, setFilterTags] = useState<string[]>([]);
-  const [scanPreview, setScanPreview] = useState<Awaited<ReturnType<typeof previewScan>> | null>(
-    null,
-  );
-  const [scanning, setScanning] = useState(false);
-  const [applyingScan, setApplyingScan] = useState(false);
-  const [scanProgress, setScanProgress] = useState({ processed: 0, total: 0, currentPath: '' });
-  const [scanError, setScanError] = useState<string | null>(null);
-  const activeScanJobId = useRef<string | null>(null);
-  const activeScanTask = useRef<Promise<unknown> | null>(null);
   useEffect(() => {
     if (ready) void refresh().catch(() => undefined);
   }, [ready, refresh]);
-  useEffect(
-    () =>
-      ipcService.on('library:scanProgress', (value) => {
-        if (!value || typeof value !== 'object') return;
-        const update = value as {
-          jobId?: unknown;
-          processed?: unknown;
-          total?: unknown;
-          currentPath?: unknown;
-        };
-        if (
-          update.jobId !== activeScanJobId.current ||
-          typeof update.processed !== 'number' ||
-          typeof update.total !== 'number'
-        )
-          return;
-        setScanProgress({
-          processed: update.processed,
-          total: update.total,
-          currentPath: typeof update.currentPath === 'string' ? update.currentPath : '',
-        });
-      }),
-    [],
-  );
-
-  const startScan = async (newlyCreated = false) => {
-    if ((!ready && !newlyCreated) || scanning || busy) return;
-    const jobId = crypto.randomUUID();
-    activeScanJobId.current = jobId;
-    setScanError(null);
-    setScanPreview(null);
-    setScanProgress({ processed: 0, total: 0, currentPath: '' });
-    setScanning(true);
-    const task = previewScan(jobId);
-    activeScanTask.current = task;
-    try {
-      setScanPreview(await task);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      if (!/cancel|abort|отмен/i.test(message)) setScanError(message);
-      activeScanJobId.current = null;
-    } finally {
-      activeScanTask.current = null;
-      setScanning(false);
-    }
-  };
-
-  const cancelActiveScan = async () => {
-    const jobId = activeScanJobId.current;
-    if (!jobId) return;
-    try {
-      await cancelScan(jobId);
-      await activeScanTask.current?.catch(() => undefined);
-    } catch (error) {
-      setScanError(error instanceof Error ? error.message : String(error));
-    }
-  };
-
-  const chooseLibrary = async () => {
-    try {
-      const status = await chooseCatalog();
-      if (status === 'created') await startScan(true);
-    } catch {
-      return;
-    }
-  };
-
-  const applyScanPlan = async (plan: Parameters<typeof applyScan>[0]) => {
-    const jobId = activeScanJobId.current;
-    if (!jobId) return;
-    setApplyingScan(true);
-    try {
-      await applyScan(plan, jobId);
-      setScanPreview(null);
-      activeScanJobId.current = null;
-      setScanError(null);
-    } catch (error) {
-      setScanError(error instanceof Error ? error.message : String(error));
-    } finally {
-      setApplyingScan(false);
-    }
-  };
-
-  const closeScanReview = () => {
-    setScanPreview(null);
-    setScanError(null);
-    activeScanJobId.current = null;
-  };
   const filteredTracks = useMemo(() => {
     const normalizedQuery = query.trim().toLocaleLowerCase();
     return tracks.filter(
@@ -228,49 +126,18 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ workspaceId }) => {
           }
         />
         <div className="library-workspace__actions">
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={busy || scanning || Boolean(scanPreview)}
-            onClick={() => void chooseLibrary()}
-          >
-            Открыть библиотеку
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={!ready || busy || scanning}
-            onClick={() => void startScan()}
-          >
-            Пересканировать
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={!ready || busy || scanning}
-            onClick={() => void importFile().catch(() => undefined)}
-          >
-            Добавить аудиофайл
-          </Button>
-          <LibraryFolderImport
-            disabled={!ready || busy || scanning}
-            onComplete={refresh}
-            existingTagTypes={tagTypesByName}
-          />
+          {!isDocked && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => openLibraryWorkflow(null, workspaceId)}
+            >
+              Открыть импорт
+            </Button>
+          )}
         </div>
       </div>
       {error && <div role="alert">{error}</div>}
-      {scanError && <div role="alert">{scanError}</div>}
-      <LibraryScanReview
-        preview={scanPreview}
-        scanning={scanning}
-        applying={applyingScan}
-        progress={scanProgress}
-        error={scanError}
-        onCancelScan={() => void cancelActiveScan()}
-        onClose={closeScanReview}
-        onApply={(plan) => void applyScanPlan(plan)}
-      />
       <div className="library-workspace__content">
         <div
           ref={listRef}
@@ -318,18 +185,29 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ workspaceId }) => {
                   })
                 }
                 onPause={pausePlayback}
-                onCreateTag={(tag, type) =>
-                  void createTag(track.id, tag, type).catch(() => undefined)
+                onCreateTag={
+                  workflowLocked
+                    ? undefined
+                    : (tag, type) => void createTag(track.id, tag, type).catch(() => undefined)
                 }
-                onToggleTag={(tag) =>
-                  void (
-                    track.tags.includes(tag) ? removeTag(track.id, tag) : assignTag(track.id, tag)
-                  ).catch(() => undefined)
+                onToggleTag={
+                  workflowLocked
+                    ? undefined
+                    : (tag) =>
+                        void (
+                          track.tags.includes(tag)
+                            ? removeTag(track.id, tag)
+                            : assignTag(track.id, tag)
+                        ).catch(() => undefined)
                 }
-                onToggleSharedTag={(tag) => {
-                  if (track.versionGroupId)
-                    void removeGroupTag(track.versionGroupId, tag).catch(() => undefined);
-                }}
+                onToggleSharedTag={
+                  workflowLocked || !track.versionGroupId
+                    ? undefined
+                    : (tag) => {
+                        const groupId = track.versionGroupId;
+                        if (groupId) void removeGroupTag(groupId, tag).catch(() => undefined);
+                      }
+                }
               />
             ))}
           {ready && (

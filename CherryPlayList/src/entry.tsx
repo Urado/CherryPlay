@@ -4,6 +4,7 @@ import '@workspaces/collection';
 import '@workspaces/testZone';
 import '@workspaces/player';
 import '@workspaces/library';
+import '@workspaces/libraryWorkflow';
 import '@workspaces/demoPlayer';
 import '@workspaces/party';
 import '@workspaces/aimp';

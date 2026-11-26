@@ -41,6 +41,7 @@ export const LibraryTrackGroupView: React.FC<LibraryTrackGroupViewProps> = ({ wo
     assignGroupTag,
     removeGroupTag,
     createGroupTag,
+    workflowLocked,
     error,
   } = useLibraryStore();
   const [suggestedBpm, setSuggestedBpm] = useState<number | undefined>();
@@ -126,6 +127,7 @@ export const LibraryTrackGroupView: React.FC<LibraryTrackGroupViewProps> = ({ wo
                 type="number"
                 min={1}
                 value={track.bpm ?? ''}
+                disabled={workflowLocked}
                 onChange={(event) => {
                   const bpm = event.currentTarget.valueAsNumber;
                   if (Number.isFinite(bpm) && bpm > 0)
@@ -137,6 +139,7 @@ export const LibraryTrackGroupView: React.FC<LibraryTrackGroupViewProps> = ({ wo
                 className="library-track-details__time-signature"
                 label="Размер"
                 value={track.timeSignature ?? ''}
+                disabled={workflowLocked}
                 onChange={(event) => {
                   const value = event.currentTarget.value;
                   if (value) void setTimeSignature(track.id, value).catch(() => undefined);
@@ -159,6 +162,7 @@ export const LibraryTrackGroupView: React.FC<LibraryTrackGroupViewProps> = ({ wo
               <Button
                 variant="secondary"
                 size="sm"
+                disabled={workflowLocked}
                 onClick={() => {
                   const now = performance.now();
                   taps.current = [...taps.current, now].slice(-7);
@@ -185,6 +189,7 @@ export const LibraryTrackGroupView: React.FC<LibraryTrackGroupViewProps> = ({ wo
                   className="library-track-details__bpm-option--tap"
                   variant="secondary"
                   size="sm"
+                  disabled={workflowLocked}
                   aria-label={'Применить BPM ' + suggestedBpm}
                   onClick={() => {
                     void setBpm(track.id, suggestedBpm)
@@ -221,29 +226,35 @@ export const LibraryTrackGroupView: React.FC<LibraryTrackGroupViewProps> = ({ wo
                         className="library-tag-chip"
                         key={tag}
                         label={tag}
-                        onRemove={() => toggleSharedTag(tag)}
-                        removeLabel={`Снять тег «${tag}» с ${group ? 'группы' : 'трека'}`}
+                        onRemove={workflowLocked ? undefined : () => toggleSharedTag(tag)}
+                        removeLabel={
+                          workflowLocked
+                            ? undefined
+                            : `Снять тег «${tag}» с ${group ? 'группы' : 'трека'}`
+                        }
                       />
                     ))}
-                  <LibraryTagPicker
-                    className="library-tag-picker--row"
-                    label="+"
-                    ariaLabel={type === 'dance' ? 'Добавить танец' : 'Добавить тег'}
-                    tags={availableTags.filter((tag) => !sharedTags.includes(tag))}
-                    selectedTags={[]}
-                    tagTypesByName={tagTypesByName}
-                    tagTypeScope={type}
-                    defaultTagType={type}
-                    allTags={availableTags}
-                    onToggle={toggleSharedTag}
-                    onCreateTag={(tag, tagType) => {
-                      void (
-                        group
-                          ? createGroupTag(group.id, tag, tagType)
-                          : createTag(track.id, tag, tagType)
-                      ).catch(() => undefined);
-                    }}
-                  />
+                  {!workflowLocked && (
+                    <LibraryTagPicker
+                      className="library-tag-picker--row"
+                      label="+"
+                      ariaLabel={type === 'dance' ? 'Добавить танец' : 'Добавить тег'}
+                      tags={availableTags.filter((tag) => !sharedTags.includes(tag))}
+                      selectedTags={[]}
+                      tagTypesByName={tagTypesByName}
+                      tagTypeScope={type}
+                      defaultTagType={type}
+                      allTags={availableTags}
+                      onToggle={toggleSharedTag}
+                      onCreateTag={(tag, tagType) => {
+                        void (
+                          group
+                            ? createGroupTag(group.id, tag, tagType)
+                            : createTag(track.id, tag, tagType)
+                        ).catch(() => undefined);
+                      }}
+                    />
+                  )}
                 </div>
               ))}
             </div>
@@ -272,14 +283,21 @@ export const LibraryTrackGroupView: React.FC<LibraryTrackGroupViewProps> = ({ wo
                   isActive={item.id === activeTrackId}
                   isPlaying={item.id === activeTrackId && playerStatus === 'playing'}
                   onSelect={selectTrack}
-                  onToggleTag={(tag) =>
-                    void (
-                      item.tags.includes(tag) ? removeTag(item.id, tag) : assignTag(item.id, tag)
-                    ).catch(() => undefined)
+                  onToggleTag={
+                    workflowLocked
+                      ? undefined
+                      : (tag) =>
+                          void (
+                            item.tags.includes(tag)
+                              ? removeTag(item.id, tag)
+                              : assignTag(item.id, tag)
+                          ).catch(() => undefined)
                   }
-                  onToggleSharedTag={toggleSharedTag}
-                  onCreateTag={(tag, type) =>
-                    void createTag(item.id, tag, type).catch(() => undefined)
+                  onToggleSharedTag={workflowLocked ? undefined : toggleSharedTag}
+                  onCreateTag={
+                    workflowLocked
+                      ? undefined
+                      : (tag, type) => void createTag(item.id, tag, type).catch(() => undefined)
                   }
                   onPlay={play}
                   onPause={pausePlayback}

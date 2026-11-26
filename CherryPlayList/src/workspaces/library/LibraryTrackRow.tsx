@@ -5,7 +5,16 @@ import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { getLibraryTagType } from './libraryData';
 import type { LibraryTagType, LibraryTrack } from './libraryData';
+import { LibraryTagOverflow } from './LibraryTagOverflow';
 import { LibraryTagPicker } from './LibraryTagPicker';
+
+const EMPTY_TAG_TYPES: Readonly<Record<string, LibraryTagType>> = Object.freeze({});
+const EMPTY_SHARED_TAGS: readonly string[] = Object.freeze([]);
+
+type TagCountMeasurement =
+  | { status: 'measured'; count: number }
+  | { status: 'unmeasured' }
+  | { status: 'clear' };
 
 interface LibraryTrackRowProps {
   track: LibraryTrack;
@@ -24,14 +33,19 @@ interface LibraryTrackRowProps {
   onSelect: (trackId: string) => void;
   onPlay?: (track: LibraryTrack) => void | Promise<void>;
   onPause?: () => void;
+  allowProjectDrag?: boolean;
+  workflowPreview?: boolean;
+  tooltipTitle?: string;
+  workflowContent?: React.ReactNode;
+  workflowActions?: React.ReactNode;
 }
 
 export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
   track,
   visibleTagCount = 2,
   availableTags,
-  tagTypesByName = {},
-  sharedTags = [],
+  tagTypesByName = EMPTY_TAG_TYPES,
+  sharedTags = EMPTY_SHARED_TAGS,
   playbackUnavailableReason,
   onToggleTag,
   onToggleSharedTag,
@@ -43,6 +57,11 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
   onSelect,
   onPlay,
   onPause,
+  allowProjectDrag = true,
+  workflowPreview = false,
+  tooltipTitle,
+  workflowContent,
+  workflowActions,
 }) => {
   const clearDragState = useDragDropStore((state) => state.clearDragState);
   const isLibraryRow = variant === 'library';
@@ -72,6 +91,9 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
     [availableTags, sharedTags, track.tags],
   );
   const previewUnavailable = !track.audioFilePath;
+  const showTagGroups =
+    workflowContent === undefined &&
+    (!workflowPreview || rowTags.length > 0 || Boolean(availableTags?.length && onToggleTag));
   const tagColumnRefs = useRef<Record<LibraryTagType, HTMLDivElement | null>>({
     dance: null,
     general: null,
@@ -82,28 +104,39 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
 
   useLayoutEffect(() => {
     const measureTagCounts = () => {
-      const nextCounts: Partial<Record<LibraryTagType, number>> = {};
+      const measurements: Record<LibraryTagType, TagCountMeasurement> = {
+        dance: { status: 'unmeasured' },
+        general: { status: 'unmeasured' },
+      };
       const referenceChip = tagColumnRefs.current.dance?.querySelector<HTMLElement>(
         '.library-track-row__tag-measure-source .library-tag-chip',
       );
-      let hasMeasurements = false;
 
       for (const [tagType, tags] of [
         ['dance', danceTags],
         ['general', generalTags],
       ] as const) {
         const column = tagColumnRefs.current[tagType];
+        if (!column) {
+          measurements[tagType] = { status: 'clear' };
+          continue;
+        }
         const width = column?.getBoundingClientRect().width ?? 0;
+        if (width <= 0) {
+          continue;
+        }
         const tagsContainer = column?.querySelector('.library-track-row__tags');
         const addButton = column?.querySelector<HTMLButtonElement>(
           '.library-tag-picker--row button',
         );
-        if (!column || !tagsContainer || !addButton || !referenceChip || width <= 0) {
+        if (!tagsContainer || !addButton || !referenceChip) {
+          measurements[tagType] = { status: 'clear' };
           continue;
         }
 
         const label = referenceChip.querySelector<HTMLElement>('.cp-chip__label');
         if (!label) {
+          measurements[tagType] = { status: 'clear' };
           continue;
         }
 
@@ -147,17 +180,18 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
           }
         }
 
-        nextCounts[tagType] = bestCount;
-        hasMeasurements = true;
+        measurements[tagType] = { status: 'measured', count: bestCount };
       }
 
-      if (hasMeasurements) {
-        setMeasuredTagCounts((current) =>
-          current.dance === nextCounts.dance && current.general === nextCounts.general
-            ? current
-            : nextCounts,
-        );
-      }
+      setMeasuredTagCounts((current) => {
+        const next = { ...current };
+        for (const tagType of ['dance', 'general'] as const) {
+          const measurement = measurements[tagType];
+          if (measurement.status === 'measured') next[tagType] = measurement.count;
+          if (measurement.status === 'clear') delete next[tagType];
+        }
+        return current.dance === next.dance && current.general === next.general ? current : next;
+      });
     };
 
     measureTagCounts();
@@ -226,12 +260,9 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
             );
           })}
           {hiddenTags.length > 0 && (
-            <LibraryTagPicker
-              label={'+' + hiddenTags.length}
+            <LibraryTagOverflow
               ariaLabel={'Ещё ' + hiddenTags.length + ' тегов'}
-              className="library-tag-picker--overflow"
               tags={hiddenTags}
-              selectedTags={hiddenTags}
               tagTypesByName={tagTypesByName}
               sharedTags={sharedTags}
               onToggle={(tag) =>
@@ -273,13 +304,17 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
     <ListRow
       id={track.id}
       baseClassName="list-row"
-      className={'library-track-row library-track-row--' + variant}
+      className={
+        'library-track-row library-track-row--' +
+        variant +
+        (workflowPreview ? ' library-track-row--workflow' : '')
+      }
       isSelected={isSelected}
       isActive={isActive}
       isPlaying={isPlaying}
-      draggable={Boolean(track.audioFilePath)}
+      draggable={allowProjectDrag && Boolean(track.audioFilePath)}
       onDragStart={(event) => {
-        if (!track.audioFilePath) {
+        if (!allowProjectDrag || !track.audioFilePath) {
           event.preventDefault();
           return;
         }
@@ -290,7 +325,16 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
         );
       }}
       onDragEnd={clearDragState}
-      onClick={() => onSelect(track.id)}
+      onClick={(event) => {
+        if (
+          workflowPreview &&
+          event.target instanceof Element &&
+          event.target.closest('[role="dialog"], .library-tag-picker__panel')
+        ) {
+          return;
+        }
+        onSelect(track.id);
+      }}
     >
       <PlayButton
         disabled={previewUnavailable}
@@ -323,19 +367,22 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
           {track.timeSignature ?? '—'}
         </span>
       )}
-      <Content className="library-track-row__content" title={rowTitle}>
+      <Content className="library-track-row__content" title={tooltipTitle ?? rowTitle}>
         <span className="library-track-row__title">{rowTitle}</span>
         <span className="library-track-row__artist">{secondaryLabel}</span>
       </Content>
-      <div
-        className="library-track-row__tag-groups"
-        role="group"
-        aria-label="Теги версии"
-        title={rowTags.join(', ')}
-      >
-        {renderTagGroup(danceTags, 'dance', 'Танец')}
-        {renderTagGroup(generalTags, 'general', 'Теги')}
-      </div>
+      {workflowContent}
+      {showTagGroups && (
+        <div
+          className="library-track-row__tag-groups"
+          role="group"
+          aria-label="Теги версии"
+          title={rowTags.join(', ')}
+        >
+          {renderTagGroup(danceTags, 'dance', 'Танец')}
+          {renderTagGroup(generalTags, 'general', 'Теги')}
+        </div>
+      )}
       {playbackUnavailableReason && previewUnavailable && (
         <span className="library-track-row__preview-unavailable" role="status">
           {playbackUnavailableReason}
@@ -344,6 +391,7 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
       <Secondary className="library-track-row__duration">
         {track.durationSeconds === undefined ? '—' : formatDuration(track.durationSeconds)}
       </Secondary>
+      {workflowActions}
     </ListRow>
   );
 };

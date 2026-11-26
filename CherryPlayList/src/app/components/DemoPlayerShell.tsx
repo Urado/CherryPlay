@@ -170,7 +170,7 @@ export const DemoPlayerShell: React.FC<DemoPlayerShellProps> = ({ contentContain
         />
       </div>
       <div
-        className="demo-player-panel__resize-handle demo-player-panel__resize-handle--east"
+        className="floating-panel-resize-handle floating-panel-resize-handle--east demo-player-panel__resize-handle demo-player-panel__resize-handle--east"
         data-resize-axis="east"
         onPointerDown={handleResizePointerDown}
         onPointerMove={handleResizePointerMove}

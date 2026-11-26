@@ -1,11 +1,16 @@
 import { basename, isAbsolute, relative, resolve, sep } from 'node:path';
 
-import type { LibraryFileStore, LibraryRepository } from './contracts';
+import type { LibraryFileStore, LibraryRepository, LibrarySnapshot } from './contracts';
 import type { FolderImportPlan } from './folderImportPlan';
 import { Library } from './library';
 import type { LibraryScanChange, LibraryScanFile, LibraryScanPlan } from './libraryScanPlan';
 
 import { TagType, tapTempo } from '.';
+
+export interface LibraryImportTrackMatch {
+  kind: 'source' | 'content';
+  trackId: string;
+}
 
 export class LibraryUseCases {
   private opened?: Promise<Library>;
@@ -324,6 +329,73 @@ export class LibraryUseCases {
     });
   }
 
+  async previewImportMatches(
+    plan: FolderImportPlan,
+    signal?: AbortSignal,
+  ): Promise<Array<LibraryImportTrackMatch | null>> {
+    return this.serialize(async () => {
+      const library = await this.library();
+      const snapshot = library.snapshot();
+      const hashesByFileRef = new Map<string, Promise<string>>();
+      const sizesByFileRef = new Map<string, Promise<number>>();
+      const matches: Array<LibraryImportTrackMatch | null> = [];
+      for (const track of plan.tracks) {
+        signal?.throwIfAborted();
+        const match = await this.matchImportTrack(
+          track.sourcePaths,
+          track.contentHash,
+          library,
+          snapshot,
+          hashesByFileRef,
+          sizesByFileRef,
+          signal,
+        );
+        matches.push(match);
+      }
+      return matches;
+    });
+  }
+
+  private async matchImportTrack(
+    sourcePaths: readonly string[],
+    contentHash: string,
+    library: Library,
+    snapshot: LibrarySnapshot,
+    hashesByFileRef: Map<string, Promise<string>>,
+    sizesByFileRef: Map<string, Promise<number>>,
+    signal?: AbortSignal,
+  ): Promise<LibraryImportTrackMatch | null> {
+    const sourceMatch = sourcePaths
+      .map((sourcePath) => library.trackBySourceRef(sourcePath))
+      .find((track) => track !== undefined);
+    if (sourceMatch) return { kind: 'source', trackId: sourceMatch.id };
+    if (!this.files.contentHash) return null;
+
+    let sourceSize: number | undefined;
+    if (this.files.fileSize) {
+      const sourcePath = sourcePaths[0];
+      if (sourcePath) sourceSize = await this.files.fileSize(sourcePath, signal);
+    }
+    for (const track of snapshot.tracks) {
+      signal?.throwIfAborted();
+      if (sourceSize !== undefined && this.files.fileSize) {
+        let size = sizesByFileRef.get(track.fileRef);
+        if (!size) {
+          size = this.files.fileSize(track.fileRef, signal);
+          sizesByFileRef.set(track.fileRef, size);
+        }
+        if ((await size) !== sourceSize) continue;
+      }
+      let hash = hashesByFileRef.get(track.fileRef);
+      if (!hash) {
+        hash = this.files.contentHash(track.fileRef, signal);
+        hashesByFileRef.set(track.fileRef, hash);
+      }
+      if ((await hash) === contentHash) return { kind: 'content', trackId: track.id };
+    }
+    return null;
+  }
+
   async importFolder(
     plan: FolderImportPlan,
     signal?: AbortSignal,
@@ -346,8 +418,8 @@ export class LibraryUseCases {
         plan.tags.map((tag) => [tag.name.trim().toLocaleLowerCase(), tag.type]),
       );
       const selectedTagNames = new Set(tagTypes.keys());
-      const tracksByHash = new Map<string, string>();
-      let indexedExistingTracks = false;
+      const hashesByFileRef = new Map<string, Promise<string>>();
+      const sizesByFileRef = new Map<string, Promise<number>>();
 
       const getTagId = (name: string): string => {
         const normalizedName = name.trim().toLocaleLowerCase();
@@ -373,30 +445,32 @@ export class LibraryUseCases {
             const existing = plannedTrack.sourcePaths
               .map((sourcePath) => library.trackBySourceRef(sourcePath))
               .find((track) => track !== undefined);
-            let matchingTrackId: string | undefined;
-            if (!existing && this.files.contentHash) {
+            let match: LibraryImportTrackMatch | null = existing
+              ? { kind: 'source', trackId: existing.id }
+              : null;
+            if (!match && this.files.contentHash) {
               const currentHash = await this.files.contentHash(sourceFile, signal);
               signal?.throwIfAborted();
               if (currentHash !== plannedTrack.contentHash) {
                 throw new Error('Файл изменился после сканирования. Пересканируйте папку.');
               }
-              if (!indexedExistingTracks) {
-                for (const track of before.tracks) {
-                  const hash = await this.files.contentHash(track.fileRef, signal);
-                  signal?.throwIfAborted();
-                  if (!tracksByHash.has(hash)) tracksByHash.set(hash, track.id);
-                }
-                indexedExistingTracks = true;
-              }
-              matchingTrackId = tracksByHash.get(currentHash);
+              match = await this.matchImportTrack(
+                plannedTrack.sourcePaths,
+                currentHash,
+                library,
+                before,
+                hashesByFileRef,
+                sizesByFileRef,
+                signal,
+              );
             }
             let trackId: string;
-            if (existing) {
-              trackId = existing.id;
+            if (match?.kind === 'source') {
+              trackId = match.trackId;
               library.addSourceRefs(trackId, plannedTrack.sourcePaths);
               alreadyImported.push(...plannedTrack.sourcePaths);
-            } else if (matchingTrackId) {
-              trackId = matchingTrackId;
+            } else if (match?.kind === 'content') {
+              trackId = match.trackId;
               library.addSourceRefs(trackId, plannedTrack.sourcePaths);
               alreadyImported.push(...plannedTrack.sourcePaths);
             } else {
@@ -423,13 +497,13 @@ export class LibraryUseCases {
               );
               trackId = track.id;
             }
-            if (!existing) {
+            if (match?.kind !== 'source') {
               for (const tagName of plannedTrack.tagNames) {
                 if (!selectedTagNames.has(tagName.trim().toLocaleLowerCase())) continue;
                 library.assignTag(trackId, getTagId(tagName));
               }
             }
-            if (!existing) imported.push(...plannedTrack.sourcePaths);
+            if (match?.kind !== 'source') imported.push(...plannedTrack.sourcePaths);
           } catch (error) {
             if (signal?.aborted) throw error;
             library.restore(trackBefore, revision);

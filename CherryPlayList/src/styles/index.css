@@ -4,8 +4,10 @@
 @import url('./utilities.css');
 @import url('./components/app.css');
 @import url('./components/header.css');
+@import url('./components/floating-panel-resize.css');
 @import url('./components/demo-player-panel.css');
 @import url('./components/demo-player-workspace.css');
+@import url('./components/library-workflow-window.css');
 @import url('./components/footer.css');
 @import url('./components/playlist.css');
 @import url('./components/fileBrowser.css');

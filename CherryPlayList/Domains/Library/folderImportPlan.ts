@@ -17,6 +17,41 @@ export interface FolderImportPlan {
   tracks: FolderImportTrack[];
 }
 
+export interface ImportPlanFile {
+  path: string;
+  contentHash: string;
+  tagNames: readonly string[];
+}
+
+export const buildImportPlan = (files: ImportPlanFile[]): FolderImportPlan => {
+  const tags = new Map<string, { name: string; type: TagType }>();
+  const tracksByHash = new Map<string, FolderImportTrack>();
+
+  for (const file of files) {
+    const track = tracksByHash.get(file.contentHash) ?? {
+      sourcePaths: [],
+      tagNames: [],
+      contentHash: file.contentHash,
+    };
+    if (!track.sourcePaths.includes(file.path)) track.sourcePaths.push(file.path);
+    for (const name of file.tagNames) {
+      const trimmedName = name.trim();
+      const normalizedName = trimmedName.toLocaleLowerCase();
+      if (!normalizedName) continue;
+      if (!tags.has(normalizedName)) {
+        tags.set(normalizedName, { name: trimmedName, type: TagType.Ordinary });
+      }
+      const displayName = tags.get(normalizedName)?.name ?? trimmedName;
+      if (!track.tagNames.some((tagName) => tagName.toLocaleLowerCase() === normalizedName)) {
+        track.tagNames.push(displayName);
+      }
+    }
+    tracksByHash.set(file.contentHash, track);
+  }
+
+  return { tags: [...tags.values()], tracks: [...tracksByHash.values()] };
+};
+
 const folderNames = (rootDirectory: string, relativePath: string): string[] => {
   const rootName =
     rootDirectory
@@ -32,41 +67,27 @@ export const buildFolderImportPlan = (
   files: FolderImportFile[],
   sharedTagNames: string[] = [],
 ): FolderImportPlan => {
+  const plan = buildImportPlan(
+    files.map((file) => ({
+      path: file.path,
+      contentHash: file.contentHash,
+      tagNames: [...folderNames(rootDirectory, file.relativePath), ...sharedTagNames],
+    })),
+  );
   const tags = new Map<string, { name: string; type: TagType }>();
-  const tracksByHash = new Map<string, FolderImportTrack>();
-
   for (const file of files) {
     for (const name of folderNames(rootDirectory, file.relativePath)) {
-      const normalizedName = name.trim().toLocaleLowerCase();
-      if (normalizedName && !tags.has(normalizedName)) {
-        tags.set(normalizedName, { name: name.trim(), type: TagType.Ordinary });
+      const trimmed = name.trim();
+      if (trimmed && !tags.has(trimmed.toLocaleLowerCase())) {
+        tags.set(trimmed.toLocaleLowerCase(), { name: trimmed, type: TagType.Ordinary });
       }
     }
   }
   for (const name of sharedTagNames) {
-    const normalizedName = name.trim().toLocaleLowerCase();
-    if (normalizedName && !tags.has(normalizedName)) {
-      tags.set(normalizedName, { name: name.trim(), type: TagType.Ordinary });
+    const trimmed = name.trim();
+    if (trimmed && !tags.has(trimmed.toLocaleLowerCase())) {
+      tags.set(trimmed.toLocaleLowerCase(), { name: trimmed, type: TagType.Ordinary });
     }
   }
-
-  for (const file of files) {
-    const track = tracksByHash.get(file.contentHash) ?? {
-      sourcePaths: [],
-      tagNames: [],
-      contentHash: file.contentHash,
-    };
-    track.sourcePaths.push(file.path);
-    for (const name of [...folderNames(rootDirectory, file.relativePath), ...sharedTagNames]) {
-      const normalizedName = name.trim().toLocaleLowerCase();
-      if (!normalizedName) continue;
-      const displayName = tags.get(normalizedName)?.name ?? name.trim();
-      if (!track.tagNames.some((tagName) => tagName.toLocaleLowerCase() === normalizedName)) {
-        track.tagNames.push(displayName);
-      }
-    }
-    tracksByHash.set(file.contentHash, track);
-  }
-
-  return { tags: [...tags.values()], tracks: [...tracksByHash.values()] };
+  return { ...plan, tags: [...tags.values()] };
 };

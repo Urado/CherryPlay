@@ -85,13 +85,17 @@ Renderer: `ipcService.statAudioFile(path)`; используется `loudnessSe
 
 - **Export**: `export:execute`, `export:aimp`, `export:copyTracksToFolder`
 - **Project**: `project:save`, `project:load`
-- **Dialog**: `dialog:showOpenDialog`, `dialog:showSaveDialog`, `dialog:showOpenFileDialog`
-- **Library**: `library:chooseCatalog`, `library:getSnapshot`, `library:importFile`, `library:createTag`, `library:createGroup`, `library:assignTagToTrack`, `library:assignTagToGroup`, `library:removeTagFromTrack`, `library:removeTagFromGroup`, `library:setBpm`, `library:setTimeSignature`, `library:setBpmFromTaps`, `library:filterByTags`, `library:commonTagIds`
+- **Dialog**: `dialog:showOpenDialog`, `dialog:showSaveDialog`, `dialog:showOpenFileDialog`, `dialog:showOpenFilesDialog`, `dialog:showOpenFoldersDialog`
+- **Library**: `library:chooseCatalog`, `library:getSnapshot`, `library:previewImport`, `library:importFolder`, `library:previewFolderImport`, `library:cancelFolderImport`, `library:importFile`, `library:createTag`, `library:createGroup`, `library:assignTagToTrack`, `library:assignTagToGroup`, `library:removeTagFromTrack`, `library:removeTagFromGroup`, `library:setBpm`, `library:setTimeSignature`, `library:setBpmFromTaps`, `library:filterByTags`, `library:commonTagIds`
 - **System**: `system:getPath`
+
+### Dialog: multi-select import sources
+
+`ipcService.showOpenFilesDialog({ title?, defaultPath?, filters? })` invokes `dialog:showOpenFilesDialog` and returns an array of selected file paths or `null` if cancelled. `ipcService.showOpenFoldersDialog({ title?, defaultPath? })` invokes `dialog:showOpenFoldersDialog` and returns an array of selected folder paths or `null`. Both native dialogs allow multiple selections. The existing single-file `showOpenFileDialog` and single-folder `showFolderDialog` remain available.
 
 ### Library
 
-The main process selects or creates the catalog folder, persists domain snapshots through `FileLibraryRepository`, and applies mutations through `LibraryApplication` or `Library`. `library:chooseCatalog` returns `{ catalogRef, snapshot }` or `null` when cancelled. The renderer chooses audio files with `dialog:showOpenFileDialog` and passes the selected path to `library:importFile`. Snapshot and mutation calls return the standard IPC response envelope; mutations return the updated domain snapshot, except tag filtering and common-tag lookup, which return track or tag IDs.
+The main process selects or creates the catalog folder, persists domain snapshots through `FileLibraryRepository`, and applies mutations through `LibraryApplication` or `Library`. `library:chooseCatalog` returns `{ catalogRef, snapshot }` or `null` when cancelled. The unified import preview uses `library:previewImport` with `{ sources: [{ kind: 'file' | 'folder', path }], sharedTagNames?, jobId }`; paths are absolute. It returns a plan, scanned file count, per-path scan errors, and `matchesByContentHash` in the standard IPC response envelope. `matchesByContentHash` maps matched plan content hashes to `{ kind: 'source' | 'content', trackId }`; `source` means a source path already belongs to a catalog track, while `content` means a catalog track has matching audio content. Unmatched hashes are omitted. The preview uses the same source-path/content matching rules as import apply and supplies the match metadata used to group preview rows. Progress is sent on `library:folderImportProgress`; the renderer can cancel the job through `library:cancelFolderImport`. `library:importFolder` applies that plan and returns the updated snapshot. `library:previewFolderImport` remains the legacy folder-only preview route, and `library:importFile` remains available for the single-file library action. The single-item `dialog:showOpenFileDialog` route is also retained. Snapshot and mutation calls return the standard IPC response envelope; mutations return the updated domain snapshot, except tag filtering and common-tag lookup, which return track or tag IDs.
 
 ## Обработка ошибок
 

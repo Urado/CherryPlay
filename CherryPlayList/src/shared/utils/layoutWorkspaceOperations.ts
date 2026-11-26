@@ -4,6 +4,7 @@ import {
   DEFAULT_FILEBROWSER_WORKSPACE_ID,
   DEFAULT_PLAYLIST_WORKSPACE_ID,
   DEFAULT_PLAYER_WORKSPACE_ID,
+  LIBRARY_WORKFLOW_WORKSPACE_ID,
   PARTY_EDITOR_WORKSPACE_ID,
   PARTY_PREVIEW_WORKSPACE_ID,
   generateWorkspaceId,
@@ -43,6 +44,7 @@ const SINGLETON_WORKSPACE_TYPES = new Set([
   'playlist',
   'player',
   'demo-player',
+  'library-workflow',
   'party-editor',
   'party-preview',
 ]);
@@ -216,6 +218,8 @@ export const resolveWorkspaceIdForType = (workspaceType: string): WorkspaceId =>
       return DEFAULT_PLAYER_WORKSPACE_ID;
     case 'demo-player':
       return DEFAULT_DEMO_PLAYER_WORKSPACE_ID;
+    case 'library-workflow':
+      return LIBRARY_WORKFLOW_WORKSPACE_ID;
     case 'aimp':
       return DEFAULT_PLAYER_WORKSPACE_ID;
     case 'party-editor':

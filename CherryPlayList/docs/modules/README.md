@@ -20,7 +20,7 @@ Stores, сервисы, хуки и утилиты считаются подде
 ### Workspaces (модули)
 
 - [Playlist](./workspaces/playlist.md) - Модуль основного плейлиста
-- [Library](./workspaces/library.md) - Каталог треков и отдельное окно группы
+- [Library](./workspaces/library.md) - Каталог треков, окно операций импорта и сканирования и отдельное окно группы
 - [Collections](./workspaces/collections.md) - Подборки (облегчённые плейлисты; UI **«Подборка»**, id `collection`)
 - [File Browser](./workspaces/file-browser.md) - Обозреватель файлов (**«Файлы»** в UI; id `fileBrowser`; несколько панелей per layout, path по `workspaceId`)
 - [Player](./workspaces/player.md) - Модуль плеера для автоматического воспроизведения и сессий
@@ -35,6 +35,7 @@ Stores, сервисы, хуки и утилиты считаются подде
 - [Layout System](./systems/layout-system.md) - **Рабочие окна** и layout (pill в шапке, built-in override / **Мои**, auto-save, [режим редактирования](../../layout-edit-mode.md))
 - [Storage](./systems/storage.md) — обзор клиентского persist; подробнее: [архитектура](./systems/storage-architecture.md), [что храним](./systems/persisted-client-state.md)
 - [Demo Player](./systems/demo-player.md) - Предпрослушивание (UI **«Предпросмотр (только у вас)»**; floating и workspace `demo-player`)
+- [Floating Panels](./systems/floating-panels.md) — общие hooks pointer/keyboard перемещения и изменения размера плавающих панелей
 - [Commands System](./systems/commands-system.md) - Командная система, лежащая в основе undo/redo
 - [Streaming](./systems/streaming.md) - Site Streamer: orchestrator, SignalR, live playlist sync (`src/shared/streaming/`). UX decouple — [online-mode-ux-synthesis.md](../online-mode-ux-synthesis.md)
 - [Save / Load](./systems/save-load.md) - Система сохранения и загрузки проектов (.cherry формат, портативный режим)

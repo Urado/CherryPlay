@@ -32,14 +32,12 @@ interface Props {
   error?: React.ReactNode;
   errors?: WorkflowErrors;
   footer?: React.ReactNode;
+  modal?: boolean;
   onEscape?: () => void;
   onBackdropClose?: () => void;
-  onContentElement?: (element: HTMLDivElement | null) => void;
+  onContentElement?: (element: HTMLElement | null) => void;
   children: React.ReactNode;
 }
-
-const escapeSelector =
-  'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])';
 
 export const LibraryWorkflowDialog: React.FC<Props> = ({
   open,
@@ -51,144 +49,112 @@ export const LibraryWorkflowDialog: React.FC<Props> = ({
   error,
   errors,
   footer,
+  modal = false,
   onEscape,
   onBackdropClose,
   onContentElement,
   children,
 }) => {
-  const overlayRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-  const wasOpenRef = useRef(false);
   const titleId = useId();
-
+  const contentRef = useRef<HTMLElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
   const setContentRef = useCallback(
-    (element: HTMLDivElement | null) => {
+    (element: HTMLElement | null) => {
       contentRef.current = element;
       onContentElement?.(element);
-      if (!element || !open || wasOpenRef.current) return;
-      previousFocusRef.current =
-        document.activeElement instanceof HTMLElement ? document.activeElement : null;
-      wasOpenRef.current = true;
-      element.focus();
+      if (modal && element && !previousFocusRef.current) {
+        previousFocusRef.current =
+          document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        element.focus();
+      }
     },
-    [onContentElement, open],
+    [modal, onContentElement],
   );
 
   useEffect(() => {
-    if (open || !wasOpenRef.current) return;
+    if (modal && open) return;
     previousFocusRef.current?.focus();
     previousFocusRef.current = null;
-    wasOpenRef.current = false;
-  }, [open]);
+  }, [modal, open]);
+
+  useEffect(() => {
+    if (!modal) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      onEscape?.();
+    };
+    document.addEventListener('keydown', handleKeyDown, true);
+    return () => document.removeEventListener('keydown', handleKeyDown, true);
+  }, [modal, onEscape]);
 
   useEffect(() => {
     const content = contentRef.current;
-    if (!open || !content) return;
+    if (!modal || !content) return;
     const handleCancel = (event: Event) => {
       event.preventDefault();
       onEscape?.();
     };
     content.addEventListener('cancel', handleCancel);
     return () => content.removeEventListener('cancel', handleCancel);
-  }, [onEscape, open]);
+  }, [modal, onEscape, open]);
 
   useEffect(() => {
     const overlay = overlayRef.current;
-    if (!open || !overlay || !onBackdropClose) return;
-    const handleBackdropClick = (event: MouseEvent) => {
+    if (!modal || !overlay || !onBackdropClose) return;
+    const handleClick = (event: MouseEvent) => {
       if (event.target === overlay) onBackdropClose();
     };
-    overlay.addEventListener('click', handleBackdropClick);
-    return () => overlay.removeEventListener('click', handleBackdropClick);
-  }, [onBackdropClose, open]);
-
-  useEffect(() => {
-    const content = contentRef.current;
-    if (!open || !content) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        event.stopPropagation();
-        onEscape?.();
-        return;
-      }
-      if (event.key !== 'Tab') return;
-      const focusable = overlayRef.current?.querySelectorAll<HTMLElement>(escapeSelector);
-      const elements = Array.from(focusable ?? []);
-      const first = elements[0];
-      const last = elements[elements.length - 1];
-      if (!first || !last) {
-        event.preventDefault();
-        contentRef.current?.focus();
-      } else if (document.activeElement === contentRef.current && event.shiftKey) {
-        event.preventDefault();
-        last.focus();
-      } else if (document.activeElement === contentRef.current) {
-        event.preventDefault();
-        first.focus();
-      } else if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    content.addEventListener('keydown', handleKeyDown);
-    return () => content.removeEventListener('keydown', handleKeyDown);
-  }, [onEscape, open]);
+    overlay.addEventListener('click', handleClick);
+    return () => overlay.removeEventListener('click', handleClick);
+  }, [modal, onBackdropClose]);
 
   if (!open) return null;
 
-  return (
-    <div ref={overlayRef} className="modal-overlay">
-      <div
-        ref={setContentRef}
-        className={['modal-content', 'library-workflow-dialog', dialogClassName]
-          .filter(Boolean)
-          .join(' ')}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        tabIndex={-1}
-      >
-        <header className="modal-header library-workflow-dialog__header">
-          <div>
-            <h2 id={titleId} className="modal-title">
-              {title}
-            </h2>
-            {headerContent}
-          </div>
-        </header>
-        {progress && (
-          <section className="library-workflow-dialog__progress" aria-live="polite">
-            <p>{progress.message}</p>
-            {progress.total > 0 ? (
-              <progress
-                aria-label={progress.ariaLabel}
-                max={progress.total}
-                value={progress.processed}
-              />
-            ) : (
-              <progress aria-label={progress.ariaLabel} />
-            )}
-            {progress.currentPath && <code>{progress.currentPath}</code>}
-            {progress.action}
-          </section>
-        )}
-        {error && (
-          <p className="library-workflow-dialog__error" role="alert">
-            {error}
-          </p>
-        )}
-        <div
-          className={['modal-body', 'library-workflow-dialog__body', bodyClassName]
-            .filter(Boolean)
-            .join(' ')}
-        >
-          {children}
+  const content = (
+    <section
+      ref={setContentRef}
+      className={[modal ? 'modal-content' : null, 'library-workflow-content', dialogClassName]
+        .filter(Boolean)
+        .join(' ')}
+      role={modal ? 'dialog' : undefined}
+      aria-modal={modal || undefined}
+      aria-labelledby={titleId}
+      tabIndex={modal ? -1 : undefined}
+    >
+      <header className="library-workflow-dialog__header">
+        <div>
+          <h2 id={titleId} className="library-workflow-dialog__title">
+            {title}
+          </h2>
+          {headerContent}
         </div>
+      </header>
+      {progress && (
+        <section className="library-workflow-dialog__progress" aria-live="polite">
+          <p>{progress.message}</p>
+          {progress.total > 0 ? (
+            <progress
+              aria-label={progress.ariaLabel}
+              max={progress.total}
+              value={progress.processed}
+            />
+          ) : (
+            <progress aria-label={progress.ariaLabel} />
+          )}
+          {progress.currentPath && <code>{progress.currentPath}</code>}
+          {progress.action}
+        </section>
+      )}
+      {error && (
+        <p className="library-workflow-dialog__error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className={['library-workflow-dialog__body', bodyClassName].filter(Boolean).join(' ')}>
+        {children}
         {errors && errors.items.length > 0 && (
           <section className="library-workflow-dialog__errors" aria-label={errors.label}>
             {errors.heading && <h3>{errors.heading}</h3>}
@@ -203,10 +169,16 @@ export const LibraryWorkflowDialog: React.FC<Props> = ({
             </ul>
           </section>
         )}
-        {footer && (
-          <footer className="modal-footer library-workflow-dialog__footer">{footer}</footer>
-        )}
       </div>
+      {footer && <footer className="library-workflow-dialog__footer">{footer}</footer>}
+    </section>
+  );
+
+  if (!modal) return content;
+
+  return (
+    <div ref={overlayRef} className="modal-overlay">
+      {content}
     </div>
   );
 };

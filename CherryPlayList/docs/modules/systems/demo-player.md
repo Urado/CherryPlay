@@ -21,14 +21,15 @@ Demo Player обеспечивает единое поведение предп�
 ## Основные компоненты
 
 - **demoPlayerStore** (`src/shared/stores/demoPlayerStore.ts`) — store воспроизведения (семантика не зависит от размещения UI)
-- **DemoPlayerShell** (`src/app/components/DemoPlayerShell.tsx`) — плавающая панель (drag, кнопка закрытия `X`, suppression при наличии workspace `demo-player`); монтируется из `App.tsx`
+- **DemoPlayerShell** (`src/app/components/DemoPlayerShell.tsx`) — плавающая панель (drag, resize, кнопка закрытия `X`, suppression при наличии workspace `demo-player`); монтируется из `App.tsx`
 - **DemoPlayer workspace** (`src/workspaces/demoPlayer/DemoPlayerWorkspaceView.tsx`) — рендер того же `<DemoPlayer />` внутри layout-зоны типа `demo-player`
 - **DemoPlayer** (`src/shared/components/DemoPlayer.tsx`) — UI управления (play/pause, таймлайн, громкость, «Показать в файлах»). В shell/workspace рендерится с `clearOnUnmount={false}`: очистка сессии выполняется в `DemoPlayerShell` (кнопка **X**, cleanup при размонтировании shell), а не при unmount внутреннего `DemoPlayer`.
 
 Дополнительно:
 
 - **usePlaybackPreview** (`src/shared/hooks/usePlaybackPreview.ts`) — унифицированный hook для предпрослушивания треков из любых workspace.
-- **settingsStore** — persist позиции и открытости floating-панели (`demoPlayerFloatingPosition`, `demoPlayerFloatingOpen`); см. [Settings Store](../stores/settings-store.md), [клиентское persist](./persisted-client-state.md).
+- **settingsStore** — persist позиции, размера и открытости floating-панели (`demoPlayerFloatingPosition`, `demoPlayerFloatingSize`, `demoPlayerFloatingOpen`); см. [Settings Store](../stores/settings-store.md), [клиентское persist](./persisted-client-state.md).
+- Перемещение и изменение размера используют общие hooks — [Floating Panels](./floating-panels.md). Demo Player сохраняет собственные ограничения: resize только по восточной грани, меняется ширина, высота фиксирована на 120 px.
 
 ## Размещение
 
@@ -38,6 +39,7 @@ Demo Player рендерится в двух UI-контекстах внутр�
 - **Workspace**: отдельная зона layout с `workspaceType: 'demo-player'`.
 
 - Панель перетаскивается за grip; позиция persist в `demoPlayerFloatingPosition`.
+- Floating-панель можно изменить по ширине за восточную грань; размер persist в `demoPlayerFloatingSize`, высота остаётся 120 px.
 - Открытость floating-панели persist в `demoPlayerFloatingOpen`.
 - Основной **плеер** (сессия) размещается только в layout-зоне `player` (не в шапке приложения). Floating / demo player — отдельная поверхность и не заменяет основной плеер.
 

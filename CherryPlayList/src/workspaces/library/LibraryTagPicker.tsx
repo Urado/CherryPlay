@@ -28,9 +28,11 @@ interface LibraryTagPickerProps {
   onCreateTag?: (tag: string, tagType: LibraryTagType) => void;
   emptyLabel?: string;
   readOnlyTags?: boolean;
+  showSelectionSummary?: boolean;
   sharedTags?: readonly string[];
   portalContainer?: Element | null;
   className?: string;
+  panelClassName?: string;
 }
 
 interface PopoverPosition {
@@ -52,9 +54,11 @@ export const LibraryTagPicker: React.FC<LibraryTagPickerProps> = ({
   onCreateTag,
   emptyLabel = 'Все',
   readOnlyTags = false,
+  showSelectionSummary = true,
   sharedTags = [],
   portalContainer,
   className,
+  panelClassName,
 }) => {
   const [query, setQuery] = useState('');
   const [newTagType, setNewTagType] = useState<LibraryTagType>(defaultTagType);
@@ -254,7 +258,7 @@ export const LibraryTagPicker: React.FC<LibraryTagPickerProps> = ({
           onKeyDown={handleTriggerKeyDown}
         >
           <span>{label}</span>
-          {!readOnlyTags && (
+          {!readOnlyTags && showSelectionSummary && (
             <>
               <span className="library-tag-picker__count">
                 {selectedTags.length > 0 ? selectedTags.length : emptyLabel}
@@ -271,7 +275,13 @@ export const LibraryTagPicker: React.FC<LibraryTagPickerProps> = ({
           <div
             ref={panelRef}
             id={searchId}
-            className={`library-tag-picker__panel${portalContainer ? ' library-tag-picker__panel--contained' : ''}`}
+            className={[
+              'library-tag-picker__panel',
+              portalContainer ? 'library-tag-picker__panel--contained' : '',
+              panelClassName,
+            ]
+              .filter(Boolean)
+              .join(' ')}
             role={readOnlyTags ? 'group' : undefined}
             aria-label={readOnlyTags ? ariaLabel : undefined}
             tabIndex={readOnlyTags ? -1 : undefined}

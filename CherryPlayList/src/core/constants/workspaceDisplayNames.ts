@@ -5,6 +5,7 @@ const WORKSPACE_DISPLAY_NAMES_RU: Readonly<Record<string, string>> = {
   player: 'Проигрывание',
   library: 'Библиотека',
   'library-track-group': 'Группа треков',
+  'library-workflow': 'Импорт и сканирование медиатеки',
   'demo-player': 'Предпрослушивание (только у вас)',
   aimp: 'AIMP',
   'party-editor': 'Настройка вечеринки',

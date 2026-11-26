@@ -52,6 +52,7 @@ export type CopyResult = { status: 'copied'; fileRef: string } | { status: 'erro
 
 export interface LibraryFileStore {
   contentHash?(sourceFile: string, signal?: AbortSignal): Promise<string>;
+  fileSize?(sourceFile: string, signal?: AbortSignal): Promise<number>;
   copyToLibrary(
     sourceFile: string,
     libraryDirectory: string,

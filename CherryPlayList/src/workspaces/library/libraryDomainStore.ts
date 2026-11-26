@@ -11,6 +11,7 @@ export interface LibraryScanPreview {
   plan: LibraryScanPlan;
   fileCount: number;
   scanErrors: Array<{ path: string; error: string }>;
+  playablePathsByFileRef?: Record<string, string>;
 }
 
 type LibraryViewSnapshot = Omit<LibrarySnapshot, 'tracks'> & {
@@ -22,6 +23,8 @@ interface State {
   ready: boolean;
   selectedTrackId: string | null;
   busy: boolean;
+  workflowLocked: boolean;
+  setWorkflowLocked: (locked: boolean) => void;
   error: string | null;
   tracks: LibraryTrack[];
   availableTags: string[];
@@ -120,6 +123,9 @@ export const useLibraryStore = create<State>((set, get) => {
     ready: false,
     selectedTrackId: null,
     busy: false,
+    workflowLocked: false,
+    setWorkflowLocked: (workflowLocked) =>
+      set((state) => (state.workflowLocked === workflowLocked ? state : { workflowLocked })),
     error: null,
     tracks: [],
     availableTags: [],

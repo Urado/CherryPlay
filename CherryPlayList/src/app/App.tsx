@@ -15,6 +15,7 @@ import {
 } from '@shared/stores';
 import { clearExpiredAuthSession } from '@shared/utils/authSession';
 import { isTokenExpiringSoon, getDaysUntilExpiration } from '@shared/utils/tokenUtils';
+import { LibraryWorkflowContent } from '@workspaces/library/LibraryWorkflowContent';
 import { TrackSettingsModal } from '@workspaces/player/TrackSettingsModal';
 import React, { useEffect, useRef } from 'react';
 
@@ -29,6 +30,7 @@ import { DemoPlayerShell } from './components/DemoPlayerShell';
 import { DialogHost } from './components/DialogHost';
 import { ExportModal } from './components/ExportModal';
 import { LayoutWorkspaceArea } from './components/LayoutWorkspaceArea';
+import { LibraryWorkflowWindowHost } from './components/LibraryWorkflowWindowHost';
 import { LinkPartyModal } from './components/LinkPartyModal';
 import { PartySettingsModal } from './components/PartySettingsModal';
 import { SettingsModal } from './components/SettingsModal';
@@ -144,12 +146,19 @@ const App: React.FC = () => {
         {isDemoMode && <DemoModeBanner />}
         <AppHeader />
         <div ref={appContentRef} className="app-content">
-          <div ref={layoutHostRef} className="app-content-main">
-            <LayoutWorkspaceArea />
-          </div>
-          <div className="demo-player-shell-host">
-            <DemoPlayerShell contentContainerRef={appContentRef} />
-          </div>
+          <LibraryWorkflowWindowHost
+            contentContainerRef={appContentRef}
+            renderContent={(mode, workspaceId, controls) => (
+              <LibraryWorkflowContent mode={mode} workspaceId={workspaceId} controls={controls} />
+            )}
+          >
+            <div ref={layoutHostRef} className="app-content-main">
+              <LayoutWorkspaceArea />
+            </div>
+            <div className="demo-player-shell-host">
+              <DemoPlayerShell contentContainerRef={appContentRef} />
+            </div>
+          </LibraryWorkflowWindowHost>
         </div>
         {supportsAimpWorkspace && <AimpIntegrationController />}
         <SettingsModal />

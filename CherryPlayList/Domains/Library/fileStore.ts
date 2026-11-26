@@ -16,6 +16,13 @@ export class NodeLibraryFileStore implements LibraryFileStore {
     });
   }
 
+  async fileSize(sourceFile: string, signal?: AbortSignal): Promise<number> {
+    signal?.throwIfAborted();
+    const file = await fs.stat(sourceFile);
+    signal?.throwIfAborted();
+    return file.size;
+  }
+
   async removeFromLibrary(fileRef: string): Promise<void> {
     await fs.rm(fileRef, { force: true });
   }

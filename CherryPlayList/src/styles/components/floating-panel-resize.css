@@ -1,0 +1,45 @@
+.floating-panel-resize-handle {
+  position: absolute;
+  z-index: 2;
+  touch-action: none;
+}
+
+.floating-panel-resize-handle--east {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: ew-resize;
+}
+
+.floating-panel-resize-handle--south-east.cp-button {
+  right: 2px;
+  bottom: 2px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  padding: 0;
+  place-items: center;
+  border-radius: 4px;
+  color: var(--text-secondary);
+  cursor: nwse-resize;
+  transform: none;
+  box-shadow: none;
+}
+
+.floating-panel-resize-handle--south-east.cp-button svg {
+  transform: rotate(-45deg);
+}
+
+.floating-panel-resize-handle--south-east.cp-button:hover:not(:disabled) {
+  background: var(--surface-muted);
+  color: var(--text-primary);
+  transform: none;
+  box-shadow: none;
+}
+
+.floating-panel-resize-handle--south-east.cp-button:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+}

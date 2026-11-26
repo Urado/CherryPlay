@@ -43,6 +43,16 @@ export interface DemoPlayerFloatingPosition {
   y: number;
 }
 
+export interface LibraryWorkflowFloatingPosition {
+  x: number;
+  y: number;
+}
+
+export interface LibraryWorkflowFloatingSize {
+  width: number;
+  height: number;
+}
+
 export interface DemoPlayerFloatingSize {
   width: number;
   height: number;
@@ -62,6 +72,8 @@ interface SettingsState extends FileBrowserPathPersistSlice {
   demoPlayerFloatingPosition: DemoPlayerFloatingPosition | null;
   demoPlayerFloatingSize: DemoPlayerFloatingSize | null;
   demoPlayerFloatingOpen: boolean;
+  libraryWorkflowFloatingPosition: LibraryWorkflowFloatingPosition | null;
+  libraryWorkflowFloatingSize: LibraryWorkflowFloatingSize | null;
   keyBindings: CustomKeyBindings;
   enableStreaming: boolean;
   streamingSource: AimpSourceSelection;
@@ -84,6 +96,8 @@ interface SettingsState extends FileBrowserPathPersistSlice {
   setDemoPlayerFloatingPosition: (position: DemoPlayerFloatingPosition | null) => void;
   setDemoPlayerFloatingSize: (size: DemoPlayerFloatingSize | null) => void;
   setDemoPlayerFloatingOpen: (open: boolean) => void;
+  setLibraryWorkflowFloatingPosition: (position: LibraryWorkflowFloatingPosition | null) => void;
+  setLibraryWorkflowFloatingSize: (size: LibraryWorkflowFloatingSize | null) => void;
   setKeyBinding: (id: ShortcutId, binding: KeyBinding) => void;
   resetKeyBindings: () => void;
   setEnableStreaming: (enable: boolean) => void;
@@ -134,6 +148,8 @@ export const useSettingsStore = createWithEqualityFn<SettingsState>()(
       demoPlayerFloatingPosition: null,
       demoPlayerFloatingSize: null,
       demoPlayerFloatingOpen: true,
+      libraryWorkflowFloatingPosition: null,
+      libraryWorkflowFloatingSize: null,
       keyBindings: {},
       enableStreaming: true,
       streamingSource: 'cherryPlayPlayer',
@@ -203,6 +219,9 @@ export const useSettingsStore = createWithEqualityFn<SettingsState>()(
       setDemoPlayerFloatingPosition: (position) => set({ demoPlayerFloatingPosition: position }),
       setDemoPlayerFloatingSize: (size) => set({ demoPlayerFloatingSize: size }),
       setDemoPlayerFloatingOpen: (open) => set({ demoPlayerFloatingOpen: open }),
+      setLibraryWorkflowFloatingPosition: (position) =>
+        set({ libraryWorkflowFloatingPosition: position }),
+      setLibraryWorkflowFloatingSize: (size) => set({ libraryWorkflowFloatingSize: size }),
       setKeyBinding: (id, binding) =>
         set((state) => ({
           keyBindings: { ...state.keyBindings, [id]: binding },
@@ -263,6 +282,8 @@ export const useSettingsStore = createWithEqualityFn<SettingsState>()(
         demoPlayerFloatingPosition: state.demoPlayerFloatingPosition,
         demoPlayerFloatingSize: state.demoPlayerFloatingSize,
         demoPlayerFloatingOpen: state.demoPlayerFloatingOpen,
+        libraryWorkflowFloatingPosition: state.libraryWorkflowFloatingPosition,
+        libraryWorkflowFloatingSize: state.libraryWorkflowFloatingSize,
         keyBindings: state.keyBindings,
         enableStreaming: state.enableStreaming,
         streamingSource: state.streamingSource,

@@ -1,16 +1,72 @@
-.library-workflow-dialog {
-  width: min(760px, calc(100vw - 32px));
-  max-width: none;
-  max-height: calc(100vh - 32px);
+.library-workflow-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
   min-height: 0;
-  overflow: visible;
+  overflow: hidden;
   color: var(--text-primary);
+}
+
+.library-workflow-dialog__header {
+  flex: 0 0 auto;
+  padding: var(--spacing-md);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.library-workflow-dialog__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-heading);
 }
 
 .library-workflow-dialog__header > div {
   display: grid;
   gap: var(--spacing-xs);
   min-width: 0;
+}
+
+.library-workflow-idle {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  gap: var(--spacing-md);
+  padding: var(--spacing-lg);
+}
+
+.library-workflow-idle p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.library-workflow-idle__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.library-workflow-track-entry {
+  display: grid;
+  min-width: 0;
+  gap: var(--spacing-xs);
+}
+
+.library-folder-import__result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+}
+
+.library-folder-import__result p {
+  margin: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
 }
 
 .library-workflow-dialog__header p {
@@ -99,17 +155,16 @@
 }
 
 .library-workflow-dialog__footer {
+  display: flex;
   flex: 0 0 auto;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
   padding: var(--spacing-md);
+  border-top: 1px solid var(--ui-border);
 }
 
 @media (width <= 560px) {
-  .library-workflow-dialog {
-    width: calc(100vw - 24px);
-    max-height: calc(100vh - 24px);
-  }
-
-  .library-workflow-dialog__header {
-    padding: var(--spacing-md);
+  .library-workflow-dialog__title {
+    font-size: var(--font-size-body);
   }
 }
