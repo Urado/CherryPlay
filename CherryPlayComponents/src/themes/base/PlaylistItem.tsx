@@ -104,12 +104,13 @@ export const PlaylistItem: React.FC<BasePlaylistItemProps> = ({
   ) : null;
 
   const nestStyle = { ['--party-playlist-item-nest' as string]: String(level) };
+  const disabledClass = isDisabled ? 'party-playlist-item--disabled' : '';
 
   return (
     <div
       className={`party-playlist-item ${isGroup ? 'party-playlist-item--group' : 'party-playlist-item--track'} ${
         isCurrent ? 'party-playlist-item--current' : ''
-      } ${isPlayed ? 'party-playlist-item--played' : ''} ${isDisabled ? 'party-playlist-item--disabled' : ''}`}
+      } ${isPlayed ? 'party-playlist-item--played' : ''} ${disabledClass}`}
       title={rowTitle}
       style={nestStyle}
     >
@@ -168,11 +169,12 @@ export const PlaylistItem: React.FC<BasePlaylistItemProps> = ({
             ) : null}
           </div>
         </div>
+        {item.type === 'track' && children}
         {displayDuration != null && (
           <span className="party-playlist-item-duration">{displayDuration}</span>
         )}
       </div>
-      {children}
+      {item.type === 'group' && children}
     </div>
   );
 };

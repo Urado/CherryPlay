@@ -93,10 +93,14 @@
 }
 
 [data-theme='basic'] .party-playlist-item--disabled {
-  opacity: 0.65;
   text-decoration: line-through;
   color: var(--text-tertiary);
   cursor: not-allowed;
+}
+
+[data-theme='basic'] .party-playlist-item--disabled .party-playlist-item-info,
+[data-theme='basic'] .party-playlist-item--disabled .party-playlist-item-duration {
+  opacity: 0.65;
 }
 
 [data-theme='basic'] .party-playlist-item-circle[data-state='disabled'],

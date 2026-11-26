@@ -20,6 +20,7 @@ import { AdminOrganizersPage } from './pages/admin/AdminOrganizersPage';
 import { AdminPartiesPage } from './pages/admin/AdminPartiesPage';
 import { AdminPartyDetailPage } from './pages/admin/AdminPartyDetailPage';
 import { CabinetPage } from './pages/CabinetPage';
+import { DanceBookDemoPage } from './pages/DanceBookDemoPage';
 import { DownloadPage } from './pages/DownloadPage';
 import { FeedbackPage } from './pages/FeedbackPage';
 import { FirstRunGuidePage } from './pages/FirstRunGuidePage';
@@ -70,6 +71,10 @@ const getDocumentTitle = (pathname: string): string => {
 
   if (/^\/party\/[^/]+$/.test(normalizedPath)) {
     return 'Вечеринка';
+  }
+
+  if (normalizedPath === '/demo/dance-book') {
+    return 'Демо бальной книжки';
   }
 
   if (/^\/admin\/organizers\/[^/]+$/.test(normalizedPath)) {
@@ -138,6 +143,7 @@ const AppShell = () => {
           <Route path={ROUTES.LEGAL} element={<LegalOperatorPage />} />
         </Route>
         <Route path="/party/:shortCode" element={<PartyViewByRoute />} />
+        <Route path="/demo/dance-book" element={<DanceBookDemoPage />} />
         <Route path="/party/:shortCode/info" element={<PartyInfoPage />} />
         <Route path="/party/:shortCode/qr" element={<PartyQrPage />} />
         <Route path="*" element={<Navigate to={ROUTES.HOME} replace />} />

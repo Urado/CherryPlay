@@ -9,7 +9,7 @@ import {
   isPartyDisplayStatusId,
   isValidPartyTheme,
 } from '@cherryplay/components';
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
 
 import { partyApiService } from '../services/partyApiService';
 import type { PartyDisplayStatusId } from '../types/api';
@@ -49,9 +49,11 @@ export interface UsePartyStateReturn {
 
 export const usePartyState = (options: UsePartyStateOptions = {}): UsePartyStateReturn => {
   const { shortCode, isDemo = false } = options;
+  const partyKey = isDemo ? 'demo' : (shortCode ?? '');
 
-  const [playlist, setPlaylistState] = useState<PartyPlaylistData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [storedPlaylist, setStoredPlaylist] = useState<PartyPlaylistData | null>(null);
+  const [playlistOwnerKey, setPlaylistOwnerKey] = useState('');
+  const [loadingState, setLoadingState] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [themeId, setThemeId] = useState<PartyThemeId>(DEFAULT_PARTY_THEME_ID);
   const [customizationSettings, setCustomizationSettings] = useState<
@@ -60,7 +62,7 @@ export const usePartyState = (options: UsePartyStateOptions = {}): UsePartyState
   const [partyName, setPartyName] = useState<string | null>(null);
   const [partyTitle, setPartyTitle] = useState<string | null>(null);
   const [partySubtitle, setPartySubtitle] = useState<string | null>(null);
-  const [partyId, setPartyId] = useState<string | null>(null);
+  const [partyIdState, setPartyIdState] = useState<{ partyKey: string; id: string } | null>(null);
   const [playbackState, setPlaybackState] = useState<PlaybackState | null>(null);
   const [isSessionActive, setIsSessionActive] = useState(false);
   const [partyDisplayStatus, setPartyDisplayStatus] = useState<PartyDisplayStatusId | null>(null);
@@ -71,7 +73,18 @@ export const usePartyState = (options: UsePartyStateOptions = {}): UsePartyState
 
   const lastPlaylistFetchAtRef = useRef<Record<string, number>>({});
   const lastPartyInfoFetchAtRef = useRef<Record<string, number>>({});
-  const currentPartyKeyRef = useRef<string>('');
+  const currentPartyKeyRef = useRef(partyKey);
+  const requestVersionRef = useRef(0);
+  const requestKeyState = useState(partyKey);
+  const [requestKey, setRequestKey] = requestKeyState;
+  const playlist = playlistOwnerKey === partyKey ? storedPlaylist : null;
+  const loading = loadingState || requestKey !== partyKey;
+  const partyId = partyIdState?.partyKey === partyKey ? partyIdState.id : null;
+
+  useLayoutEffect(() => {
+    currentPartyKeyRef.current = partyKey;
+    requestVersionRef.current += 1;
+  }, [partyKey]);
 
   useEffect(() => {
     playbackStateRef.current = playbackState;
@@ -82,26 +95,27 @@ export const usePartyState = (options: UsePartyStateOptions = {}): UsePartyState
   }, [playlist]);
 
   const setPlaylist = useCallback((next: PartyPlaylistData | null) => {
-    setPlaylistState(next);
+    setStoredPlaylist(next);
+    setPlaylistOwnerKey(partyKey);
     playlistRef.current = next;
-  }, []);
+  }, [partyKey]);
 
   const loadPlaylist = useCallback(
     async (options?: { silent?: boolean }) => {
       const silent = options?.silent === true;
-      const partyKey = isDemo ? 'demo' : (shortCode ?? '');
-
       const now = Date.now();
       const lastPlaylistAt = lastPlaylistFetchAtRef.current[partyKey] ?? 0;
       if (silent && now - lastPlaylistAt < 2000) {
         return;
       }
       lastPlaylistFetchAtRef.current[partyKey] = now;
+      const requestVersion = ++requestVersionRef.current;
       currentPartyKeyRef.current = partyKey;
+      setRequestKey(partyKey);
 
       try {
         if (!silent) {
-          setLoading(true);
+          setLoadingState(true);
           setError(null);
           setApiReachable(true);
         }
@@ -115,13 +129,21 @@ export const usePartyState = (options: UsePartyStateOptions = {}): UsePartyState
           const dto = await partyApiService.getPartyPlaylist(shortCode);
           playlistData = playlistDataFromDto(dto);
 
-          if (currentPartyKeyRef.current !== partyKey) return;
+          if (
+            currentPartyKeyRef.current !== partyKey ||
+            requestVersionRef.current !== requestVersion
+          )
+            return;
 
           const lastPartyInfoAt = lastPartyInfoFetchAtRef.current[shortCode] ?? 0;
           if (now - lastPartyInfoAt >= 60_000) {
             try {
               const party = await partyApiService.getPublicParty(shortCode);
-              if (currentPartyKeyRef.current !== partyKey) return;
+              if (
+                currentPartyKeyRef.current !== partyKey ||
+                requestVersionRef.current !== requestVersion
+              )
+                return;
               lastPartyInfoFetchAtRef.current[shortCode] = Date.now();
               if (party.name) {
                 setPartyName(party.name);
@@ -129,7 +151,7 @@ export const usePartyState = (options: UsePartyStateOptions = {}): UsePartyState
               setPartyTitle(party.title ?? null);
               setPartySubtitle(party.subtitle ?? null);
               if (party.id) {
-                setPartyId(party.id);
+                setPartyIdState({ partyKey, id: party.id });
               }
               if (party.partyThemeId && isValidPartyTheme(party.partyThemeId)) {
                 setThemeId(party.partyThemeId);
@@ -146,21 +168,35 @@ export const usePartyState = (options: UsePartyStateOptions = {}): UsePartyState
           }
         }
 
-        if (currentPartyKeyRef.current !== partyKey) return;
+        if (
+          currentPartyKeyRef.current !== partyKey ||
+          requestVersionRef.current !== requestVersion
+        )
+          return;
         setPlaylist(playlistData);
+        setError(null);
+        setApiReachable(true);
       } catch (err) {
-        if (currentPartyKeyRef.current !== partyKey) return;
+        if (
+          currentPartyKeyRef.current !== partyKey ||
+          requestVersionRef.current !== requestVersion
+        )
+          return;
         const errorMessage = err instanceof Error ? err.message : 'Неизвестная ошибка при загрузке';
         setError(errorMessage);
         setApiReachable(false);
         console.error('[usePartyState] Failed to load playlist:', err);
       } finally {
-        if (!silent) {
-          setLoading(false);
+        if (
+          !silent &&
+          currentPartyKeyRef.current === partyKey &&
+          requestVersionRef.current === requestVersion
+        ) {
+          setLoadingState(false);
         }
       }
     },
-    [shortCode, isDemo, setPlaylist],
+    [shortCode, isDemo, partyKey, setPlaylist, setRequestKey],
   );
 
   useEffect(() => {

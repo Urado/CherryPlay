@@ -12,6 +12,8 @@ export interface BasePartyDisplayProps {
   data: PartyDisplayData;
   className?: string;
   showPlayer?: boolean;
+  renderTrackAccessory?: (item: import('../../types').PlayerItem, isCancelled: boolean) => React.ReactNode;
+  renderPlaylistEnd?: React.ReactNode;
 }
 
 export const resolveGroupDisplayDepth = (settings: Record<string, unknown> | undefined): number => {
@@ -25,6 +27,8 @@ export const PartyDisplay: React.FC<BasePartyDisplayProps> = ({
   data,
   className = '',
   showPlayer = true,
+  renderTrackAccessory,
+  renderPlaylistEnd,
 }) => {
   const themeVars = usePartyThemeVars(data.themeId, data.customizationSettings);
   const groupDisplayDepth = resolveGroupDisplayDepth(data.customizationSettings);
@@ -60,6 +64,8 @@ export const PartyDisplay: React.FC<BasePartyDisplayProps> = ({
                 groupDisplayDepth={groupDisplayDepth}
                 isSessionActive={data.isSessionActive}
                 themeId={data.themeId}
+                renderTrackAccessory={renderTrackAccessory}
+                renderPlaylistEnd={renderPlaylistEnd}
               />
             </div>
           </div>

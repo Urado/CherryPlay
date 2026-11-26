@@ -31,6 +31,8 @@ export interface PartyThemeComponents {
     data: PartyDisplayData<PartyThemeId>;
     className?: string;
     showPlayer?: boolean;
+    renderTrackAccessory?: (item: PlayerItem, isCancelled: boolean) => React.ReactNode;
+    renderPlaylistEnd?: React.ReactNode;
   }>;
   PlaylistView: React.ComponentType<{
     playlist: PartyPlaylistData;
