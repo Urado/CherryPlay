@@ -110,8 +110,8 @@ export const loadTrackCore = async (options: LoadTrackCoreOptions): Promise<void
   try {
     options.onBeforeLoad?.();
 
-    await options.engine.load({ kind: 'filePath', path: activeTrack.path });
     await options.applyDevice(options.getDeviceId(), 'track load');
+    await options.engine.load({ kind: 'filePath', path: activeTrack.path });
     applyPlaybackEffects(options.engine, activeTrack, useSettingsStore.getState());
     options.markTrackFound(activeTrack.id);
 
@@ -151,7 +151,7 @@ export const playTrackCore = async (options: PlayTrackCoreOptions): Promise<void
 
   const deviceId = options.getDeviceId();
   await options.applyDevice(deviceId, 'play');
-  options.syncDevice(deviceId);
+  options.syncDevice(options.getDeviceId());
 
   if (options.canPlay && !options.canPlay()) {
     return;
@@ -201,6 +201,12 @@ export const wirePlaybackEngine = (options: WirePlaybackEngineOptions): void => 
     onError: (message) => {
       options.handleError(message, new Error(message));
     },
+  });
+
+  options.engine.subscribe('outputDeviceChanged', (deviceId) => {
+    if (deviceId === null && options.getDeviceId() !== null) {
+      options.onDeviceNotFound();
+    }
   });
 
   void applyPlaybackOutputDeviceWithFallback(options.engine, {

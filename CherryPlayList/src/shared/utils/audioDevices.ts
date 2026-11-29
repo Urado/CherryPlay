@@ -40,16 +40,6 @@ export const getDefaultDeviceId = (): string => {
   return 'default';
 };
 
-const isDeviceNotFoundError = (error: unknown): boolean => {
-  if (error instanceof DOMException) {
-    return error.name === 'NotFoundError' || error.message.includes('not found');
-  }
-  if (error instanceof Error) {
-    return error.message.includes('not found') || error.message.includes('NotFoundError');
-  }
-  return false;
-};
-
 export const setAudioSinkId = async (
   audioElement: HTMLAudioElement,
   deviceId: string | null,
@@ -60,24 +50,7 @@ export const setAudioSinkId = async (
 
   const targetDeviceId = deviceId || getDefaultDeviceId();
 
-  try {
-    await (
-      audioElement as HTMLAudioElement & { setSinkId: (id: string) => Promise<void> }
-    ).setSinkId(targetDeviceId);
-  } catch (error) {
-    if (isDeviceNotFoundError(error) && targetDeviceId !== getDefaultDeviceId()) {
-      try {
-        await (
-          audioElement as HTMLAudioElement & { setSinkId: (id: string) => Promise<void> }
-        ).setSinkId(getDefaultDeviceId());
-        return;
-      } catch (fallbackError) {
-        console.error('Failed to set default audio sink ID after device not found', fallbackError);
-        throw error;
-      }
-    }
-
-    console.error('Failed to set audio sink ID', error);
-    throw error;
-  }
+  await (audioElement as HTMLAudioElement & { setSinkId: (id: string) => Promise<void> }).setSinkId(
+    targetDeviceId,
+  );
 };

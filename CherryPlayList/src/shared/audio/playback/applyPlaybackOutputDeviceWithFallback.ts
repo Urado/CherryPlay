@@ -1,4 +1,3 @@
-import { getDefaultDeviceId } from '../../utils/audioDevices';
 import { logger } from '../../utils/logger';
 
 import type { PlaybackEngine } from './PlaybackEngine';
@@ -33,7 +32,7 @@ export const applyPlaybackOutputDeviceWithFallback = async (
     if (isDeviceNotFoundError(error) && deviceId !== null) {
       onDeviceNotFound();
       try {
-        await engine.setOutputDevice(getDefaultDeviceId());
+        await engine.setOutputDevice(null);
       } catch (fallbackError) {
         logger.error(`Failed to set default audio device (${logContext})`, fallbackError);
         throw error;

@@ -1,5 +1,4 @@
-import { logger } from '../../utils/logger';
-
+import { applyPlaybackOutputDeviceWithFallback } from './applyPlaybackOutputDeviceWithFallback';
 import { clampPlaybackValue } from './clampPlaybackValue';
 import {
   AUTO_GAIN_NORMALIZATION,
@@ -146,7 +145,15 @@ export class WebAudioPlaybackEngine implements PlaybackEngine, PlaybackEffects {
   }
 
   private async ensureAudioContextRunning(): Promise<void> {
+    const needsGraph = this.audioContext === null;
     this.ensureGraph();
+    if (needsGraph) {
+      await applyPlaybackOutputDeviceWithFallback(this, {
+        deviceId: this.transport.getSnapshot().outputDeviceId,
+        onDeviceNotFound: () => undefined,
+        logContext: 'audio graph initialization',
+      });
+    }
     if (this.audioContext?.state === 'suspended') {
       await this.audioContext.resume();
     }
@@ -200,19 +207,6 @@ export class WebAudioPlaybackEngine implements PlaybackEngine, PlaybackEffects {
     this.applyTrackGain();
     this.applyEqualizerBands();
     this.applyMasterVolume(this.transport.getSnapshot().volume);
-
-    const contextWithSinkId = context as AudioContext & {
-      setSinkId?: (sinkId: string) => Promise<void>;
-    };
-    if (typeof contextWithSinkId.setSinkId === 'function') {
-      const outputDeviceId = this.transport.getSnapshot().outputDeviceId;
-      void contextWithSinkId.setSinkId(outputDeviceId ?? 'default').catch((error: unknown) => {
-        logger.warn(
-          'WebAudioPlaybackEngine: failed to set AudioContext sink on graph init',
-          error instanceof Error ? error : undefined,
-        );
-      });
-    }
   }
 
   private async applyOutputDevice(deviceId: string | null): Promise<void> {

@@ -349,7 +349,7 @@ export const usePlayerAudioStore = createWithEqualityFn<PlayerAudioState>((set, 
 
     setAudioDevice: async (deviceId) => {
       await applyDevice(deviceId, 'setAudioDevice');
-      syncMainWithDemoPlayer(deviceId);
+      syncMainWithDemoPlayer(useSettingsStore.getState().playerAudioDeviceId);
     },
   };
 });
