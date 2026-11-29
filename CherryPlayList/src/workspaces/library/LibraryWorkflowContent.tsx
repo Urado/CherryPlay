@@ -1,6 +1,7 @@
 import { Button } from '@cherryplay/components';
 import type { WorkspaceId } from '@core/types/workspace';
 import { ipcService } from '@shared/services/ipcService';
+import { useUIStore } from '@shared/stores/uiStore';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { LibraryScanPlan } from '../../../Domains/Library/libraryScanPlan';
@@ -8,7 +9,9 @@ import type {
   LibraryWorkflowMode,
   LibraryWorkflowWindowControls,
 } from '../../app/components/LibraryWorkflowWindowHost';
+import { useSettingsStore } from '../../shared/stores/settingsStore';
 
+import { LibraryBpmAnalysisControls } from './LibraryBpmAnalysisControls';
 import { useLibraryStore } from './libraryDomainStore';
 import { LibraryFolderImport } from './LibraryFolderImport';
 import { LibraryScanReview } from './LibraryScanReview';
@@ -20,6 +23,7 @@ interface Props {
 }
 
 interface Progress {
+  stage: 'files' | 'bpm';
   processed: number;
   total: number;
   currentPath: string;
@@ -27,6 +31,7 @@ interface Progress {
 
 export const LibraryWorkflowContent: React.FC<Props> = ({ mode, workspaceId, controls }) => {
   const { onModeLockChange: notifyModeLockChange } = controls;
+  const autoAnalyzeBpm = useSettingsStore((state) => state.libraryAutoAnalyzeBpm);
   const {
     ready,
     snapshot,
@@ -55,6 +60,9 @@ export const LibraryWorkflowContent: React.FC<Props> = ({ mode, workspaceId, con
     sourceRef: track.sourceRef,
     sourceRefs: track.sourceRefs ?? [],
     tags: existingTagsByTrackId[track.id] ?? [],
+    bpm: track.bpm,
+    tpm: track.tpm,
+    timeSignature: track.timeSignature,
   }));
   const [scanPreview, setScanPreview] = useState<Awaited<ReturnType<typeof previewScan>> | null>(
     null,
@@ -62,6 +70,7 @@ export const LibraryWorkflowContent: React.FC<Props> = ({ mode, workspaceId, con
   const [scanning, setScanning] = useState(false);
   const [applyingScan, setApplyingScan] = useState(false);
   const [scanProgress, setScanProgress] = useState<Progress>({
+    stage: 'files',
     processed: 0,
     total: 0,
     currentPath: '',
@@ -79,6 +88,7 @@ export const LibraryWorkflowContent: React.FC<Props> = ({ mode, workspaceId, con
           processed?: unknown;
           total?: unknown;
           currentPath?: unknown;
+          stage?: unknown;
         };
         if (
           update.jobId !== activeScanJobId.current ||
@@ -87,6 +97,7 @@ export const LibraryWorkflowContent: React.FC<Props> = ({ mode, workspaceId, con
         )
           return;
         setScanProgress({
+          stage: update.stage === 'bpm' ? 'bpm' : 'files',
           processed: update.processed,
           total: update.total,
           currentPath: typeof update.currentPath === 'string' ? update.currentPath : '',
@@ -104,9 +115,9 @@ export const LibraryWorkflowContent: React.FC<Props> = ({ mode, workspaceId, con
       controls.onModeLockChange(true);
       setScanError(null);
       setScanPreview(null);
-      setScanProgress({ processed: 0, total: 0, currentPath: '' });
+      setScanProgress({ stage: 'files', processed: 0, total: 0, currentPath: '' });
       setScanning(true);
-      const task = previewScan(jobId);
+      const task = previewScan(jobId, autoAnalyzeBpm);
       activeScanTask.current = task;
       try {
         setScanPreview(await task);
@@ -121,7 +132,7 @@ export const LibraryWorkflowContent: React.FC<Props> = ({ mode, workspaceId, con
         setScanning(false);
       }
     },
-    [busy, controls, previewScan, ready, scanning, setWorkflowLocked],
+    [autoAnalyzeBpm, busy, controls, previewScan, ready, scanning, setWorkflowLocked],
   );
 
   useEffect(() => {
@@ -129,11 +140,11 @@ export const LibraryWorkflowContent: React.FC<Props> = ({ mode, workspaceId, con
       startedScanMode.current = false;
       return;
     }
-    if (ready && !startedScanMode.current && !scanPreview && !scanning) {
+    if (ready && !busy && !startedScanMode.current && !scanPreview && !scanning) {
       startedScanMode.current = true;
       void startScan();
     }
-  }, [mode, ready, scanPreview, scanning, startScan]);
+  }, [busy, mode, ready, scanPreview, scanning, startScan]);
 
   const cancelActiveScan = async () => {
     const jobId = activeScanJobId.current;
@@ -147,6 +158,7 @@ export const LibraryWorkflowContent: React.FC<Props> = ({ mode, workspaceId, con
       setWorkflowLocked(false);
       controls.onModeLockChange(false);
       controls.onReturnToIdle();
+      useUIStore.getState().addNotification({ type: 'info', message: 'Сканирование отменено.' });
     } catch (error) {
       setScanError(error instanceof Error ? error.message : String(error));
     }
@@ -180,6 +192,16 @@ export const LibraryWorkflowContent: React.FC<Props> = ({ mode, workspaceId, con
     controls.onReturnToIdle();
   };
 
+  const cancelScanReview = () => {
+    closeScanReview();
+    if (scanPreview?.plan.tracks.length) {
+      useUIStore.getState().addNotification({
+        type: 'info',
+        message: 'Предпросмотр отменён. Изменения не применены.',
+      });
+    }
+  };
+
   const chooseLibrary = async () => {
     try {
       const status = await chooseCatalog();
@@ -203,12 +225,20 @@ export const LibraryWorkflowContent: React.FC<Props> = ({ mode, workspaceId, con
     },
     [notifyModeLockChange, setWorkflowLocked],
   );
+  const onBpmAnalysisBusyChange = useCallback(
+    (locked: boolean) => {
+      setWorkflowLocked(locked);
+      notifyModeLockChange(locked);
+    },
+    [notifyModeLockChange, setWorkflowLocked],
+  );
 
   if (mode === 'import-folder' || (mode === null && ready)) {
     if (!ready) {
       return (
         <section className="library-workflow-idle" aria-label="Импорт папки библиотеки">
           <p>Сначала выберите библиотеку, в которую нужно импортировать папку.</p>
+          <LibraryBpmAnalysisControls disabled />
           <Button variant="primary" size="sm" onClick={() => void chooseLibrary()}>
             Открыть библиотеку
           </Button>
@@ -222,7 +252,6 @@ export const LibraryWorkflowContent: React.FC<Props> = ({ mode, workspaceId, con
         onComplete={refresh}
         existingTagTypes={tagTypesByName}
         existingTracks={existingImportTracks}
-        open
         workspaceId={workspaceId ?? 'library-workflow'}
         onCloseWorkflow={controls.onReturnToIdle}
         onModeLockChange={onModeLockChange}
@@ -256,8 +285,15 @@ export const LibraryWorkflowContent: React.FC<Props> = ({ mode, workspaceId, con
         workspaceId={workspaceId ?? 'library-workflow'}
         tagTypesByName={tagTypesByName}
         existingTagsByTrackId={existingTagsByTrackId}
+        tempoByTrackId={Object.fromEntries(
+          snapshot.tracks.map((track) => [
+            track.id,
+            { bpm: track.bpm, tpm: track.tpm, timeSignature: track.timeSignature },
+          ]),
+        )}
         onCancelScan={() => void cancelActiveScan()}
-        onClose={closeScanReview}
+        onClose={cancelScanReview}
+        onFinishEmpty={closeScanReview}
         onRescan={() => void startScan()}
         onApply={(plan) => void applyScanPlan(plan)}
       />
@@ -266,7 +302,10 @@ export const LibraryWorkflowContent: React.FC<Props> = ({ mode, workspaceId, con
 
   return (
     <section className="library-workflow-idle" aria-label="Операции библиотеки">
-      <p>Выберите действие для медиатеки.</p>
+      <LibraryBpmAnalysisControls
+        disabled={!ready || busy || workflowLocked}
+        onBusyChange={onBpmAnalysisBusyChange}
+      />
       <div className="library-workflow-idle__actions">
         <Button variant="secondary" size="sm" disabled={!ready} onClick={() => openMode('scan')}>
           Пересканировать библиотеку

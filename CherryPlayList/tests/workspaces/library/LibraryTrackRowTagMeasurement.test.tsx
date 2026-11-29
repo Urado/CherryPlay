@@ -72,16 +72,17 @@ beforeAll(() => {
     },
   });
 
-  jest.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function () {
-    const element = this as HTMLElement;
-    const label = element.textContent?.replace('Измерение', '').trim() ?? '';
-    const width = element.classList.contains('library-track-row__tag-column')
-      ? (columnWidths.get(element.getAttribute('aria-label') ?? '') ?? 0)
-      : element.classList.contains('library-tag-chip')
+  jest.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
+    this: Element,
+  ) {
+    const label = this.textContent?.replace('Измерение', '').trim() ?? '';
+    const width = this.classList.contains('library-track-row__tag-column')
+      ? (columnWidths.get(this.getAttribute('aria-label') ?? '') ?? 0)
+      : this.classList.contains('library-tag-chip')
         ? label.length * 6 + 30
-        : element.classList.contains('library-tag-picker__trigger--icon')
+        : this.classList.contains('library-tag-set__add')
           ? 24
-          : element.classList.contains('library-tag-picker__trigger')
+          : this.classList.contains('library-tag-overflow__trigger')
             ? 32
             : 0;
 

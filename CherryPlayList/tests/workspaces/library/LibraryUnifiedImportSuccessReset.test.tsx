@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { LibraryFolderImport } from '../../../src/workspaces/library/LibraryFolderImport';
@@ -27,8 +27,9 @@ jest.mock('@shared/hooks', () => ({
   }),
 }));
 
-test('completing a hosted import clears its result and returns to the source chooser', async () => {
+test('completing a hosted import clears its result and closes the workflow', async () => {
   const user = userEvent.setup();
+  const onCloseWorkflow = jest.fn();
   const sourcePath = 'C:/Music/one.wav';
   mockShowOpenFilesDialog.mockResolvedValue([sourcePath]);
   mockInvoke.mockImplementation((channel: string) => {
@@ -47,6 +48,12 @@ test('completing a hosted import clears its result and returns to the source cho
         imported: [sourcePath],
         alreadyImported: [],
         failed: [],
+        summary: {
+          newRecords: 1,
+          updatedRecords: 0,
+          unchangedRecords: 0,
+          failedSourcePaths: 0,
+        },
         snapshot: { tracks: [], tags: [], groups: [] },
       });
     }
@@ -59,8 +66,7 @@ test('completing a hosted import clears its result and returns to the source cho
       onComplete={() => Promise.resolve()}
       existingTagTypes={{}}
       existingTracks={[]}
-      open
-      onCloseWorkflow={jest.fn()}
+      onCloseWorkflow={onCloseWorkflow}
     />,
   );
 
@@ -68,15 +74,12 @@ test('completing a hosted import clears its result and returns to the source cho
   await screen.findByRole('button', { name: 'Импортировать' });
   await user.click(screen.getByRole('button', { name: 'Импортировать' }));
 
-  expect(await screen.findByText('Добавлено: 1. Уже в библиотеке: 0. Ошибок: 0.')).toBeVisible();
+  const resultSummary =
+    'Добавлено записей: 1. Обновлено записей: 0. Без изменений: 0. Путей с ошибками: 0.';
+  expect(await screen.findByText(resultSummary)).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Готово' }));
 
-  await waitFor(() => {
-    expect(screen.getByRole('button', { name: 'Добавить файлы…' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Добавить папки…' })).toBeVisible();
-  });
-  expect(
-    screen.queryByText('Добавлено: 1. Уже в библиотеке: 0. Ошибок: 0.'),
-  ).not.toBeInTheDocument();
+  expect(onCloseWorkflow).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText(resultSummary)).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Импортировать' })).not.toBeInTheDocument();
 });

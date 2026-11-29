@@ -40,7 +40,12 @@ export type InvokeChannel =
   | 'library:removeTagFromTrack'
   | 'library:removeTagFromGroup'
   | 'library:assignTagToGroup'
+  | 'library:analyzeTempo'
+  | 'library:analyzeAndStoreTempo'
+  | 'library:analyzeMissingBpm'
+  | 'library:cancelBpmAnalysis'
   | 'library:setBpm'
+  | 'library:setTpm'
   | 'library:setTimeSignature'
   | 'library:setBpmFromTaps'
   | 'library:filterByTags'
@@ -76,7 +81,8 @@ export type InvokeChannel =
 export type OnChannel =
   | 'project:save-progress'
   | 'library:folderImportProgress'
-  | 'library:scanProgress';
+  | 'library:scanProgress'
+  | 'library:bpmAnalysisProgress';
 
 export type {
   LoudnessAnalyzeError,

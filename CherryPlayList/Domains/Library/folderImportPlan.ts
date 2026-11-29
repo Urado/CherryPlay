@@ -10,6 +10,7 @@ export interface FolderImportTrack {
   sourcePaths: string[];
   tagNames: string[];
   contentHash: string;
+  tempoCandidates?: Array<{ bpm: number; timeSignature: string; tpm?: number }>;
 }
 
 export interface FolderImportPlan {

@@ -1,0 +1,50 @@
+.library-workflow-results {
+  display: grid;
+  min-width: 0;
+  gap: 0;
+}
+
+.library-workflow-results__overview {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  padding-block-end: var(--spacing-xs);
+}
+
+.library-workflow-results__breakdown {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs) var(--spacing-md);
+  padding-block: var(--spacing-xs) var(--spacing-sm);
+  color: var(--text-secondary);
+  font-size: var(--font-size-small);
+}
+
+.library-workflow-results__section {
+  display: grid;
+  min-width: 0;
+  gap: 0;
+  margin-block-end: var(--spacing-sm);
+}
+
+.library-workflow-results__section > .cp-disclosure--flat {
+  padding: 0;
+  border: 0;
+}
+
+.library-workflow-results__section .cp-disclosure__header {
+  padding-block: var(--spacing-xs);
+  background: var(--bg-secondary);
+}
+
+.library-workflow-results__section .cp-disclosure__title {
+  color: var(--text-secondary);
+  font-size: var(--font-size-secondary);
+}
+
+.library-workflow-results__section .cp-disclosure__panel {
+  gap: 0;
+  margin-top: 0;
+}

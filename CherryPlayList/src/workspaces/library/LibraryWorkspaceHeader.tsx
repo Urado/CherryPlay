@@ -4,6 +4,7 @@ import React from 'react';
 interface LibraryWorkspaceHeaderProps {
   title: string;
   trackCount: number;
+  libraryDirectory: string | null;
 }
 
 const ignoreNameChange = (_name: string): void => undefined;
@@ -12,7 +13,9 @@ const ignoreAction = (): void => undefined;
 export const LibraryWorkspaceHeader: React.FC<LibraryWorkspaceHeaderProps> = ({
   title,
   trackCount,
+  libraryDirectory,
 }) => {
+  const libraryName = libraryDirectory?.split(/[\\/]/).filter(Boolean).at(-1);
   return (
     <WorkspaceHeader
       name={title}
@@ -26,7 +29,17 @@ export const LibraryWorkspaceHeader: React.FC<LibraryWorkspaceHeaderProps> = ({
       selectedCount={0}
       onSelectAll={ignoreAction}
       onDeselectAll={ignoreAction}
-      extraStats={<span className="library-workspace__count">{trackCount} треков</span>}
+      extraStats={
+        <>
+          <span className="library-workspace__count">{trackCount} треков</span>
+          {libraryDirectory && libraryName && (
+            <details className="library-workspace__root" title={libraryDirectory}>
+              <summary aria-label={'Путь к библиотеке: ' + libraryDirectory}>{libraryName}</summary>
+              <code>{libraryDirectory}</code>
+            </details>
+          )}
+        </>
+      }
     />
   );
 };

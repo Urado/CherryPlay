@@ -78,7 +78,6 @@ test('accumulates file and folder sources, retains preview on picker cancel, and
       onComplete={() => Promise.resolve()}
       existingTagTypes={{}}
       existingTracks={[]}
-      open
     />,
   );
 

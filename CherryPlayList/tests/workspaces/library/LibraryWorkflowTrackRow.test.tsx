@@ -18,12 +18,10 @@ test('uses the standard track row and plays the resolved source path', async () 
     />,
   );
 
-  expect(screen.getByRole('button', { name: /song\.mp3/ })).toHaveClass(
-    'list-row',
-    'library-track-row',
-  );
+  const row = screen.getByRole('button', { name: '— — song.mp3 —' });
+  expect(row).toHaveClass('list-row', 'library-track-row');
   expect(screen.getByText('song.mp3')).toBeInTheDocument();
-  expect(screen.getByText('Tango/Slow/song.mp3')).toBeInTheDocument();
+  expect(screen.getByTitle('C:/Music/Tango/Slow/song.mp3')).toBeInTheDocument();
 
   const user = userEvent.setup();
   await user.click(screen.getByRole('button', { name: 'Предпрослушать' }));
@@ -64,7 +62,7 @@ test('does not expose workflow rows as project drag sources', () => {
       onPause={jest.fn()}
     />,
   );
-  const row = screen.getByRole('button', { name: /song\.mp3/ });
+  const row = screen.getByRole('button', { name: '— — song.mp3 —' });
   const setData = jest.fn();
   const dataTransfer = { setData, effectAllowed: '' };
   expect(fireEvent.dragStart(row, { dataTransfer })).toBe(false);

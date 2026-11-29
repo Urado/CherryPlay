@@ -92,7 +92,16 @@ beforeEach(() => {
   useLibraryStore.setState({
     ready: true,
     snapshot: { tracks: [], tags: [], groups: [] },
-    tracks: [],
+    tracks: [
+      {
+        id: 'launcher-track',
+        title: 'Track',
+        artist: '',
+        audioFileFormats: ['MP3'],
+        audioFilePath: '/music/track.mp3',
+        tags: [],
+      },
+    ],
     selectedTrackId: null,
     busy: false,
     workflowLocked: false,
@@ -136,7 +145,7 @@ test('shows a single import launcher while floating and uses the docked panel as
   const floatingLauncher = screen.getByRole('button', { name: 'Открыть импорт' });
   expect(floatingLauncher).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Добавить аудиофайл' })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Импортировать папку…' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Импорт файлов и папок…' })).not.toBeInTheDocument();
 
   await user.click(floatingLauncher);
   const workflow = await screen.findByRole('region', {

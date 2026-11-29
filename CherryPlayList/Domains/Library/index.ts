@@ -24,15 +24,47 @@ export class Tag {
   }
 }
 
+export interface TempoCandidate {
+  readonly bpm: number;
+  readonly timeSignature: string;
+  readonly tpm?: number;
+}
+
 export interface CatalogTrackInput {
   id: string;
   fileRef: string;
   fileRefs?: string[];
   contentHash?: string;
+  tempoCandidates?: TempoCandidate[];
 }
 
 export const isTimeSignature = (value: unknown): value is string =>
   typeof value === 'string' && /^[1-9]\d*\/(1|2|4|8|16|32|64)$/.test(value);
+
+export const validateTempoCandidates = (candidates: unknown): void => {
+  if (
+    !Array.isArray(candidates) ||
+    candidates.length > 5 ||
+    (candidates as unknown[]).some(
+      (candidate: unknown) =>
+        !candidate ||
+        typeof candidate !== 'object' ||
+        !('bpm' in candidate) ||
+        typeof candidate.bpm !== 'number' ||
+        !Number.isSafeInteger(candidate.bpm) ||
+        candidate.bpm <= 0 ||
+        !('timeSignature' in candidate) ||
+        !isTimeSignature(candidate.timeSignature) ||
+        ('tpm' in candidate &&
+          (typeof candidate.tpm !== 'number' ||
+            !Number.isFinite(candidate.tpm) ||
+            candidate.tpm <= 0)),
+    )
+  )
+    throw new Error(
+      'Tempo candidates must contain at most five valid BPM and time signature pairs',
+    );
+};
 
 export class CatalogTrack {
   private constructor(
@@ -44,6 +76,8 @@ export class CatalogTrack {
     readonly timeSignature: string | undefined,
     readonly fileRefs: readonly string[],
     readonly contentHash: string | undefined,
+    readonly tempoCandidates: readonly TempoCandidate[] | undefined,
+    readonly tpm: number | undefined,
   ) {}
 
   static create(input: CatalogTrackInput, groupId?: string): CatalogTrack {
@@ -57,6 +91,7 @@ export class CatalogTrack {
       throw new Error('Track paths must include the primary file reference');
     if (input.contentHash !== undefined && !input.contentHash.trim())
       throw new Error('Content hash is required when provided');
+    if (input.tempoCandidates !== undefined) validateTempoCandidates(input.tempoCandidates);
     return new CatalogTrack(
       input.id,
       input.fileRef,
@@ -66,6 +101,8 @@ export class CatalogTrack {
       undefined,
       fileRefs,
       input.contentHash,
+      input.tempoCandidates?.map((candidate) => ({ ...candidate })),
+      undefined,
     );
   }
 
@@ -80,6 +117,8 @@ export class CatalogTrack {
       this.timeSignature,
       this.fileRefs,
       this.contentHash,
+      this.tempoCandidates,
+      this.tpm,
     );
   }
 
@@ -94,6 +133,8 @@ export class CatalogTrack {
       this.timeSignature,
       this.fileRefs,
       this.contentHash,
+      this.tempoCandidates,
+      this.tpm,
     );
   }
 
@@ -108,6 +149,40 @@ export class CatalogTrack {
       this.timeSignature,
       this.fileRefs,
       this.contentHash,
+      this.tempoCandidates,
+      this.tpm,
+    );
+  }
+
+  setTempoCandidates(candidates: TempoCandidate[]): CatalogTrack {
+    validateTempoCandidates(candidates);
+    return new CatalogTrack(
+      this.id,
+      this.fileRef,
+      this.groupId,
+      this.tagIds,
+      this.bpm,
+      this.timeSignature,
+      this.fileRefs,
+      this.contentHash,
+      candidates.map((candidate) => ({ ...candidate })),
+      this.tpm,
+    );
+  }
+
+  setTpm(tpm: number): CatalogTrack {
+    if (!Number.isFinite(tpm) || tpm <= 0) throw new Error('TPM must be a positive finite number');
+    return new CatalogTrack(
+      this.id,
+      this.fileRef,
+      this.groupId,
+      this.tagIds,
+      this.bpm,
+      this.timeSignature,
+      this.fileRefs,
+      this.contentHash,
+      this.tempoCandidates,
+      tpm,
     );
   }
 
@@ -122,6 +197,8 @@ export class CatalogTrack {
       timeSignature,
       this.fileRefs,
       this.contentHash,
+      this.tempoCandidates,
+      this.tpm,
     );
   }
 }
@@ -211,10 +288,10 @@ export const tapTempo = (timestamps: readonly number[]): number | undefined => {
   const intervals = timestamps.slice(1).map((timestamp, index) => timestamp - timestamps[index]);
   let lastPauseIndex = -1;
   intervals.forEach((interval, index) => {
-    if (interval > 2000) lastPauseIndex = index;
+    if (interval > 4000) lastPauseIndex = index;
   });
   const activeIntervals = intervals.slice(lastPauseIndex + 1).slice(-5);
-  if (activeIntervals.length === 0 || activeIntervals.some((interval) => interval < 200))
+  if (activeIntervals.length === 0 || activeIntervals.some((interval) => interval < 150))
     return undefined;
   const sorted = [...activeIntervals].sort((left, right) => left - right);
   const middle = Math.floor(sorted.length / 2);

@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 
 import type { LibraryRepository, LibrarySnapshot, LoadResult, SaveResult } from './contracts';
 
-import { isTimeSignature, TagType } from '.';
+import { isTimeSignature, TagType, validateTempoCandidates } from '.';
 
 export type {
   GroupSnapshot,
@@ -84,6 +84,15 @@ const validate = (snapshot: LibrarySnapshot): string | undefined => {
       return 'Invalid BPM';
     if (track.timeSignature !== undefined && !isTimeSignature(track.timeSignature))
       return 'Invalid time signature';
+    if (track.tpm !== undefined && (!Number.isFinite(track.tpm) || track.tpm <= 0))
+      return 'Invalid TPM';
+    if (track.tempoCandidates !== undefined) {
+      try {
+        validateTempoCandidates(track.tempoCandidates);
+      } catch {
+        return 'Invalid tempo candidates';
+      }
+    }
   }
   if (
     snapshot.tags.some(

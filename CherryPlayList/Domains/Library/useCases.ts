@@ -12,6 +12,28 @@ export interface LibraryImportTrackMatch {
   trackId: string;
 }
 
+const applyProposedTempo = (
+  library: Library,
+  trackId: string,
+  candidates: Array<{ bpm: number; timeSignature: string; tpm?: number }> | undefined,
+): void => {
+  const candidate = candidates?.[0];
+  const track = library.tracks().find((item) => item.id === trackId);
+  if (!candidate || !track || track.bpm !== undefined) return;
+  library.setTempoCandidates(trackId, candidates);
+  library.setBpm(trackId, candidate.bpm);
+  if (track.timeSignature === undefined) library.setTimeSignature(trackId, candidate.timeSignature);
+  const matching = track.timeSignature
+    ? candidates.find(
+        (item) =>
+          item.bpm === candidate.bpm &&
+          item.timeSignature === track.timeSignature &&
+          item.tpm !== undefined,
+      )
+    : candidate;
+  if (matching?.tpm !== undefined) library.setTpm(trackId, matching.tpm);
+};
+
 export class LibraryUseCases {
   private opened?: Promise<Library>;
   private operationLock: Promise<void> = Promise.resolve();
@@ -260,6 +282,22 @@ export class LibraryUseCases {
         for (const name of names) library.assignTag(trackId, getTagId(name));
       };
       for (const change of validatedPlan.tracks) {
+        if (change.kind === 'tempo' && change.existingTrackId) {
+          const existing = library.tracks().find((track) => track.id === change.existingTrackId);
+          if (
+            !existing ||
+            existing.contentHash !== change.contentHash ||
+            !existing.fileRefs.some(
+              (ref) =>
+                normalize(isAbsolute(ref) ? relative(rootPath, ref) : ref) ===
+                normalize(change.fileRefs[0] ?? ''),
+            )
+          )
+            throw new Error('Track changed since scan');
+          applyTags(change.existingTrackId, change.tagNames);
+          applyProposedTempo(library, change.existingTrackId, change.tempoCandidates);
+          continue;
+        }
         if (change.kind === 'attach-path' && change.existingTrackId) {
           const existing = library
             .snapshot()
@@ -279,12 +317,14 @@ export class LibraryUseCases {
           }
           library.attachFileRefs(change.existingTrackId, change.fileRefs, change.contentHash);
           applyTags(change.existingTrackId, change.tagNames);
+          applyProposedTempo(library, change.existingTrackId, change.tempoCandidates);
           continue;
         }
         if (change.kind === 'changed-path' && change.existingTrackId) {
           if (change.resolution === 'same-track') {
             library.attachFileRefs(change.existingTrackId, change.fileRefs, change.contentHash);
             applyTags(change.existingTrackId, change.tagNames);
+            applyProposedTempo(library, change.existingTrackId, change.tempoCandidates);
             continue;
           }
           for (const fileRef of change.fileRefs)
@@ -299,6 +339,7 @@ export class LibraryUseCases {
           contentHash: change.contentHash,
         });
         applyTags(track.id, change.tagNames);
+        applyProposedTempo(library, track.id, change.tempoCandidates);
       }
     });
   }
@@ -378,17 +419,18 @@ export class LibraryUseCases {
     }
     for (const track of snapshot.tracks) {
       signal?.throwIfAborted();
+      const storedPath = resolve(this.audioDirectory, track.fileRef);
       if (sourceSize !== undefined && this.files.fileSize) {
         let size = sizesByFileRef.get(track.fileRef);
         if (!size) {
-          size = this.files.fileSize(track.fileRef, signal);
+          size = this.files.fileSize(storedPath, signal);
           sizesByFileRef.set(track.fileRef, size);
         }
         if ((await size) !== sourceSize) continue;
       }
       let hash = hashesByFileRef.get(track.fileRef);
       if (!hash) {
-        hash = this.files.contentHash(track.fileRef, signal);
+        hash = this.files.contentHash(storedPath, signal);
         hashesByFileRef.set(track.fileRef, hash);
       }
       if ((await hash) === contentHash) return { kind: 'content', trackId: track.id };
@@ -404,6 +446,13 @@ export class LibraryUseCases {
     imported: string[];
     alreadyImported: string[];
     failed: Array<{ path: string; error: string }>;
+    outcomes: Array<{ status: 'new' | 'updated' | 'unchanged'; sourcePaths: string[] }>;
+    summary: {
+      newRecords: number;
+      updatedRecords: number;
+      unchangedRecords: number;
+      failedSourcePaths: number;
+    };
   }> {
     return this.serialize(async () => {
       const library = await this.library();
@@ -413,6 +462,8 @@ export class LibraryUseCases {
       const imported: string[] = [];
       const alreadyImported: string[] = [];
       const failed: Array<{ path: string; error: string }> = [];
+      const sourcePathsByTrackId = new Map<string, Set<string>>();
+      const failedSourcePaths = new Set<string>();
       const tagIds = new Map<string, string>();
       const tagTypes = new Map(
         plan.tags.map((tag) => [tag.name.trim().toLocaleLowerCase(), tag.type]),
@@ -503,7 +554,11 @@ export class LibraryUseCases {
                 library.assignTag(trackId, getTagId(tagName));
               }
             }
+            applyProposedTempo(library, trackId, plannedTrack.tempoCandidates);
             if (match?.kind !== 'source') imported.push(...plannedTrack.sourcePaths);
+            const sourcePaths = sourcePathsByTrackId.get(trackId) ?? new Set<string>();
+            plannedTrack.sourcePaths.forEach((path) => sourcePaths.add(path));
+            sourcePathsByTrackId.set(trackId, sourcePaths);
           } catch (error) {
             if (signal?.aborted) throw error;
             library.restore(trackBefore, revision);
@@ -514,6 +569,7 @@ export class LibraryUseCases {
             }
             const message = error instanceof Error ? error.message : String(error);
             failed.push(...plannedTrack.sourcePaths.map((path) => ({ path, error: message })));
+            plannedTrack.sourcePaths.forEach((path) => failedSourcePaths.add(path));
           }
         }
         signal?.throwIfAborted();
@@ -521,7 +577,35 @@ export class LibraryUseCases {
           onCommit?.();
           await library.save();
         }
-        return { imported, alreadyImported, failed };
+        const finalTracks = new Map(library.snapshot().tracks.map((track) => [track.id, track]));
+        const originalTracks = new Map(before.tracks.map((track) => [track.id, track]));
+        const outcomes: Array<{
+          status: 'new' | 'updated' | 'unchanged';
+          sourcePaths: string[];
+        }> = [];
+        for (const [trackId, sourcePaths] of sourcePathsByTrackId) {
+          const currentTrack = finalTracks.get(trackId);
+          if (!currentTrack) continue;
+          const previousTrack = originalTracks.get(trackId);
+          const status = !previousTrack
+            ? 'new'
+            : JSON.stringify(previousTrack) === JSON.stringify(currentTrack)
+              ? 'unchanged'
+              : 'updated';
+          outcomes.push({ status, sourcePaths: [...sourcePaths] });
+        }
+        return {
+          imported,
+          alreadyImported,
+          failed,
+          outcomes,
+          summary: {
+            newRecords: outcomes.filter((outcome) => outcome.status === 'new').length,
+            updatedRecords: outcomes.filter((outcome) => outcome.status === 'updated').length,
+            unchangedRecords: outcomes.filter((outcome) => outcome.status === 'unchanged').length,
+            failedSourcePaths: failedSourcePaths.size,
+          },
+        };
       } catch (error) {
         library.restore(before, revision);
         for (const fileRef of copiedFileRefs) {

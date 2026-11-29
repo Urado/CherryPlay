@@ -3,14 +3,18 @@ import type { WorkspaceId } from '@core/types/workspace';
 import { Chip } from '@shared/components';
 import { usePlaybackPreview } from '@shared/hooks';
 import { ipcService } from '@shared/services/ipcService';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { TagType } from '../../../Domains/Library';
 import type { FolderImportPlan } from '../../../Domains/Library/folderImportPlan';
+import { useSettingsStore } from '../../shared/stores/settingsStore';
 
+import { LibraryBpmAnalysisControls } from './LibraryBpmAnalysisControls';
 import type { LibraryTagType } from './libraryData';
-import { LibraryTagPicker } from './LibraryTagPicker';
 import { LibraryWorkflowDialog } from './LibraryWorkflowDialog';
+import { getLibraryWorkflowProgressPresentation } from './libraryWorkflowProgress';
+import { LibraryWorkflowResults, LibraryWorkflowResultsSection } from './LibraryWorkflowResults';
+import { LibraryWorkflowTagGroups } from './LibraryWorkflowTagGroups';
 import { LibraryWorkflowTrackRow } from './LibraryWorkflowTrackRow';
 import { useLibraryWorkflowRowDensity } from './useLibraryWorkflowRowDensity';
 
@@ -19,6 +23,13 @@ interface PreviewResult {
   fileCount: number;
   scanErrors: Array<{ path: string; error: string }>;
   matchesByContentHash?: Record<string, { kind: 'source' | 'content'; trackId: string }>;
+}
+
+interface ImportProgress {
+  stage: 'files' | 'bpm';
+  processed: number;
+  total: number;
+  currentPath: string;
 }
 
 interface ImportSource {
@@ -48,6 +59,12 @@ interface ApplyResult {
   imported: string[];
   alreadyImported: string[];
   failed: Array<{ path: string; error: string }>;
+  summary?: {
+    newRecords: number;
+    updatedRecords: number;
+    unchangedRecords: number;
+    failedSourcePaths: number;
+  };
 }
 
 interface Props {
@@ -59,8 +76,10 @@ interface Props {
     sourceRef?: string;
     sourceRefs?: readonly string[];
     tags: readonly string[];
+    bpm?: number;
+    tpm?: number;
+    timeSignature?: string;
   }>;
-  open?: boolean;
   onCloseWorkflow?: () => void;
   onModeLockChange?: (locked: boolean) => void;
   onRescanLibrary?: () => void;
@@ -81,6 +100,16 @@ const filterPlan = (plan: FolderImportPlan, removedNames: Set<string>): FolderIm
 };
 
 const sourceLocation = (path: string): string => path || 'Корень папки';
+const tagNameKey = (name: string) => name.toLocaleLowerCase();
+const uniqueTagNames = (names: readonly string[]) => {
+  const seen = new Set<string>();
+  return names.filter((name) => {
+    const key = tagNameKey(name);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
 
 const planWithSharedTags = (
   source: FolderImportPlan,
@@ -88,39 +117,53 @@ const planWithSharedTags = (
   sharedTypes: Record<string, LibraryTagType>,
   existingTypes: Record<string, LibraryTagType>,
   removedNames: string[],
+  rowOverrides: ReadonlyMap<string, ReadonlyMap<string, { name: string; selected: boolean }>>,
 ): FolderImportPlan => {
-  const tags = [...source.tags];
-  const knownNames = new Set(tags.map((tag) => tag.name.toLocaleLowerCase()));
-  for (const name of sharedNames) {
-    const normalized = name.toLocaleLowerCase();
-    const existingName = tags.find((tag) => tag.name.toLocaleLowerCase() === normalized)?.name;
-    if (!knownNames.has(normalized)) {
-      const type =
-        Object.entries(existingTypes).find(
-          ([existingName]) => existingName.toLocaleLowerCase() === normalized,
-        )?.[1] ??
-        sharedTypes[normalized] ??
-        'general';
-      tags.push({ name, type: type === 'dance' ? 'Танец' : 'Обычный' });
-      knownNames.add(normalized);
-    }
-    if (existingName && sharedTypes[normalized] && !existingTypes[existingName]) {
-      const tag = tags.find((item) => item.name === existingName);
-      if (tag) tag.type = sharedTypes[normalized] === 'dance' ? 'Танец' : 'Обычный';
-    }
-  }
+  const existingByName = new Map(
+    Object.entries(existingTypes).map(([name, type]) => [tagNameKey(name), type]),
+  );
+  const sourceByName = new Map(source.tags.map((tag) => [tagNameKey(tag.name), tag]));
+  const tagType = (name: string) => {
+    const key = tagNameKey(name);
+    const type = existingByName.get(key) ?? sharedTypes[key];
+    if (type) return type === 'dance' ? TagType.Dance : TagType.Ordinary;
+    return sourceByName.get(key)?.type ?? TagType.Ordinary;
+  };
+  const tags = uniqueTagNames([...source.tags.map((tag) => tag.name), ...sharedNames]).map(
+    (name) => ({ name, type: tagType(name) }),
+  );
   const plan = {
     tags,
     tracks: source.tracks.map((track) => ({
       ...track,
-      tagNames: Array.from(new Set([...track.tagNames, ...sharedNames])),
+      tagNames: uniqueTagNames([...track.tagNames, ...sharedNames]),
     })),
   };
   const sharedNameSet = new Set(sharedNames.map((name) => name.toLocaleLowerCase()));
   const effectiveRemovedNames = removedNames.filter(
     (name) => !sharedNameSet.has(name.toLocaleLowerCase()),
   );
-  return filterPlan(plan, new Set(effectiveRemovedNames.map((name) => name.toLocaleLowerCase())));
+  const filtered = filterPlan(
+    plan,
+    new Set(effectiveRemovedNames.map((name) => name.toLocaleLowerCase())),
+  );
+  return {
+    tags: filtered.tags,
+    tracks: filtered.tracks.map((track) => {
+      const selected = new Map(track.tagNames.map((name) => [name.toLocaleLowerCase(), name]));
+      for (const [key, override] of rowOverrides.get(track.contentHash) ?? []) {
+        if (override.selected) {
+          selected.set(key, override.name);
+          if (!filtered.tags.some((tag) => tag.name.toLocaleLowerCase() === key)) {
+            filtered.tags.push({ name: override.name, type: tagType(override.name) });
+          }
+        } else {
+          selected.delete(key);
+        }
+      }
+      return { ...track, tagNames: [...selected.values()] };
+    }),
+  };
 };
 
 const isAbortError = (error: unknown): boolean =>
@@ -132,7 +175,6 @@ export const LibraryFolderImport: React.FC<Props> = ({
   onComplete,
   existingTagTypes,
   existingTracks = [],
-  open = false,
   onCloseWorkflow,
   onModeLockChange,
   onRescanLibrary,
@@ -141,57 +183,91 @@ export const LibraryFolderImport: React.FC<Props> = ({
 }) => {
   const [sources, setSources] = useState<ImportSource[]>([]);
   const [choosingSources, setChoosingSources] = useState(false);
-  const [sharedTags, setSharedTags] = useState<string[]>([]);
+  const [manualTagNames, setManualTagNames] = useState<string[]>([]);
+  const [disabledManualTagNames, setDisabledManualTagNames] = useState<string[]>([]);
+  const sharedTags = manualTagNames.filter(
+    (name) => !disabledManualTagNames.includes(tagNameKey(name)),
+  );
   const [sharedTagTypes, setSharedTagTypes] = useState<Record<string, LibraryTagType>>({});
   const [removedTagNames, setRemovedTagNames] = useState<string[]>([]);
   const [preview, setPreview] = useState<PreviewResult | null>(null);
   const [sourcePlan, setSourcePlan] = useState<FolderImportPlan | null>(null);
   const [busy, setBusy] = useState(false);
+  const [bpmAnalysisBusy, setBpmAnalysisBusy] = useState(false);
+  const autoAnalyzeBpm = useSettingsStore((state) => state.libraryAutoAnalyzeBpm);
   const [busyPhase, setBusyPhase] = useState<'scan' | 'import' | null>(null);
-  const [dialogOpen, setDialogOpen] = useState(open);
-  const [workflowContentElement, setWorkflowContentElement] = useState<HTMLElement | null>(null);
-  const [progress, setProgress] = useState({ processed: 0, total: 0, currentPath: '' });
+  const [dialogOpen, setDialogOpen] = useState(true);
+  const [progress, setProgress] = useState<ImportProgress>({
+    stage: 'files',
+    processed: 0,
+    total: 0,
+    currentPath: '',
+  });
   const [message, setMessage] = useState('');
   const [failures, setFailures] = useState<Array<{ path: string; error: string }>>([]);
   const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null);
   const [openDetailsContentHash, setOpenDetailsContentHash] = useState<string | null>(null);
+  const [focusAfterMove, setFocusAfterMove] = useState<string | null>(null);
   const { density, containerRef } = useLibraryWorkflowRowDensity();
   const { activeTrackId, playerStatus, startPlayback, pausePlayback } = usePlaybackPreview({
     workspaceId,
   });
+  const removedTempoHashes = useRef(new Set<string>());
+  const rowTagOverrides = useRef(
+    new Map<string, Map<string, { name: string; selected: boolean }>>(),
+  );
   const activeJobId = useRef<string | null>(null);
   const activeTask = useRef<Promise<unknown> | null>(null);
+  useLayoutEffect(() => {
+    if (!focusAfterMove) return;
+    const target = document.getElementById(`library-import-details-${focusAfterMove}`);
+    if (target) {
+      target.focus();
+      setFocusAfterMove(null);
+    }
+  }, [focusAfterMove, preview]);
   useEffect(() => {
-    setDialogOpen(open);
-  }, [open]);
-  useEffect(() => {
-    onModeLockChange?.(busy || Boolean(preview));
-  }, [busy, onModeLockChange, preview]);
+    onModeLockChange?.(busy || bpmAnalysisBusy || Boolean(preview));
+  }, [bpmAnalysisBusy, busy, onModeLockChange, preview]);
+  const resetTagDraft = () => {
+    setRemovedTagNames([]);
+    setManualTagNames([]);
+    setDisabledManualTagNames([]);
+    setSharedTagTypes({});
+  };
   const closeWorkflow = () => {
+    resetTagDraft();
+    removedTempoHashes.current.clear();
+    rowTagOverrides.current.clear();
+    setFocusAfterMove(null);
     onModeLockChange?.(false);
     onCloseWorkflow?.();
   };
   const folderTagNames = sourcePlan?.tags.map((tag) => tag.name) ?? [];
-  const folderTagTypes = Object.fromEntries(
-    (sourcePlan?.tags ?? []).map((tag) => [
-      tag.name,
-      tag.type === TagType.Dance ? 'dance' : 'general',
-    ]),
+  const folderKeys = new Set(folderTagNames.map(tagNameKey));
+  const manualKeys = new Set(manualTagNames.map(tagNameKey));
+  const existingByName = new Map(
+    Object.entries(existingTagTypes).map(([name, type]) => [tagNameKey(name), type]),
   );
-  const planTagTypes = Object.fromEntries(
-    (preview?.plan.tags ?? []).map((tag) => [
-      tag.name,
-      tag.type === TagType.Dance ? 'dance' : 'general',
-    ]),
+  const folderTypes = new Map(
+    (sourcePlan?.tags ?? []).map((tag) => [tagNameKey(tag.name), tag.type]),
   );
-  const availableTagNames = Array.from(
-    new Set([...Object.keys(existingTagTypes), ...folderTagNames, ...sharedTags]),
+  const displayedTags = uniqueTagNames([...folderTagNames, ...manualTagNames]);
+  const knownTagNames = [...Object.keys(existingTagTypes), ...folderTagNames, ...manualTagNames];
+  const availableTagNames = uniqueTagNames(knownTagNames);
+  const pickerTagTypes = Object.fromEntries(
+    knownTagNames.map((name): [string, LibraryTagType] => {
+      const key = tagNameKey(name);
+      return [
+        name,
+        existingByName.get(key) ??
+          sharedTagTypes[key] ??
+          (folderTypes.get(key) === TagType.Dance ? 'dance' : 'general'),
+      ];
+    }),
   );
-  const pickerTagTypes = { ...folderTagTypes, ...planTagTypes, ...existingTagTypes };
-  const includedFolderTags = folderTagNames.filter(
-    (name) =>
-      !removedTagNames.some((removed) => removed.toLocaleLowerCase() === name.toLocaleLowerCase()),
-  );
+  const removedFolderKeys = new Set(removedTagNames.map(tagNameKey));
+  const sharedKeys = new Set(sharedTags.map(tagNameKey));
   useEffect(
     () =>
       ipcService.on('library:folderImportProgress', (value) => {
@@ -201,6 +277,7 @@ export const LibraryFolderImport: React.FC<Props> = ({
             processed?: unknown;
             total?: unknown;
             currentPath?: unknown;
+            stage?: unknown;
           };
           if (
             typeof update.processed === 'number' &&
@@ -208,6 +285,7 @@ export const LibraryFolderImport: React.FC<Props> = ({
             update.jobId === activeJobId.current
           ) {
             setProgress({
+              stage: update.stage === 'bpm' ? 'bpm' : 'files',
               processed: update.processed,
               total: update.total,
               currentPath: typeof update.currentPath === 'string' ? update.currentPath : '',
@@ -232,22 +310,37 @@ export const LibraryFolderImport: React.FC<Props> = ({
     setBusy(true);
     setBusyPhase('scan');
     setMessage('Сканирование источников…');
-    setProgress({ processed: 0, total: 0, currentPath: '' });
+    setProgress({ stage: 'files', processed: 0, total: 0, currentPath: '' });
     const jobId = crypto.randomUUID();
     activeJobId.current = jobId;
     try {
       const task = ipcService.invoke<PreviewResult>(
         'library:previewImport',
-        { sources: nextSources, sharedTagNames: [], jobId },
+        { sources: nextSources, sharedTagNames: [], jobId, analyzeBpm: autoAnalyzeBpm },
         false,
       );
       activeTask.current = task;
       const result = await task;
+      const nextPlan = {
+        ...result.plan,
+        tracks: result.plan.tracks.map((track) =>
+          removedTempoHashes.current.has(track.contentHash)
+            ? { ...track, tempoCandidates: undefined }
+            : track,
+        ),
+      };
       setSources(nextSources);
-      setSourcePlan(result.plan);
+      setSourcePlan(nextPlan);
       setPreview({
         ...result,
-        plan: planWithSharedTags(result.plan, tags, tagTypes, existingTagTypes, removedNames),
+        plan: planWithSharedTags(
+          nextPlan,
+          tags,
+          tagTypes,
+          existingTagTypes,
+          removedNames,
+          rowTagOverrides.current,
+        ),
       });
       setMessage('');
     } catch (error) {
@@ -266,7 +359,7 @@ export const LibraryFolderImport: React.FC<Props> = ({
     }
   };
   const chooseSources = async (kind: ImportSource['kind']) => {
-    if (busy || choosingSources) return;
+    if (busy || bpmAnalysisBusy || choosingSources) return;
     setChoosingSources(true);
     try {
       const selected =
@@ -294,65 +387,93 @@ export const LibraryFolderImport: React.FC<Props> = ({
     const nextSources = sources.filter((item) => sourceKey(item) !== sourceId);
     void prepare(nextSources);
   };
-  const toggleTagNames = (changedNames: readonly string[], selected: boolean) => {
-    const normalizedNames = new Set(changedNames.map((name) => name.toLocaleLowerCase()));
-    const names = selected
-      ? removedTagNames.filter((item) => !normalizedNames.has(item.toLocaleLowerCase()))
-      : Array.from(new Set([...removedTagNames, ...changedNames]));
-    setRemovedTagNames(names);
-    if (sourcePlan)
-      setPreview(
-        (current) =>
-          current && {
-            ...current,
-            plan: planWithSharedTags(
-              sourcePlan,
-              sharedTags,
-              sharedTagTypes,
-              existingTagTypes,
-              names,
-            ),
-          },
-      );
+  const updateTagPlan = (
+    selectedShared = sharedTags,
+    types = sharedTagTypes,
+    removedFolders = removedTagNames,
+  ) => {
+    if (!sourcePlan) return;
+    setPreview(
+      (current) =>
+        current && {
+          ...current,
+          plan: planWithSharedTags(
+            sourcePlan,
+            selectedShared,
+            types,
+            existingTagTypes,
+            removedFolders,
+            rowTagOverrides.current,
+          ),
+        },
+    );
   };
-  const toggleTag = (name: string, selected: boolean) => toggleTagNames([name], selected);
-  const toggleSharedTag = (tag: string) => {
-    const normalized = tag.toLocaleLowerCase();
-    const changedTags = sharedTags.some((item) => item.toLocaleLowerCase() === normalized)
-      ? sharedTags.filter((item) => item.toLocaleLowerCase() !== normalized)
-      : [...sharedTags, tag];
-    setSharedTags(changedTags);
-    if (sourcePlan)
-      setPreview(
-        (current) =>
-          current && {
-            ...current,
-            plan: planWithSharedTags(
-              sourcePlan,
-              changedTags,
-              sharedTagTypes,
-              existingTagTypes,
-              removedTagNames,
-            ),
-          },
-      );
+  const toggleTopTag = (name: string, included: boolean) => {
+    const key = tagNameKey(name);
+    const disabledManual = manualKeys.has(key)
+      ? included
+        ? disabledManualTagNames.filter((entry) => entry !== key)
+        : [...disabledManualTagNames, key]
+      : disabledManualTagNames;
+    const removedFolders = folderKeys.has(key)
+      ? included
+        ? removedTagNames.filter((entry) => tagNameKey(entry) !== key)
+        : [...removedTagNames, name]
+      : removedTagNames;
+    setDisabledManualTagNames(disabledManual);
+    setRemovedTagNames(removedFolders);
+    updateTagPlan(
+      manualTagNames.filter((tag) => !disabledManual.includes(tagNameKey(tag))),
+      sharedTagTypes,
+      removedFolders,
+    );
   };
-  const createSharedTag = (tag: string, type: LibraryTagType) => {
-    const normalized = tag.toLocaleLowerCase();
-    const tags = sharedTags.some((item) => item.toLocaleLowerCase() === normalized)
-      ? sharedTags
-      : [...sharedTags, tag];
-    const types = { ...sharedTagTypes, [normalized]: type };
-    setSharedTags(tags);
+  const addSharedTag = (name: string, type?: LibraryTagType) => {
+    const types = type ? { ...sharedTagTypes, [tagNameKey(name)]: type } : sharedTagTypes;
+    setManualTagNames([...manualTagNames, name]);
     setSharedTagTypes(types);
-    if (sourcePlan)
-      setPreview(
-        (current) =>
-          current && {
-            ...current,
-            plan: planWithSharedTags(sourcePlan, tags, types, existingTagTypes, removedTagNames),
-          },
+    updateTagPlan([...sharedTags, name], types);
+  };
+  const moveToDances = (name: string) => {
+    const types: Record<string, LibraryTagType> = {
+      ...sharedTagTypes,
+      [tagNameKey(name)]: 'dance',
+    };
+    setSharedTagTypes(types);
+    updateTagPlan(sharedTags, types);
+  };
+  const toggleRowTag = (
+    contentHash: string,
+    name: string,
+    selected: boolean,
+    movesSection: boolean,
+  ) => {
+    const overrides =
+      rowTagOverrides.current.get(contentHash) ??
+      new Map<string, { name: string; selected: boolean }>();
+    overrides.set(name.toLocaleLowerCase(), { name, selected });
+    rowTagOverrides.current.set(contentHash, overrides);
+    if (movesSection) {
+      setOpenDetailsContentHash(null);
+      setFocusAfterMove(contentHash);
+    }
+    if (sourcePlan) {
+      setPreview((current) =>
+        current
+          ? {
+              ...current,
+              plan: planWithSharedTags(
+                sourcePlan,
+                sharedTags,
+                sharedTagTypes,
+                existingTagTypes,
+                removedTagNames,
+                rowTagOverrides.current,
+              ),
+            }
+          : current,
       );
+    }
   };
   const cancelActiveJob = async () => {
     const jobId = activeJobId.current;
@@ -367,6 +488,7 @@ export const LibraryFolderImport: React.FC<Props> = ({
     }
   };
   const closeDialog = () => {
+    if (bpmAnalysisBusy) return;
     if (busy) {
       void cancelActiveJob();
       return;
@@ -374,12 +496,9 @@ export const LibraryFolderImport: React.FC<Props> = ({
     setPreview(null);
     setSourcePlan(null);
     setSources([]);
-    setRemovedTagNames([]);
-    setSharedTags([]);
-    setSharedTagTypes({});
     setMessage('');
     setFailures([]);
-    setDialogOpen(open);
+    setDialogOpen(false);
     closeWorkflow();
   };
   const apply = async () => {
@@ -401,17 +520,42 @@ export const LibraryFolderImport: React.FC<Props> = ({
           return existing ? { ...track, tagNames: [] } : track;
         }),
       };
-      const task = ipcService.invoke<ApplyResult & { snapshot: unknown }>('library:importFolder', {
-        plan,
-        jobId,
-      });
+      const task = ipcService.invoke<ApplyResult & { snapshot: unknown }>(
+        'library:importFolder',
+        {
+          plan,
+          jobId,
+        },
+        false,
+      );
       activeTask.current = task;
       const result = await task;
       await onComplete();
+      const failureMessagesByPath = new Map<string, Set<string>>();
+      for (const { path, error } of [...preview.scanErrors, ...result.failed]) {
+        const messages = failureMessagesByPath.get(path) ?? new Set<string>();
+        messages.add(error);
+        failureMessagesByPath.set(path, messages);
+      }
+      const operationFailures = Array.from(failureMessagesByPath, ([path, messages]) => ({
+        path,
+        error: [...messages].join(' · '),
+      }));
+      const failedSourcePathCount = operationFailures.length;
       setMessage(
-        `Добавлено: ${result.imported.length}. Уже в библиотеке: ${result.alreadyImported.length}. Ошибок: ${result.failed.length}.`,
+        result.summary
+          ? [
+              `Добавлено записей: ${result.summary.newRecords}.`,
+              `Обновлено записей: ${result.summary.updatedRecords}.`,
+              `Без изменений: ${result.summary.unchangedRecords}.`,
+              `Путей с ошибками: ${failedSourcePathCount}.`,
+            ].join(' ')
+          : `Импорт завершён. Точная сводка результатов недоступна. Путей с ошибками: ${failedSourcePathCount}.`,
       );
-      setFailures(result.failed);
+      setFailures(operationFailures);
+      resetTagDraft();
+      removedTempoHashes.current.clear();
+      rowTagOverrides.current.clear();
       setPreview(null);
       setSourcePlan(null);
       setSources([]);
@@ -434,17 +578,17 @@ export const LibraryFolderImport: React.FC<Props> = ({
       setBusyPhase(null);
     }
   };
+  const progressStage = busyPhase === 'import' ? 'apply' : progress.stage;
+  const progressPresentation = getLibraryWorkflowProgressPresentation(
+    progressStage ?? 'files',
+    progress.processed,
+    progress.total,
+  );
   const workflowProgress = busy
     ? {
-        message:
-          busyPhase === 'import'
-            ? 'Добавление файлов…'
-            : progress.total
-              ? `Обработано ${progress.processed} из ${progress.total}`
-              : 'Подсчёт файлов…',
+        ...progressPresentation,
         processed: busyPhase === 'scan' ? progress.processed : 0,
         total: busyPhase === 'scan' ? progress.total : 0,
-        ariaLabel: busyPhase === 'import' ? 'Импорт файлов' : 'Прогресс сканирования',
         currentPath: busyPhase === 'scan' ? progress.currentPath : undefined,
         action: (
           <Button variant="secondary" size="sm" onClick={() => void cancelActiveJob()}>
@@ -455,7 +599,12 @@ export const LibraryFolderImport: React.FC<Props> = ({
     : undefined;
   const workflowFooter = !dialogOpen ? undefined : preview ? (
     <>
-      <Button variant="secondary" size="sm" disabled={busy} onClick={closeDialog}>
+      <Button
+        variant="secondary"
+        size="sm"
+        disabled={busy || bpmAnalysisBusy}
+        onClick={closeDialog}
+      >
         Отмена
       </Button>
       <Button
@@ -468,7 +617,7 @@ export const LibraryFolderImport: React.FC<Props> = ({
       </Button>
     </>
   ) : !busy ? (
-    <Button variant="secondary" size="sm" onClick={closeDialog}>
+    <Button variant="secondary" size="sm" disabled={bpmAnalysisBusy} onClick={closeDialog}>
       Отмена
     </Button>
   ) : undefined;
@@ -521,19 +670,6 @@ export const LibraryFolderImport: React.FC<Props> = ({
 
   return (
     <section className="library-folder-import" aria-label="Импорт файлов и папок библиотеки">
-      {!open && (
-        <Button
-          variant="secondary"
-          size="sm"
-          disabled={disabled || busy}
-          onClick={() => {
-            setMessage('');
-            setDialogOpen(true);
-          }}
-        >
-          Импорт файлов и папок…
-        </Button>
-      )}
       <LibraryWorkflowDialog
         open={dialogOpen}
         title="Импорт библиотеки"
@@ -543,19 +679,19 @@ export const LibraryFolderImport: React.FC<Props> = ({
         error={dialogOpen && message !== 'Сканирование источников…' ? message : null}
         errors={workflowErrors}
         footer={workflowFooter}
-        modal={!open}
-        onEscape={closeDialog}
-        onBackdropClose={closeDialog}
-        onContentElement={setWorkflowContentElement}
       >
-        {sources.length === 0 && (
-          <p>Добавьте аудиофайлы или папки, чтобы собрать общий черновик импорта.</p>
+        {!preview && (
+          <LibraryBpmAnalysisControls
+            workspaceId={workspaceId}
+            disabled={disabled || busy}
+            onBusyChange={setBpmAnalysisBusy}
+          />
         )}
         <div className="library-folder-import__source-actions">
           <Button
             variant="secondary"
             size="sm"
-            disabled={(!preview && disabled) || busy || choosingSources}
+            disabled={(!preview && disabled) || busy || bpmAnalysisBusy || choosingSources}
             onClick={() => void chooseSources('file')}
           >
             Добавить файлы…
@@ -563,26 +699,26 @@ export const LibraryFolderImport: React.FC<Props> = ({
           <Button
             variant="secondary"
             size="sm"
-            disabled={(!preview && disabled) || busy || choosingSources}
+            disabled={(!preview && disabled) || busy || bpmAnalysisBusy || choosingSources}
             onClick={() => void chooseSources('folder')}
           >
             Добавить папки…
           </Button>
-          {onRescanLibrary && (
+          {!preview && onRescanLibrary && (
             <Button
               variant="secondary"
               size="sm"
-              disabled={disabled || busy || Boolean(preview)}
+              disabled={disabled || busy || bpmAnalysisBusy}
               onClick={onRescanLibrary}
             >
               Пересканировать библиотеку
             </Button>
           )}
-          {onChooseLibrary && (
+          {!preview && onChooseLibrary && (
             <Button
               variant="secondary"
               size="sm"
-              disabled={disabled || busy || Boolean(preview)}
+              disabled={disabled || busy || bpmAnalysisBusy}
               onClick={onChooseLibrary}
             >
               Открыть библиотеку…
@@ -607,91 +743,53 @@ export const LibraryFolderImport: React.FC<Props> = ({
         )}
         {preview && (
           <>
-            <section className="library-workflow-top-tags" aria-label="Теги">
-              <h3>Теги</h3>
-              <div
-                className="library-workflow-top-tags__section"
-                role="group"
-                aria-label="Теги из папок"
-              >
-                <div className="library-workflow-top-tags__heading">
-                  <strong>Теги из папок</strong>
+            <LibraryWorkflowTagGroups
+              showTitle
+              tags={displayedTags}
+              availableTagNames={availableTagNames}
+              tagTypesByName={pickerTagTypes}
+              getToggleState={(name) => {
+                const key = tagNameKey(name);
+                return {
+                  checked:
+                    sharedKeys.has(key) || (folderKeys.has(key) && !removedFolderKeys.has(key)),
+                };
+              }}
+              onToggle={toggleTopTag}
+              onAdd={addSharedTag}
+              onCreate={addSharedTag}
+              canChangeType={(name) => !existingByName.has(tagNameKey(name))}
+              onMoveToDances={moveToDances}
+              bulkAction={
+                folderTagNames.length > 0 && (
                   <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() => toggleTagNames(folderTagNames, false)}
+                    disabled={folderTagNames.every((name) =>
+                      removedFolderKeys.has(tagNameKey(name)),
+                    )}
+                    onClick={() => {
+                      setRemovedTagNames(folderTagNames);
+                      updateTagPlan(sharedTags, sharedTagTypes, folderTagNames);
+                    }}
                   >
                     Отключить все теги из папок
                   </Button>
-                </div>
-                <div className="library-workflow-top-tags__items">
-                  {folderTagNames.map((name) => (
-                    <label
-                      className="library-workflow-top-tags__option"
-                      key={name.toLocaleLowerCase()}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={includedFolderTags.some(
-                          (included) => included.toLocaleLowerCase() === name.toLocaleLowerCase(),
-                        )}
-                        onChange={(event) => toggleTag(name, event.currentTarget.checked)}
-                      />
-                      <span>{name}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-              <div
-                className="library-workflow-top-tags__section"
-                role="group"
-                aria-label="Добавлены вручную"
-              >
-                <strong>Добавлены вручную</strong>
-                {sharedTags.length > 0 && (
-                  <div className="library-workflow-top-tags__manual">
-                    {sharedTags.map((name) => (
-                      <Chip
-                        key={name.toLocaleLowerCase()}
-                        label={name}
-                        className="library-tag-chip"
-                        onRemove={() => toggleSharedTag(name)}
-                        removeLabel={`Удалить общий тег «${name}»`}
-                      />
-                    ))}
-                  </div>
-                )}
-                <LibraryTagPicker
-                  label="Добавить тег…"
-                  ariaLabel="Добавить тег…"
-                  tags={availableTagNames}
-                  allTags={availableTagNames}
-                  selectedTags={sharedTags}
-                  tagTypesByName={pickerTagTypes}
-                  portalContainer={workflowContentElement}
-                  onToggle={toggleSharedTag}
-                  onCreateTag={createSharedTag}
-                  defaultTagType="general"
-                  emptyLabel="Нет"
-                  className="library-folder-import__tag-picker"
-                />
-              </div>
-            </section>
-            <div
-              className="library-workflow-track-list"
-              aria-label="Найденные записи"
-              ref={containerRef}
-            >
+                )
+              }
+            />
+            <LibraryWorkflowResults containerRef={containerRef} ariaLabel="Найденные записи">
               {importSections.map((section) => {
                 const rows = importRows.filter((row) => row.section === section.id);
                 if (rows.length === 0) return null;
                 return (
-                  <section
-                    className="library-workflow-track-section"
-                    aria-label={section.label}
+                  <LibraryWorkflowResultsSection
                     key={section.id}
+                    label={section.label}
+                    hasExistingTags={rows.some(({ existing }) => (existing?.tags.length ?? 0) > 0)}
+                    pinnedKey={openDetailsContentHash ?? focusAfterMove}
+                    forceExpanded={rows.some(({ track }) => track.contentHash === focusAfterMove)}
                   >
-                    <h3>{section.label}</h3>
                     {rows.map(({ track, existing, matchKind, addedTags }) => {
                       const fileRef = track.sourcePaths[0] ?? '';
                       const trackId = `library-workflow-${fileRef}`;
@@ -701,8 +799,74 @@ export const LibraryFolderImport: React.FC<Props> = ({
                             fileRef={fileRef}
                             playablePath={fileRef || undefined}
                             tagNames={addedTags}
+                            bpm={existing?.bpm}
+                            tpm={existing?.tpm}
+                            timeSignature={existing?.timeSignature}
+                            proposedTempo={track.tempoCandidates?.[0]}
+                            onRemoveTempo={() => {
+                              removedTempoHashes.current.add(track.contentHash);
+                              setPreview((current) =>
+                                current
+                                  ? {
+                                      ...current,
+                                      plan: {
+                                        ...current.plan,
+                                        tracks: current.plan.tracks.map((item) =>
+                                          item.contentHash === track.contentHash
+                                            ? { ...item, tempoCandidates: undefined }
+                                            : item,
+                                        ),
+                                      },
+                                    }
+                                  : current,
+                              );
+                              setSourcePlan((current) =>
+                                current
+                                  ? {
+                                      ...current,
+                                      tracks: current.tracks.map((item) =>
+                                        item.contentHash === track.contentHash
+                                          ? { ...item, tempoCandidates: undefined }
+                                          : item,
+                                      ),
+                                    }
+                                  : current,
+                              );
+                            }}
                             existingTagNames={existing?.tags}
                             tagTypesByName={pickerTagTypes}
+                            availableTagNames={
+                              matchKind === 'source'
+                                ? undefined
+                                : availableTagNames.filter(
+                                    (name) =>
+                                      !existing?.tags.some(
+                                        (tag) =>
+                                          tag.toLocaleLowerCase() === name.toLocaleLowerCase(),
+                                      ),
+                                  )
+                            }
+                            onToggleTag={
+                              matchKind === 'source'
+                                ? undefined
+                                : (name) =>
+                                    toggleRowTag(
+                                      track.contentHash,
+                                      name,
+                                      !addedTags.some(
+                                        (tag) =>
+                                          tag.toLocaleLowerCase() === name.toLocaleLowerCase(),
+                                      ),
+                                      matchKind === 'content' &&
+                                        (addedTags.length === 0 ||
+                                          (addedTags.length === 1 &&
+                                            addedTags.some(
+                                              (tag) =>
+                                                tag.toLocaleLowerCase() ===
+                                                name.toLocaleLowerCase(),
+                                            ))),
+                                    )
+                            }
                             isSelected={selectedCandidateId === track.contentHash}
                             onSelect={() => setSelectedCandidateId(track.contentHash)}
                             isActive={activeTrackId === trackId}
@@ -739,10 +903,10 @@ export const LibraryFolderImport: React.FC<Props> = ({
                         </div>
                       );
                     })}
-                  </section>
+                  </LibraryWorkflowResultsSection>
                 );
               })}
-            </div>
+            </LibraryWorkflowResults>
             <div className="library-folder-import__summary">
               <p>
                 Найдено аудиофайлов: {preview.fileCount}. Одинаковые копии станут одной записью.
@@ -755,7 +919,7 @@ export const LibraryFolderImport: React.FC<Props> = ({
                 <Button
                   variant="secondary"
                   size="sm"
-                  disabled={busy}
+                  disabled={busy || bpmAnalysisBusy}
                   onClick={() => void prepare(sources)}
                 >
                   Пересканировать

@@ -54,20 +54,26 @@ test('keeps scan review in one standard track row with editable tags and resolut
     />,
   );
 
-  expect(screen.getByRole('button', { name: /song.mp3/ })).toHaveClass(
-    'list-row',
-    'library-track-row',
-  );
+  const row = screen.getByRole('button', { name: '— — song.mp3 —' });
+  expect(row).toHaveClass('list-row', 'library-track-row');
   expect(screen.getByText('song.mp3')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Предпрослушать' })).toBeEnabled();
-  expect(screen.getByRole('radio', { name: 'Новый трек' })).toBeChecked();
-  expect(screen.getByRole('radio', { name: 'Тот же трек' })).toBeInTheDocument();
-  expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
-  expect(screen.getByRole('button', { name: 'Добавить тег к треку' })).toBeInTheDocument();
+  expect(within(row).getByRole('button', { name: 'Предпрослушать' })).toBeEnabled();
+  expect(within(row).queryAllByRole('checkbox')).toHaveLength(0);
+  expect(screen.getByRole('checkbox', { name: 'Slow' })).toBeChecked();
 
-  await user.click(screen.getByRole('button', { name: 'Снять тег «Slow» с версии' }));
-  await user.click(screen.getByRole('button', { name: 'Добавить тег к треку' }));
-  await user.click(within(screen.getByRole('group', { name: 'Обычный' })).getByLabelText('Slow'));
+  await user.click(screen.getByRole('button', { name: 'Подробнее о треке «song.mp3»' }));
+  const details = screen.getByRole('dialog', { name: 'Сведения о треке «song.mp3»' });
+  expect(within(details).getByRole('radio', { name: 'Новый трек' })).toBeChecked();
+  expect(within(details).getByRole('radio', { name: 'Тот же трек' })).toBeInTheDocument();
+  expect(within(details).getByRole('button', { name: 'Добавить тег к треку' })).toBeInTheDocument();
+
+  await user.click(within(details).getByRole('button', { name: 'Снять тег «Slow» с версии' }));
+  const detailsToggle = screen.getByRole('button', { name: 'Подробнее о треке «song.mp3»' });
+  if (detailsToggle.getAttribute('aria-expanded') !== 'true') await user.click(detailsToggle);
+  const updatedDetails = screen.getByRole('dialog', { name: 'Сведения о треке «song.mp3»' });
+  await user.click(within(updatedDetails).getByRole('button', { name: 'Добавить тег к треку' }));
+  await user.type(within(updatedDetails).getByRole('combobox'), 'Sl');
+  await user.click(screen.getByRole('option', { name: 'Slow' }));
   await user.click(screen.getByRole('button', { name: 'Применить' }));
 
   expect(onApply).toHaveBeenCalledWith(

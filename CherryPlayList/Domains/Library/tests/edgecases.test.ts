@@ -12,8 +12,8 @@ describe('Library edge cases', () => {
     expect(tapTempo([0, 1000, 2000, 2500, 3000, 3500, 4000])).toBe(120);
   });
 
-  it('starts a fresh measurement after a pause over two seconds', () => {
-    expect(tapTempo([0, 500, 1000, 5000, 5500, 6000])).toBe(120);
+  it('starts a fresh measurement after a pause over four seconds', () => {
+    expect(tapTempo([0, 500, 1000, 5001, 6001])).toBe(60);
   });
 
   it('does not match a group when selected tags are split across its tracks', () => {

@@ -1,10 +1,10 @@
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 
-import { LibraryView } from '../../../src/workspaces/library/LibraryView';
+import { renderInLibraryApplication } from './libraryTestApplication';
 
 test('starts without demonstration tracks and offers to open a library', () => {
-  render(<LibraryView workspaceId="library" zoneId="catalog" />);
+  renderInLibraryApplication('library', 'catalog');
   expect(screen.queryAllByText('Blue Skies')).toHaveLength(0);
-  expect(screen.getByRole('button', { name: /открыть библиотеку/i })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Открыть библиотеку…' })).toBeInTheDocument();
 });

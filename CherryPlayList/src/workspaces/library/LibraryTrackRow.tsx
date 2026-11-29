@@ -6,7 +6,8 @@ import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { getLibraryTagType } from './libraryData';
 import type { LibraryTagType, LibraryTrack } from './libraryData';
 import { LibraryTagOverflow } from './LibraryTagOverflow';
-import { LibraryTagPicker } from './LibraryTagPicker';
+import { LibraryTagSet } from './LibraryTagSet';
+import type { LibraryTagEditor } from './LibraryTagSet';
 
 const EMPTY_TAG_TYPES: Readonly<Record<string, LibraryTagType>> = Object.freeze({});
 const EMPTY_SHARED_TAGS: readonly string[] = Object.freeze([]);
@@ -25,7 +26,8 @@ interface LibraryTrackRowProps {
   playbackUnavailableReason?: string;
   onToggleTag?: (tag: string) => void;
   onToggleSharedTag?: (tag: string) => void;
-  onCreateTag?: (tag: string, tagType: LibraryTagType) => void;
+  onAssignTag?: (tag: string) => void | Promise<void>;
+  onCreateTag?: (tag: string, tagType: LibraryTagType) => void | Promise<void>;
   variant?: 'library' | 'group';
   isSelected: boolean;
   isActive?: boolean;
@@ -49,6 +51,7 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
   playbackUnavailableReason,
   onToggleTag,
   onToggleSharedTag,
+  onAssignTag,
   onCreateTag,
   variant = 'library',
   isSelected,
@@ -86,10 +89,6 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
     () => rowTags.filter((tag) => getLibraryTagType(tag, tagTypesByName) === 'general'),
     [rowTags, tagTypesByName],
   );
-  const editableTags = useMemo(
-    () => availableTags?.filter((tag) => !sharedTags.includes(tag) && !track.tags.includes(tag)),
-    [availableTags, sharedTags, track.tags],
-  );
   const previewUnavailable = !track.audioFilePath;
   const showTagGroups =
     workflowContent === undefined &&
@@ -126,9 +125,7 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
           continue;
         }
         const tagsContainer = column?.querySelector('.library-track-row__tags');
-        const addButton = column?.querySelector<HTMLButtonElement>(
-          '.library-tag-picker--row button',
-        );
+        const addButton = column?.querySelector<HTMLButtonElement>('.library-tag-set__add');
         if (!tagsContainer || !addButton || !referenceChip) {
           measurements[tagType] = { status: 'clear' };
           continue;
@@ -149,9 +146,10 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
         } finally {
           label.textContent = '';
         }
-        const addWidth = addButton.getBoundingClientRect().width;
+        const editor = addButton.closest('.library-tag-set__editor--open');
+        const addWidth = (editor ?? addButton).getBoundingClientRect().width;
         const overflowButton = column.querySelector<HTMLButtonElement>(
-          '.library-tag-picker--overflow button',
+          '.library-tag-overflow__trigger',
         );
         const digitCount = String(tags.length).length;
         const overflowWidth = Math.max(
@@ -203,14 +201,60 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
     }
 
     const observer = new ResizeObserver(measureTagCounts);
-    columns.forEach((column) => observer.observe(column));
+    columns.forEach((column) => {
+      observer.observe(column);
+      const editor = column.querySelector('.library-tag-set__editor');
+      if (editor) observer.observe(editor);
+    });
     return () => observer.disconnect();
-  }, [danceTags, generalTags, visibleTagCount]);
+  }, [danceTags, generalTags, visibleTagCount, availableTags, onToggleTag]);
 
   const renderTagGroup = (tags: readonly string[], tagType: LibraryTagType, label: string) => {
     const visibleCount = measuredTagCounts[tagType] ?? visibleTagCount;
-    const visibleTags = tags.slice(0, visibleCount);
-    const hiddenTags = tags.slice(visibleCount);
+    const renderTag = (tag: string) => {
+      const isSharedTag = sharedTags.includes(tag);
+      return (
+        <span className="library-track-row__tag-item">
+          {isSharedTag && <span className="visually-hidden">Общий тег</span>}
+          <Chip
+            label={tag}
+            className="library-tag-chip"
+            onRemove={
+              isSharedTag && onToggleSharedTag
+                ? () => onToggleSharedTag(tag)
+                : onToggleTag
+                  ? () => onToggleTag(tag)
+                  : undefined
+            }
+            removeLabel={
+              isSharedTag && onToggleSharedTag
+                ? `Снять тег «${tag}» с группы`
+                : onToggleTag
+                  ? `Снять тег «${tag}» с версии`
+                  : undefined
+            }
+          />
+        </span>
+      );
+    };
+    const editor: LibraryTagEditor | undefined =
+      availableTags && onToggleTag
+        ? {
+            label:
+              tagType === 'dance'
+                ? isLibraryRow
+                  ? 'Добавить танец к треку'
+                  : 'Добавить танец к версии'
+                : isLibraryRow
+                  ? 'Добавить тег к треку'
+                  : 'Добавить тег к версии',
+            availableTags,
+            tagTypesByName,
+            excludedTags: sharedTags,
+            onAdd: onAssignTag ?? onToggleTag,
+            onCreate: onCreateTag,
+          }
+        : undefined;
 
     return (
       <div
@@ -232,70 +276,25 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
             />
           </div>
         )}
-        <div className="library-track-row__tags">
-          {visibleTags.map((tag) => {
-            const isSharedTag = sharedTags.includes(tag);
-            return (
-              <span className="library-track-row__tag-item" key={tag}>
-                {isSharedTag && <span className="visually-hidden">Общий тег</span>}
-                <Chip
-                  label={tag}
-                  className="library-tag-chip"
-                  onRemove={
-                    isSharedTag && onToggleSharedTag
-                      ? () => onToggleSharedTag(tag)
-                      : onToggleTag
-                        ? () => onToggleTag(tag)
-                        : undefined
-                  }
-                  removeLabel={
-                    isSharedTag && onToggleSharedTag
-                      ? `Снять тег «${tag}» с группы`
-                      : onToggleTag
-                        ? `Снять тег «${tag}» с версии`
-                        : undefined
-                  }
-                />
-              </span>
-            );
-          })}
-          {hiddenTags.length > 0 && (
+        <LibraryTagSet
+          className="library-track-row__tags"
+          type={tagType}
+          tags={tags}
+          visibleCount={visibleCount}
+          renderTag={renderTag}
+          renderOverflow={(overflowTags) => (
             <LibraryTagOverflow
-              ariaLabel={'Ещё ' + hiddenTags.length + ' тегов'}
-              tags={hiddenTags}
+              ariaLabel={'Ещё ' + overflowTags.length + ' тегов'}
+              tags={tags}
+              hiddenCount={overflowTags.length}
+              type={tagType}
               tagTypesByName={tagTypesByName}
-              sharedTags={sharedTags}
-              onToggle={(tag) =>
-                isLibraryRow && sharedTags.includes(tag) && onToggleSharedTag
-                  ? onToggleSharedTag(tag)
-                  : onToggleTag?.(tag)
-              }
+              renderTag={renderTag}
+              editor={editor}
             />
           )}
-          {availableTags && onToggleTag && (
-            <LibraryTagPicker
-              label="+"
-              ariaLabel={
-                tagType === 'dance'
-                  ? isLibraryRow
-                    ? 'Добавить танец к треку'
-                    : 'Добавить танец к версии'
-                  : isLibraryRow
-                    ? 'Добавить тег к треку'
-                    : 'Добавить тег к версии'
-              }
-              className="library-tag-picker--row"
-              tags={editableTags ?? []}
-              selectedTags={[]}
-              tagTypesByName={tagTypesByName}
-              tagTypeScope={tagType}
-              defaultTagType={tagType}
-              allTags={availableTags}
-              onToggle={onToggleTag}
-              onCreateTag={onCreateTag}
-            />
-          )}
-        </div>
+          editor={editor}
+        />
       </div>
     );
   };
@@ -326,10 +325,11 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
       }}
       onDragEnd={clearDragState}
       onClick={(event) => {
+        if (event.target instanceof Node && !event.currentTarget.contains(event.target)) return;
         if (
           workflowPreview &&
           event.target instanceof Element &&
-          event.target.closest('[role="dialog"], .library-tag-picker__panel')
+          event.target.closest('[role="dialog"], .library-tag-popup')
         ) {
           return;
         }
@@ -359,6 +359,18 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
           {track.bpm ?? '—'}
         </span>
       )}
+      {isLibraryRow && !workflowPreview && (
+        <span
+          className="library-track-row__tpm"
+          title={
+            track.tpm === undefined
+              ? 'Тактов в минуту не определён'
+              : 'Тактов в минуту: ' + Math.round(track.tpm) + ' TPM'
+          }
+        >
+          {track.tpm === undefined ? '—' : Math.round(track.tpm)}
+        </span>
+      )}
       {isLibraryRow && (
         <span
           className="library-track-row__time-signature"
@@ -369,7 +381,9 @@ export const LibraryTrackRow: React.FC<LibraryTrackRowProps> = ({
       )}
       <Content className="library-track-row__content" title={tooltipTitle ?? rowTitle}>
         <span className="library-track-row__title">{rowTitle}</span>
-        <span className="library-track-row__artist">{secondaryLabel}</span>
+        <span className="library-track-row__artist" aria-hidden={workflowPreview || undefined}>
+          {secondaryLabel}
+        </span>
       </Content>
       {workflowContent}
       {showTagGroups && (

@@ -1,6 +1,5 @@
 import { Button, Disclosure } from '@cherryplay/components';
 import type { WorkspaceId } from '@core/types/workspace';
-import { Chip } from '@shared/components';
 import { usePlaybackPreview } from '@shared/hooks';
 import React, { useEffect, useLayoutEffect, useState } from 'react';
 
@@ -8,14 +7,16 @@ import type { LibraryScanPlan } from '../../../Domains/Library/libraryScanPlan';
 
 import type { LibraryTagType, LibraryTrack } from './libraryData';
 import type { LibraryScanPreview } from './libraryDomainStore';
-import { LibraryTagPicker } from './LibraryTagPicker';
 import { LibraryWorkflowDialog } from './LibraryWorkflowDialog';
+import { getLibraryWorkflowProgressPresentation } from './libraryWorkflowProgress';
+import { LibraryWorkflowResults, LibraryWorkflowResultsSection } from './LibraryWorkflowResults';
+import { LibraryWorkflowTagGroups } from './LibraryWorkflowTagGroups';
 import { LibraryWorkflowTrackRow } from './LibraryWorkflowTrackRow';
 import { useLibraryWorkflowRowDensity } from './useLibraryWorkflowRowDensity';
-import { VirtualScanRows } from './VirtualScanRows';
 import './LibraryScanReview.css';
 
 interface Progress {
+  stage?: 'files' | 'bpm';
   processed: number;
   total: number;
   currentPath: string;
@@ -31,8 +32,12 @@ interface Props {
   workspaceId: WorkspaceId;
   tagTypesByName: Readonly<Record<string, LibraryTagType>>;
   existingTagsByTrackId?: Readonly<Record<string, readonly string[]>>;
+  tempoByTrackId?: Readonly<
+    Record<string, { bpm?: number; tpm?: number; timeSignature?: string } | undefined>
+  >;
   onCancelScan: () => void;
   onClose: () => void;
+  onFinishEmpty?: () => void;
   onRescan: () => void;
   onApply: (plan: LibraryScanPlan) => void;
 }
@@ -50,20 +55,20 @@ const clonePlan = (plan: LibraryScanPlan): LibraryScanPlan => ({
 
 const normalizeFileRef = (fileRef: string): string => fileRef.replace(/[\\/]/g, '/');
 const fileName = (fileRef: string): string => fileRef.split(/[\\/]/).pop() ?? fileRef;
-const pathCountLabel = (count: number): string => {
+const tagNameKey = (name: string) => name.toLocaleLowerCase();
+const planRowCountLabel = (count: number): string => {
   const lastTwo = count % 100;
   const last = count % 10;
   const noun =
     lastTwo >= 11 && lastTwo <= 14
-      ? 'путей'
+      ? 'строк плана'
       : last === 1
-        ? 'путь'
+        ? 'строка плана'
         : last >= 2 && last <= 4
-          ? 'пути'
-          : 'путей';
+          ? 'строки плана'
+          : 'строк плана';
   return `${count} ${noun}`;
 };
-
 export const LibraryScanReview: React.FC<Props> = ({
   active,
   preview,
@@ -74,8 +79,10 @@ export const LibraryScanReview: React.FC<Props> = ({
   workspaceId,
   tagTypesByName,
   existingTagsByTrackId = EMPTY_EXISTING_TAGS,
+  tempoByTrackId = {},
   onCancelScan,
   onClose,
+  onFinishEmpty,
   onRescan,
   onApply,
 }) => {
@@ -85,6 +92,8 @@ export const LibraryScanReview: React.FC<Props> = ({
     Record<string, { name: string; selected: boolean }>
   >({});
   const [manualTagNames, setManualTagNames] = useState<string[]>([]);
+  const [disabledManualTagNames, setDisabledManualTagNames] = useState<string[]>([]);
+  const [draftTagTypes, setDraftTagTypes] = useState<Record<string, LibraryTagType>>({});
   const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null);
   const [openDetailsRowId, setOpenDetailsRowId] = useState<string | null>(null);
   const [collapsedSections, setCollapsedSections] = useState<string[]>([]);
@@ -103,6 +112,8 @@ export const LibraryScanReview: React.FC<Props> = ({
     setDisabledProposalNames([]);
     setRowTagOverrides({});
     setManualTagNames([]);
+    setDisabledManualTagNames([]);
+    setDraftTagTypes({});
     setSelectedCandidateId(null);
     setOpenDetailsRowId(null);
     setFocusAfterMove(null);
@@ -113,10 +124,32 @@ export const LibraryScanReview: React.FC<Props> = ({
   const disabledProposalSet = new Set(
     disabledProposalNames.map((name) => name.toLocaleLowerCase()),
   );
-  const previewTagTypes = Object.fromEntries(
-    (basePlan?.tags ?? []).map((tag) => [tag.name, tag.type === 'Танец' ? 'dance' : 'general']),
+  const disabledManualSet = new Set(disabledManualTagNames);
+  const selectedManualSet = new Set(
+    manualTagNames.map(tagNameKey).filter((key) => !disabledManualSet.has(key)),
   );
-  const rowTagTypes = { ...previewTagTypes, ...tagTypesByName };
+  const catalogTypes = new Map(
+    Object.entries(tagTypesByName).map(([name, type]) => [tagNameKey(name), type]),
+  );
+  const proposalTypes = new Map(
+    (basePlan?.tags ?? []).map((tag) => [tagNameKey(tag.name), tag.type]),
+  );
+  const visibleTagNames = [...proposalNames, ...manualTagNames];
+  const knownTagNames = [...Object.keys(tagTypesByName), ...visibleTagNames];
+  const availableTagNames = [
+    ...new Map(knownTagNames.map((name) => [tagNameKey(name), name])).values(),
+  ];
+  const getDraftTagType = (name: string): LibraryTagType => {
+    const key = tagNameKey(name);
+    return (
+      catalogTypes.get(key) ??
+      draftTagTypes[key] ??
+      (proposalTypes.get(key) === 'Танец' ? 'dance' : 'general')
+    );
+  };
+  const rowTagTypes = Object.fromEntries(
+    knownTagNames.map((name) => [name, getDraftTagType(name)]),
+  );
   const plan = draftPlan
     ? (() => {
         const tracks = draftPlan.tracks.map((change, trackIndex) => {
@@ -138,9 +171,7 @@ export const LibraryScanReview: React.FC<Props> = ({
             return (
               (sourceNames.has(name.toLocaleLowerCase()) &&
                 !disabledProposalSet.has(name.toLocaleLowerCase())) ||
-              manualTagNames.some(
-                (manual) => manual.toLocaleLowerCase() === name.toLocaleLowerCase(),
-              )
+              selectedManualSet.has(tagNameKey(name))
             );
           });
           return { ...change, tagNames };
@@ -148,14 +179,9 @@ export const LibraryScanReview: React.FC<Props> = ({
         const activeNames = new Set(
           tracks.flatMap((change) => change.tagNames.map((name) => name.toLocaleLowerCase())),
         );
-        const tags = draftPlan.tags.filter((tag) => activeNames.has(tag.name.toLocaleLowerCase()));
-        for (const name of manualTagNames) {
-          if (!activeNames.has(name.toLocaleLowerCase())) continue;
-          if (tags.some((tag) => tag.name.toLocaleLowerCase() === name.toLocaleLowerCase()))
-            continue;
-          const type = rowTagTypes[name] === 'dance' ? 'Танец' : 'Обычный';
-          tags.push({ name, type });
-        }
+        const tags = visibleTagNames
+          .filter((name) => activeNames.has(tagNameKey(name)))
+          .map((name) => ({ name, type: getDraftTagType(name) === 'dance' ? 'Танец' : 'Обычный' }));
         return { ...draftPlan, tags, tracks };
       })()
     : null;
@@ -165,6 +191,7 @@ export const LibraryScanReview: React.FC<Props> = ({
         tracks: plan.tracks.map((change) => {
           const retainedTags =
             change.kind === 'attach-path' ||
+            change.kind === 'tempo' ||
             (change.kind === 'changed-path' && change.resolution === 'same-track');
           if (!retainedTags || !change.existingTrackId) return change;
           const existing = new Set(
@@ -190,6 +217,7 @@ export const LibraryScanReview: React.FC<Props> = ({
         !(
           effective.existingTrackId &&
           (effective.kind === 'attach-path' ||
+            effective.kind === 'tempo' ||
             (effective.kind === 'changed-path' && effective.resolution === 'same-track'))
         ),
     },
@@ -203,6 +231,7 @@ export const LibraryScanReview: React.FC<Props> = ({
         Boolean(
           effective.existingTrackId &&
           (effective.kind === 'attach-path' ||
+            effective.kind === 'tempo' ||
             (effective.kind === 'changed-path' && effective.resolution === 'same-track')) &&
           effective.tagNames.length > 0,
         ),
@@ -217,6 +246,7 @@ export const LibraryScanReview: React.FC<Props> = ({
         Boolean(
           effective.existingTrackId &&
           (effective.kind === 'attach-path' ||
+            effective.kind === 'tempo' ||
             (effective.kind === 'changed-path' && effective.resolution === 'same-track')) &&
           effective.tagNames.length === 0,
         ),
@@ -251,12 +281,33 @@ export const LibraryScanReview: React.FC<Props> = ({
   const canApplyTagToChange = (change: LibraryScanPlan['tracks'][number], tagName: string) => {
     const retainsTags =
       change.kind === 'attach-path' ||
+      change.kind === 'tempo' ||
       (change.kind === 'changed-path' && change.resolution === 'same-track');
     if (!retainsTags || !change.existingTrackId) return true;
     return !(existingTagsByTrackId[change.existingTrackId] ?? []).some(
       (name) => name.toLocaleLowerCase() === tagName.toLocaleLowerCase(),
     );
   };
+
+  const proposalStates = new Map(
+    proposalNames.map((name) => {
+      const key = tagNameKey(name);
+      let checked = false;
+      let eligible = false;
+      (basePlan?.tracks ?? []).forEach((change, trackIndex) => {
+        if (
+          !change.tagNames.some((tag) => tagNameKey(tag) === key) ||
+          !canApplyTagToChange(plan?.tracks[trackIndex] ?? change, name)
+        )
+          return;
+        eligible = true;
+        checked ||=
+          rowTagOverrides[`${trackIndex}:${key}`]?.selected ?? !disabledProposalSet.has(key);
+      });
+      return [key, { checked, disabled: !eligible }] as const;
+    }),
+  );
+  const enabledProposalCount = [...proposalStates.values()].filter(({ checked }) => checked).length;
 
   const toggleTag = (trackIndex: number, tagName: string, selected: boolean) => {
     const rowId = `${plan?.tracks[trackIndex]?.contentHash ?? ''}:${plan?.tracks[trackIndex]?.fileRefs[0] ?? ''}`;
@@ -280,13 +331,22 @@ export const LibraryScanReview: React.FC<Props> = ({
           : [...current, tagName],
     );
   };
-  const toggleManualTag = (tagName: string) => {
-    const normalized = tagName.toLocaleLowerCase();
-    setManualTagNames((current) =>
-      current.some((name) => name.toLocaleLowerCase() === normalized)
-        ? current.filter((name) => name.toLocaleLowerCase() !== normalized)
-        : [...current, tagName],
+  const toggleTopTag = (name: string, selected: boolean) => {
+    const key = tagNameKey(name);
+    if (proposalStates.has(key)) {
+      toggleProposal(name, selected);
+      return;
+    }
+    setDisabledManualTagNames((current) =>
+      selected ? current.filter((entry) => entry !== key) : [...current, key],
     );
+  };
+  const addManualTag = (name: string, type?: LibraryTagType) => {
+    setManualTagNames((current) => [...current, name]);
+    if (type) setDraftTagTypes((current) => ({ ...current, [tagNameKey(name)]: type }));
+  };
+  const moveToDances = (name: string) => {
+    setDraftTagTypes((current) => ({ ...current, [tagNameKey(name)]: 'dance' }));
   };
 
   const setResolution = (trackIndex: number, resolution: 'new-track' | 'same-track') => {
@@ -306,14 +366,16 @@ export const LibraryScanReview: React.FC<Props> = ({
     });
   };
 
+  const progressPresentation = getLibraryWorkflowProgressPresentation(
+    progress.stage ?? 'files',
+    progress.processed,
+    progress.total,
+  );
   const progressContent = scanning
     ? {
-        message: progress.total
-          ? `Обработано ${progress.processed} из ${progress.total}`
-          : 'Подсчёт файлов…',
+        ...progressPresentation,
         processed: progress.processed,
         total: progress.total,
-        ariaLabel: progress.total > 0 ? 'Прогресс сканирования' : 'Сканирование папок',
         currentPath: progress.currentPath,
         action: (
           <Button variant="secondary" size="sm" onClick={onCancelScan} disabled={applying}>
@@ -325,9 +387,11 @@ export const LibraryScanReview: React.FC<Props> = ({
 
   const footer = !scanning ? (
     <>
-      <Button variant="secondary" size="sm" disabled={applying} onClick={onClose}>
-        Отмена
-      </Button>
+      {(!preview || preview.plan.tracks.length > 0) && (
+        <Button variant="secondary" size="sm" disabled={applying} onClick={onClose}>
+          Отмена
+        </Button>
+      )}
       {preview && preview.plan.tracks.length > 0 ? (
         <Button
           variant="primary"
@@ -338,7 +402,7 @@ export const LibraryScanReview: React.FC<Props> = ({
           {applying ? 'Применение…' : 'Применить'}
         </Button>
       ) : preview ? (
-        <Button variant="primary" size="sm" disabled={applying} onClick={onClose}>
+        <Button variant="primary" size="sm" disabled={applying} onClick={onFinishEmpty ?? onClose}>
           Готово
         </Button>
       ) : (
@@ -361,10 +425,17 @@ export const LibraryScanReview: React.FC<Props> = ({
       title={scanning ? 'Сканирование библиотеки' : 'Проверка изменений'}
       headerContent={
         !scanning && preview ? (
-          <p>
-            Найдено аудиофайлов: {preview.fileCount}. Треков с изменениями:{' '}
-            {plan?.tracks.length ?? 0}. Применяются все изменения.
-          </p>
+          <>
+            <p>
+              Найдено аудиофайлов: {preview.fileCount} ·{' '}
+              {planRowCountLabel(plan?.tracks.length ?? 0)}
+              {(plan?.tracks.length ?? 0) > 0 &&
+                '. Несколько файлов могут относиться к одному треку.'}
+            </p>
+            <p role="status" hidden={(effectivePlan?.tracks.length ?? 0) === 0}>
+              {applying ? 'Применяется весь план…' : 'Будет применён весь план.'}
+            </p>
+          </>
         ) : undefined
       }
       progress={progressContent}
@@ -373,7 +444,7 @@ export const LibraryScanReview: React.FC<Props> = ({
         preview
           ? {
               label: 'Ошибки сканирования',
-              heading: 'Не удалось прочитать',
+              heading: 'Не удалось обработать',
               items: preview.scanErrors.map(({ path, error: message }) => ({ path, message })),
             }
           : undefined
@@ -381,19 +452,40 @@ export const LibraryScanReview: React.FC<Props> = ({
       footer={footer}
     >
       {!scanning && plan && plan.tracks.length === 0 && (
-        <p className="library-scan-review__empty">Новых изменений нет.</p>
+        <p className="library-scan-review__empty">
+          {preview?.fileCount === 0
+            ? preview.scanErrors.length > 0
+              ? 'Не удалось проверить аудиофайлы.'
+              : 'Аудиофайлы не найдены.'
+            : (preview?.scanErrors.length ?? 0) > 0
+              ? 'В прочитанных аудиофайлах изменений нет.'
+              : 'Новых изменений нет.'}
+        </p>
       )}
       {!scanning && plan && plan.tracks.length > 0 && (
         <>
-          <section className="library-workflow-top-tags" aria-label="Теги">
-            <h3>Теги</h3>
-            <div
-              className="library-workflow-top-tags__section"
-              role="group"
-              aria-label="Предложенные теги"
-            >
-              <div className="library-workflow-top-tags__heading">
-                <strong>Предложенные теги</strong>
+          <Disclosure
+            className="library-scan-review__tag-disclosure"
+            title="Предложенные теги"
+            summary={`${enabledProposalCount} включено`}
+            defaultExpanded={proposalNames.length <= 8}
+          >
+            <LibraryWorkflowTagGroups
+              ariaLabel="Предложенные теги"
+              tags={visibleTagNames}
+              availableTagNames={availableTagNames}
+              tagTypesByName={rowTagTypes}
+              getToggleState={(name) =>
+                proposalStates.get(tagNameKey(name)) ?? {
+                  checked: selectedManualSet.has(tagNameKey(name)),
+                }
+              }
+              onToggle={toggleTopTag}
+              onAdd={addManualTag}
+              onCreate={addManualTag}
+              canChangeType={(name) => !catalogTypes.has(tagNameKey(name))}
+              onMoveToDances={moveToDances}
+              bulkAction={
                 <Button
                   variant="secondary"
                   size="sm"
@@ -401,70 +493,10 @@ export const LibraryScanReview: React.FC<Props> = ({
                 >
                   Отключить все предложения
                 </Button>
-              </div>
-              <div className="library-workflow-top-tags__items">
-                {proposalNames.map((name) => {
-                  const normalized = name.toLocaleLowerCase();
-                  const activeCount = (basePlan?.tracks ?? []).filter((change, trackIndex) => {
-                    if (
-                      !change.tagNames.some((tag) => tag.toLocaleLowerCase() === normalized) ||
-                      !canApplyTagToChange(plan.tracks[trackIndex] ?? change, name)
-                    )
-                      return false;
-                    const override = rowTagOverrides[`${trackIndex}:${normalized}`]?.selected;
-                    return override ?? !disabledProposalSet.has(normalized);
-                  }).length;
-                  const hasEligiblePlacement = (basePlan?.tracks ?? []).some(
-                    (change, index) =>
-                      change.tagNames.some((tag) => tag.toLocaleLowerCase() === normalized) &&
-                      canApplyTagToChange(plan.tracks[index] ?? change, name),
-                  );
-                  return (
-                    <label className="library-workflow-top-tags__option" key={normalized}>
-                      <input
-                        type="checkbox"
-                        checked={activeCount > 0}
-                        disabled={!hasEligiblePlacement}
-                        onChange={(event) => toggleProposal(name, event.currentTarget.checked)}
-                      />
-                      <span>{name}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-            <div
-              className="library-workflow-top-tags__section"
-              role="group"
-              aria-label="Добавлены вручную"
-            >
-              <strong>Добавлены вручную</strong>
-              {manualTagNames.length > 0 && (
-                <div className="library-workflow-top-tags__manual">
-                  {manualTagNames.map((name) => (
-                    <Chip
-                      key={name.toLocaleLowerCase()}
-                      label={name}
-                      className="library-tag-chip"
-                      onRemove={() => toggleManualTag(name)}
-                      removeLabel={`Удалить общий тег «${name}»`}
-                    />
-                  ))}
-                </div>
-              )}
-              <LibraryTagPicker
-                label="Добавить тег…"
-                ariaLabel="Добавить тег…"
-                tags={Object.keys(tagTypesByName)}
-                allTags={Object.keys(tagTypesByName)}
-                selectedTags={manualTagNames}
-                tagTypesByName={{ ...rowTagTypes }}
-                onToggle={toggleManualTag}
-                emptyLabel="Нет"
-              />
-            </div>
-          </section>
-          <div className="library-scan-review__changes" ref={containerRef}>
+              }
+            />
+          </Disclosure>
+          <LibraryWorkflowResults containerRef={containerRef}>
             {scanSections.map((section) => {
               const rows = plan.tracks
                 .map((change, trackIndex) => ({ change, trackIndex }))
@@ -472,177 +504,212 @@ export const LibraryScanReview: React.FC<Props> = ({
                   section.includes(change, effectivePlan?.tracks[trackIndex] ?? change),
                 );
               if (rows.length === 0) return null;
+              const summaryItems =
+                section.id === 'other'
+                  ? [
+                      {
+                        label: 'Новые пути',
+                        count: rows.filter(({ change }) => change.kind === 'attach-path').length,
+                      },
+                      {
+                        label: 'Изменённые пути',
+                        count: rows.filter(({ change }) => change.kind === 'changed-path').length,
+                      },
+                      {
+                        label: 'BPM',
+                        count: rows.filter(({ change }) => change.kind === 'tempo').length,
+                      },
+                    ].filter(({ count }) => count > 0)
+                  : [];
               return (
-                <section
-                  className={`library-scan-review__section${rows.some(({ change }) => change.existingTrackId && (existingTagsByTrackId[change.existingTrackId]?.length ?? 0) > 0) ? ' library-scan-review__section--has-existing' : ''}`}
-                  aria-label={section.label}
+                <LibraryWorkflowResultsSection
                   key={section.id}
+                  label={section.label}
+                  hasExistingTags={rows.some(({ change }) =>
+                    Boolean(
+                      change.existingTrackId &&
+                      (existingTagsByTrackId[change.existingTrackId]?.length ?? 0) > 0,
+                    ),
+                  )}
+                  summaryItems={summaryItems}
+                  expanded={
+                    !collapsedSections.includes(section.id) || focusSectionId === section.id
+                  }
+                  onExpandedChange={(expanded) =>
+                    setCollapsedSections((current) =>
+                      expanded
+                        ? current.filter((id) => id !== section.id)
+                        : [...current, section.id],
+                    )
+                  }
+                  pinnedKey={openDetailsRowId ?? focusAfterMove?.rowId}
                 >
-                  <Disclosure
-                    title={`${section.label} · ${rows.length}`}
-                    expanded={
-                      !collapsedSections.includes(section.id) || focusSectionId === section.id
-                    }
-                    onExpandedChange={(expanded) =>
-                      setCollapsedSections((current) =>
-                        expanded
-                          ? current.filter((id) => id !== section.id)
-                          : [...current, section.id],
-                      )
-                    }
-                  >
-                    {(!collapsedSections.includes(section.id) ||
-                      focusSectionId === section.id ||
-                      rows.length <= 30) && (
-                      <VirtualScanRows pinnedKey={openDetailsRowId ?? focusAfterMove?.rowId}>
-                        {rows.map(({ change, trackIndex }) => {
-                          const suggestions = basePlan?.tracks[trackIndex]?.tagNames ?? [];
-                          const fileRef = change.fileRefs[0] ?? '';
-                          const rowId = change.contentHash + ':' + fileRef;
-                          const radioName = `library-scan-resolution-${trackIndex}`;
-                          const selectedTags = new Set(
-                            change.tagNames.map((name) => name.toLocaleLowerCase()),
-                          );
-                          const existingTagNames = change.existingTrackId
-                            ? [...(existingTagsByTrackId[change.existingTrackId] ?? [])]
-                            : [];
-                          const shouldRetainExistingTags =
-                            change.kind === 'attach-path' ||
-                            (change.kind === 'changed-path' && change.resolution === 'same-track');
-                          const existingTagSet = new Set(
-                            existingTagNames.map((name) => name.toLocaleLowerCase()),
-                          );
-                          const addedTagNames = shouldRetainExistingTags
-                            ? change.tagNames.filter(
-                                (name) => !existingTagSet.has(name.toLocaleLowerCase()),
-                              )
-                            : change.tagNames;
-                          const detailsPaths =
-                            change.kind !== 'new-track' ||
-                            change.fileRefs.length > 1 ||
-                            (basenameCounts.get(fileName(fileRef).toLocaleLowerCase()) ?? 0) > 1
-                              ? change.fileRefs
-                              : null;
-                          return (
-                            <div className="library-scan-review__entry" key={rowId}>
-                              <LibraryWorkflowTrackRow
-                                fileRef={fileRef}
-                                playablePath={
-                                  preview?.playablePathsByFileRef?.[normalizeFileRef(fileRef)]
-                                }
-                                tagNames={addedTagNames}
-                                existingTagNames={existingTagNames}
-                                tagTypesByName={rowTagTypes}
-                                isSelected={selectedCandidateId === rowId}
-                                onSelect={() => setSelectedCandidateId(rowId)}
-                                isActive={
-                                  activeTrackId ===
-                                  `library-workflow-${preview?.playablePathsByFileRef?.[normalizeFileRef(fileRef)]}`
-                                }
-                                isPlaying={
-                                  activeTrackId ===
-                                    `library-workflow-${preview?.playablePathsByFileRef?.[normalizeFileRef(fileRef)]}` &&
-                                  playerStatus === 'playing'
-                                }
-                                onPlay={playCandidate}
-                                onPause={pausePlayback}
-                                detailsOpen={openDetailsRowId === rowId}
-                                onDetailsOpenChange={(isOpen) =>
-                                  setOpenDetailsRowId(isOpen ? rowId : null)
-                                }
-                                detailsButtonId={`library-scan-details-${trackIndex}`}
-                                availableTagNames={Array.from(
-                                  new Set([...suggestions, ...manualTagNames]),
-                                ).filter(
-                                  (name) =>
-                                    !shouldRetainExistingTags ||
-                                    !existingTagSet.has(name.toLocaleLowerCase()),
-                                )}
-                                onToggleTag={(tagName) =>
-                                  toggleTag(
-                                    trackIndex,
-                                    tagName,
-                                    !selectedTags.has(tagName.toLocaleLowerCase()),
-                                  )
-                                }
-                                info={
-                                  change.kind === 'changed-path'
-                                    ? 'Решение'
-                                    : change.kind === 'attach-path'
-                                      ? 'Новый путь'
-                                      : pathCountLabel(change.fileRefs.length)
-                                }
-                                density={density}
-                                detailsSummary={
-                                  detailsPaths
-                                    ? detailsPaths.length > 1
-                                      ? `${detailsPaths.length} файла`
-                                      : undefined
-                                    : undefined
-                                }
-                                details={
-                                  <>
-                                    {detailsPaths ? (
-                                      <ul className="library-scan-review__paths">
-                                        {detailsPaths.map((path) => (
-                                          <li key={path}>
-                                            <code>{path}</code>
-                                          </li>
-                                        ))}
-                                      </ul>
-                                    ) : (
-                                      <code>{fileRef}</code>
-                                    )}
-                                    {change.kind === 'changed-path' && (
-                                      <div className="library-scan-review__resolution-group">
-                                        <span className="library-scan-review__status">
-                                          Требуется решение
-                                        </span>
-                                        <div
-                                          className="library-scan-review__resolutions"
-                                          role="group"
-                                          aria-label="Решение для изменившегося пути"
-                                        >
-                                          <label>
-                                            <input
-                                              type="radio"
-                                              name={radioName}
-                                              checked={
-                                                (change.resolution ?? 'new-track') === 'new-track'
-                                              }
-                                              onChange={() =>
-                                                setResolution(trackIndex, 'new-track')
-                                              }
-                                            />
-                                            Новый трек
-                                          </label>
-                                          <label>
-                                            <input
-                                              type="radio"
-                                              name={radioName}
-                                              checked={change.resolution === 'same-track'}
-                                              onChange={() =>
-                                                setResolution(trackIndex, 'same-track')
-                                              }
-                                            />
-                                            Тот же трек
-                                          </label>
-                                        </div>
-                                      </div>
-                                    )}
-                                  </>
-                                }
-                              />
-                            </div>
-                          );
-                        })}
-                      </VirtualScanRows>
-                    )}
-                  </Disclosure>
-                </section>
+                  {rows.map(({ change, trackIndex }) => {
+                    const suggestions = basePlan?.tracks[trackIndex]?.tagNames ?? [];
+                    const fileRef = change.fileRefs[0] ?? '';
+                    const rowId = change.contentHash + ':' + fileRef;
+                    const radioName = `library-scan-resolution-${trackIndex}`;
+                    const selectedTags = new Set(
+                      change.tagNames.map((name) => name.toLocaleLowerCase()),
+                    );
+                    const existingTagNames = change.existingTrackId
+                      ? [...(existingTagsByTrackId[change.existingTrackId] ?? [])]
+                      : [];
+                    const shouldRetainExistingTags =
+                      change.kind === 'attach-path' ||
+                      change.kind === 'tempo' ||
+                      (change.kind === 'changed-path' && change.resolution === 'same-track');
+                    const knownTempo =
+                      shouldRetainExistingTags && change.existingTrackId
+                        ? tempoByTrackId[change.existingTrackId]
+                        : undefined;
+                    const existingTagSet = new Set(
+                      existingTagNames.map((name) => name.toLocaleLowerCase()),
+                    );
+                    const addedTagNames = shouldRetainExistingTags
+                      ? change.tagNames.filter(
+                          (name) => !existingTagSet.has(name.toLocaleLowerCase()),
+                        )
+                      : change.tagNames;
+                    const detailsPaths =
+                      change.kind !== 'new-track' ||
+                      change.fileRefs.length > 1 ||
+                      (basenameCounts.get(fileName(fileRef).toLocaleLowerCase()) ?? 0) > 1
+                        ? change.fileRefs
+                        : null;
+                    return (
+                      <div className="library-scan-review__entry" key={rowId}>
+                        <LibraryWorkflowTrackRow
+                          fileRef={fileRef}
+                          playablePath={
+                            preview?.playablePathsByFileRef?.[normalizeFileRef(fileRef)]
+                          }
+                          tagNames={addedTagNames}
+                          proposedTempo={
+                            knownTempo?.bpm === undefined ? change.tempoCandidates?.[0] : undefined
+                          }
+                          onRemoveTempo={() =>
+                            setDraftPlan((current) =>
+                              current
+                                ? {
+                                    ...current,
+                                    tracks: current.tracks.map((item, index) =>
+                                      index === trackIndex
+                                        ? { ...item, tempoCandidates: undefined }
+                                        : item,
+                                    ),
+                                  }
+                                : current,
+                            )
+                          }
+                          bpm={knownTempo?.bpm}
+                          tpm={knownTempo?.tpm}
+                          timeSignature={knownTempo?.timeSignature}
+                          existingTagNames={existingTagNames}
+                          tagTypesByName={rowTagTypes}
+                          isSelected={selectedCandidateId === rowId}
+                          onSelect={() => setSelectedCandidateId(rowId)}
+                          isActive={
+                            activeTrackId ===
+                            `library-workflow-${preview?.playablePathsByFileRef?.[normalizeFileRef(fileRef)]}`
+                          }
+                          isPlaying={
+                            activeTrackId ===
+                              `library-workflow-${preview?.playablePathsByFileRef?.[normalizeFileRef(fileRef)]}` &&
+                            playerStatus === 'playing'
+                          }
+                          onPlay={playCandidate}
+                          onPause={pausePlayback}
+                          detailsOpen={openDetailsRowId === rowId}
+                          onDetailsOpenChange={(isOpen) =>
+                            setOpenDetailsRowId(isOpen ? rowId : null)
+                          }
+                          detailsButtonId={`library-scan-details-${trackIndex}`}
+                          availableTagNames={Array.from(
+                            new Set([...suggestions, ...manualTagNames]),
+                          ).filter(
+                            (name) =>
+                              !shouldRetainExistingTags ||
+                              !existingTagSet.has(name.toLocaleLowerCase()),
+                          )}
+                          onToggleTag={(tagName) =>
+                            toggleTag(
+                              trackIndex,
+                              tagName,
+                              !selectedTags.has(tagName.toLocaleLowerCase()),
+                            )
+                          }
+                          info={
+                            change.kind === 'changed-path'
+                              ? 'Изменён путь'
+                              : change.kind === 'tempo'
+                                ? 'BPM'
+                                : change.kind === 'attach-path'
+                                  ? 'Новый путь'
+                                  : 'Новый трек'
+                          }
+                          density={density}
+                          detailsSummary={
+                            detailsPaths
+                              ? detailsPaths.length > 1
+                                ? `${detailsPaths.length} файла`
+                                : undefined
+                              : undefined
+                          }
+                          details={
+                            <>
+                              {detailsPaths ? (
+                                <ul className="library-scan-review__paths">
+                                  {detailsPaths.map((path) => (
+                                    <li key={path}>
+                                      <code>{path}</code>
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : (
+                                <code>{fileRef}</code>
+                              )}
+                              {change.kind === 'changed-path' && (
+                                <div className="library-scan-review__resolution-group">
+                                  <span className="library-scan-review__status">
+                                    Требуется решение
+                                  </span>
+                                  <div
+                                    className="library-scan-review__resolutions"
+                                    role="group"
+                                    aria-label="Решение для изменившегося пути"
+                                  >
+                                    <label>
+                                      <input
+                                        type="radio"
+                                        name={radioName}
+                                        checked={(change.resolution ?? 'new-track') === 'new-track'}
+                                        onChange={() => setResolution(trackIndex, 'new-track')}
+                                      />
+                                      Новый трек
+                                    </label>
+                                    <label>
+                                      <input
+                                        type="radio"
+                                        name={radioName}
+                                        checked={change.resolution === 'same-track'}
+                                        onChange={() => setResolution(trackIndex, 'same-track')}
+                                      />
+                                      Тот же трек
+                                    </label>
+                                  </div>
+                                </div>
+                              )}
+                            </>
+                          }
+                        />
+                      </div>
+                    );
+                  })}
+                </LibraryWorkflowResultsSection>
               );
             })}
-          </div>
+          </LibraryWorkflowResults>
         </>
       )}
     </LibraryWorkflowDialog>

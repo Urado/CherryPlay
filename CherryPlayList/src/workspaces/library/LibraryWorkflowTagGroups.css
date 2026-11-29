@@ -1,0 +1,41 @@
+.library-workflow-top-tags {
+  display: grid;
+  min-width: 0;
+  gap: var(--spacing-md);
+}
+
+.library-workflow-top-tags h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-heading);
+}
+
+.library-workflow-top-tags__section {
+  display: grid;
+  min-width: 0;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-sm);
+}
+
+.library-workflow-top-tags__section[data-drag-over='true'] {
+  border-color: var(--accent-primary);
+  background: var(--accent-primary-light);
+}
+
+.library-workflow-top-tags__heading {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+}
+
+.library-workflow-top-tags__section > strong {
+  color: var(--text-secondary);
+  font-size: var(--font-size-secondary);
+  font-weight: var(--font-weight-heading);
+}

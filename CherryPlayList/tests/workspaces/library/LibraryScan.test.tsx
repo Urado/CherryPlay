@@ -1,10 +1,11 @@
 import '@testing-library/jest-dom';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { ipcService } from '../../../src/shared/services/ipcService';
 import { useLibraryStore } from '../../../src/workspaces/library/libraryDomainStore';
-import { LibraryView } from '../../../src/workspaces/library/LibraryView';
+
+import { renderInLibraryApplication } from './libraryTestApplication';
 
 jest.mock('../../../src/shared/services/ipcService', () => ({
   ipcService: {
@@ -24,8 +25,8 @@ jest.mock('@shared/hooks', () => ({
   }),
 }));
 
-const invoke = () => jest.mocked(ipcService).invoke;
-const on = () => jest.mocked(ipcService).on;
+const invoke = () => jest.spyOn(ipcService, 'invoke');
+const on = () => jest.spyOn(ipcService, 'on');
 const emptySnapshot = { tracks: [], tags: [], groups: [] };
 
 const hasJobId = (value: unknown): value is { jobId: string } =>
@@ -39,15 +40,11 @@ const hasChannelCall = (channel: string, matchesPayload: (payload: unknown) => b
     ([calledChannel, payload]) => calledChannel === channel && matchesPayload(payload),
   );
 
-const expectSharedModal = (dialog: HTMLElement) => {
-  const overlays = document.querySelectorAll('.modal-overlay');
-  const contents = document.querySelectorAll('.modal-content');
-  expect(overlays).toHaveLength(1);
-  expect(contents).toHaveLength(1);
-  expect(overlays[0]).toContainElement(contents[0] as HTMLElement);
-  expect(contents[0]).toBe(dialog);
-  expect(dialog).toHaveAttribute('role', 'dialog');
-  expect(dialog).toHaveAttribute('aria-modal', 'true');
+const expectWorkflowWindow = (content: HTMLElement) => {
+  const workflowWindow = screen.getByRole('region', {
+    name: 'Импорт и сканирование медиатеки',
+  });
+  expect(workflowWindow).toContainElement(content);
 };
 
 const scanPlan = {
@@ -91,6 +88,8 @@ const resetStore = () => {
     ready: false,
     selectedTrackId: null,
     busy: false,
+    workflowLocked: false,
+    libraryDirectory: null,
     error: null,
     tracks: [],
     availableTags: [],
@@ -104,7 +103,7 @@ const setupIpc = (status: 'created' | 'already-exists' = 'already-exists') => {
     if (channel === 'library:chooseCatalog')
       return Promise.resolve({
         status,
-        catalogRef: 'C:/Music/library.json',
+        selectedDirectory: 'C:/Music',
         snapshot: emptySnapshot,
       });
     if (channel === 'library:getSnapshot') return Promise.resolve(emptySnapshot);
@@ -134,35 +133,41 @@ beforeEach(() => {
 test('previews the root automatically when a new library is created', async () => {
   setupIpc('created');
   const user = userEvent.setup();
-  render(<LibraryView workspaceId="library" zoneId="catalog" />);
+  renderInLibraryApplication('library', 'catalog');
 
-  await user.click(screen.getByRole('button', { name: /открыть библиотеку/i }));
+  await user.click(screen.getByRole('button', { name: 'Открыть библиотеку…' }));
 
   await waitFor(() => {
     expect(hasChannelCall('library:previewScan', hasJobId)).toBe(true);
   });
-  const dialog = await screen.findByRole('dialog');
-  expectSharedModal(dialog);
-  expect(screen.getByText('Tango/NewGenre/song.mp3')).toBeInTheDocument();
+  const reviewPanel = await screen.findByRole('region', { name: 'Проверка изменений' });
+  expectWorkflowWindow(reviewPanel);
+  await user.click(screen.getByRole('button', { name: 'Подробнее о треке «song.mp3»' }));
+  expect(screen.getByRole('dialog', { name: 'Сведения о треке «song.mp3»' })).toHaveTextContent(
+    'Tango/NewGenre/song.mp3',
+  );
 });
 
-test('renders scan preview inside the shared modal surface', async () => {
+test('renders scan preview inside the shared workflow window', async () => {
   setupIpc('created');
   const user = userEvent.setup();
-  render(<LibraryView workspaceId="library" zoneId="catalog" />);
+  renderInLibraryApplication('library', 'catalog');
 
-  await user.click(screen.getByRole('button', { name: /открыть библиотеку/i }));
-  const dialog = await screen.findByRole('dialog');
-  expectSharedModal(dialog);
-  expect(dialog).toContainElement(screen.getByText('Tango/NewGenre/song.mp3'));
+  await user.click(screen.getByRole('button', { name: 'Открыть библиотеку…' }));
+  const reviewPanel = await screen.findByRole('region', { name: 'Проверка изменений' });
+  expectWorkflowWindow(reviewPanel);
+  await user.click(screen.getByRole('button', { name: 'Подробнее о треке «song.mp3»' }));
+  expect(screen.getByRole('dialog', { name: 'Сведения о треке «song.mp3»' })).toHaveTextContent(
+    'Tango/NewGenre/song.mp3',
+  );
 });
 
 test('keeps existing catalogs unchanged until manual rescan is requested', async () => {
   setupIpc('already-exists');
   const user = userEvent.setup();
-  render(<LibraryView workspaceId="library" zoneId="catalog" />);
+  renderInLibraryApplication('library', 'catalog');
 
-  await user.click(screen.getByRole('button', { name: /открыть библиотеку/i }));
+  await user.click(screen.getByRole('button', { name: 'Открыть библиотеку…' }));
   await screen.findByRole('button', { name: 'Пересканировать' });
 
   expect(hasChannelCall('library:previewScan', () => true)).toBe(false);
@@ -171,36 +176,38 @@ test('keeps existing catalogs unchanged until manual rescan is requested', async
   await waitFor(() => {
     expect(hasChannelCall('library:previewScan', hasJobId)).toBe(true);
   });
-  const dialog = await screen.findByRole('dialog');
-  expectSharedModal(dialog);
+  const reviewPanel = await screen.findByRole('region', { name: 'Проверка изменений' });
+  expectWorkflowWindow(reviewPanel);
 });
 
 test('cancel closes the preview without applying scan changes', async () => {
   setupIpc('created');
   const user = userEvent.setup();
-  render(<LibraryView workspaceId="library" zoneId="catalog" />);
+  renderInLibraryApplication('library', 'catalog');
 
-  await user.click(screen.getByRole('button', { name: /открыть библиотеку/i }));
-  await screen.findByRole('dialog');
+  await user.click(screen.getByRole('button', { name: 'Открыть библиотеку…' }));
+  await screen.findByRole('region', { name: 'Проверка изменений' });
   await user.click(screen.getByRole('button', { name: 'Отмена' }));
 
   expect(invoke()).not.toHaveBeenCalledWith('library:applyScan', expect.anything());
-  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.queryByRole('region', { name: 'Проверка изменений' })).not.toBeInTheDocument();
 });
 
 test('applies only selected folder tags and the chosen conflict resolution', async () => {
   setupIpc('already-exists');
   const user = userEvent.setup();
-  render(<LibraryView workspaceId="library" zoneId="catalog" />);
+  renderInLibraryApplication('library', 'catalog');
 
-  await user.click(screen.getByRole('button', { name: /открыть библиотеку/i }));
+  await user.click(screen.getByRole('button', { name: 'Открыть библиотеку…' }));
   await user.click(await screen.findByRole('button', { name: 'Пересканировать' }));
-  await screen.findByRole('dialog');
+  await screen.findByRole('region', { name: 'Проверка изменений' });
 
   const newGenre = screen.getByRole('checkbox', { name: /NewGenre/ });
   expect(newGenre).toBeChecked();
   await user.click(newGenre);
-  await user.click(screen.getByRole('radio', { name: /тот же трек/i }));
+  await user.click(screen.getByRole('button', { name: 'Подробнее о треке «song.mp3»' }));
+  const details = screen.getByRole('dialog', { name: 'Сведения о треке «song.mp3»' });
+  await user.click(within(details).getByRole('radio', { name: /тот же трек/i }));
   expect(hasChannelCall('library:applyScan', () => true)).toBe(false);
   await user.click(screen.getByRole('button', { name: /применить/i }));
 
@@ -232,7 +239,11 @@ test('shows scan progress and lets the user cancel the active scan', async () =>
   let rejectPreview!: (reason: DOMException) => void;
   invoke().mockImplementation((channel) => {
     if (channel === 'library:chooseCatalog')
-      return Promise.resolve({ status: 'already-exists', catalogRef: 'C:/Music/library.json', snapshot: emptySnapshot });
+      return Promise.resolve({
+        status: 'already-exists',
+        selectedDirectory: 'C:/Music',
+        snapshot: emptySnapshot,
+      });
     if (channel === 'library:getSnapshot') return Promise.resolve(emptySnapshot);
     if (channel === 'library:previewScan')
       return new Promise((_resolve, reject) => {
@@ -245,12 +256,12 @@ test('shows scan progress and lets the user cancel the active scan', async () =>
     return Promise.reject(new Error(`Unexpected IPC channel: ${channel}`));
   });
   const user = userEvent.setup();
-  render(<LibraryView workspaceId="library" zoneId="catalog" />);
-  await user.click(screen.getByRole('button', { name: /открыть библиотеку/i }));
+  renderInLibraryApplication('library', 'catalog');
+  await user.click(screen.getByRole('button', { name: 'Открыть библиотеку…' }));
   const rescan = await screen.findByRole('button', { name: 'Пересканировать' });
   await user.click(rescan);
   await screen.findByRole('progressbar');
-  expectSharedModal(screen.getByRole('dialog'));
+  expectWorkflowWindow(screen.getByRole('region', { name: 'Сканирование библиотеки' }));
 
   const previewCall = invoke().mock.calls.find(([channel]) => channel === 'library:previewScan');
   const payload = previewCall?.[1];
@@ -264,10 +275,7 @@ test('shows scan progress and lets the user cancel the active scan', async () =>
     });
   });
 
-  expect(await screen.findByRole('progressbar', { name: 'Прогресс сканирования' })).toHaveAttribute(
-    'value',
-    '1',
-  );
+  expect(await screen.findByRole('progressbar', { name: 'Поиск аудиофайлов' })).toHaveValue(1);
   await user.click(screen.getByRole('button', { name: /отменить сканирование/i }));
   await waitFor(() => {
     expect(
@@ -280,13 +288,13 @@ test('shows scan progress and lets the user cancel the active scan', async () =>
   expect(invoke()).not.toHaveBeenCalledWith('library:applyScan', expect.anything());
 });
 
-test('keeps the review open when Escape is pressed while applying a scan', async () => {
+test('keeps the review open while applying a scan', async () => {
   let resolveApply!: (value: unknown) => void;
   invoke().mockImplementation((channel) => {
     if (channel === 'library:chooseCatalog')
       return Promise.resolve({
         status: 'already-exists',
-        catalogRef: 'C:/Music/library.json',
+        selectedDirectory: 'C:/Music',
         snapshot: emptySnapshot,
       });
     if (channel === 'library:getSnapshot') return Promise.resolve(emptySnapshot);
@@ -300,23 +308,21 @@ test('keeps the review open when Escape is pressed while applying a scan', async
   });
 
   const user = userEvent.setup();
-  render(<LibraryView workspaceId="library" zoneId="catalog" />);
-  await user.click(screen.getByRole('button', { name: /открыть библиотеку/i }));
+  renderInLibraryApplication('library', 'catalog');
+  await user.click(screen.getByRole('button', { name: 'Открыть библиотеку…' }));
   await user.click(await screen.findByRole('button', { name: 'Пересканировать' }));
-  const reviewDialog = await screen.findByRole('dialog');
+  await screen.findByRole('region', { name: 'Проверка изменений' });
   const applyButton = screen.getByRole('button', { name: /применить/i });
   await user.click(applyButton);
   expect(applyButton).toBeDisabled();
 
-  act(() => {
-    reviewDialog.dispatchEvent(new Event('cancel', { bubbles: false, cancelable: true }));
-  });
-
-  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  expect(screen.getByRole('region', { name: 'Проверка изменений' })).toBeInTheDocument();
   expect(applyButton).toBeDisabled();
 
-  await act(async () => {
+  act(() => {
     resolveApply({ snapshot: makeSnapshot('C:/Music/Tango/NewGenre/song.mp3') });
   });
-  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  await waitFor(() =>
+    expect(screen.queryByRole('region', { name: 'Проверка изменений' })).not.toBeInTheDocument(),
+  );
 });

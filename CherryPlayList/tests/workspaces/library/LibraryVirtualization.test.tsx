@@ -1,8 +1,9 @@
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 
 import { useLibraryStore } from '../../../src/workspaces/library/libraryDomainStore';
-import { LibraryView } from '../../../src/workspaces/library/LibraryView';
+
+import { renderInLibraryApplication } from './libraryTestApplication';
 
 jest.mock('@shared/hooks', () => ({
   usePlaybackPreview: () => ({
@@ -31,7 +32,7 @@ test('renders a bounded window and reaches tracks at the end and through search'
     selectTrack,
     refresh: jest.fn().mockResolvedValue(undefined),
   });
-  render(<LibraryView workspaceId="library" zoneId="catalog" />);
+  renderInLibraryApplication('library', 'catalog');
   const list = screen.getByRole('region', { name: 'Треки библиотеки' });
   expect(screen.getAllByText(/^Track \d+$/).length).toBeLessThan(100);
   expect(screen.getByText('Track 0')).toBeInTheDocument();

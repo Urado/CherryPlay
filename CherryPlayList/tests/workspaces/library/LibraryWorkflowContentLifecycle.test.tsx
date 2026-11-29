@@ -113,13 +113,14 @@ test('keeps the active scan progress when the floating window is hidden and reop
   act(() => {
     publishProgress?.({
       jobId: activeJobId,
+      stage: 'bpm',
       processed: 1,
       total: 3,
       currentPath: 'Tango/Slow/song.wav',
     });
   });
 
-  expect(await screen.findByRole('progressbar', { name: 'Прогресс сканирования' })).toHaveValue(1);
+  expect(await screen.findByRole('progressbar', { name: 'Анализ BPM' })).toHaveValue(1);
   expect(screen.getByText('Tango/Slow/song.wav')).toBeInTheDocument();
 
   await user.click(
@@ -132,7 +133,7 @@ test('keeps the active scan progress when the floating window is hidden and reop
   expect(
     mockedIpcService.invoke.mock.calls.filter(([channel]) => channel === 'library:previewScan'),
   ).toHaveLength(previewCallsBeforeHide);
-  expect(await screen.findByRole('progressbar', { name: 'Прогресс сканирования' })).toHaveValue(1);
+  expect(await screen.findByRole('progressbar', { name: 'Анализ BPM' })).toHaveValue(1);
   expect(screen.getByText('Tango/Slow/song.wav')).toBeInTheDocument();
 
   await act(async () => {

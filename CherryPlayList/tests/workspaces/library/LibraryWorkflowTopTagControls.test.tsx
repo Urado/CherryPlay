@@ -11,7 +11,7 @@ jest.mock('../../../src/shared/services/ipcService', () => ({
   ipcService: {
     invoke: jest.fn(),
     on: jest.fn(() => jest.fn()),
-    showFolderDialog: jest.fn(),
+    showOpenFoldersDialog: jest.fn(),
   },
 }));
 
@@ -148,10 +148,11 @@ test('scan tag controls keep all proposals visible, re-enable only selected sour
   expect(within(proposals).getByRole('checkbox', { name: 'TangoTag' })).toBeChecked();
   expect(within(proposals).getByRole('checkbox', { name: 'FolderTag' })).not.toBeChecked();
 
-  const addTag = screen.getByRole('button', { name: 'Добавить тег…' });
-  await user.click(addTag);
-  await user.click(await screen.findByRole('checkbox', { name: 'SavedTag' }));
-  expect(screen.getByRole('group', { name: 'Добавлены вручную' })).toHaveTextContent('SavedTag');
+  const otherTags = within(within(proposals).getByRole('group', { name: 'Остальные теги' }));
+  await user.click(otherTags.getByRole('button', { name: 'Добавить тег' }));
+  await user.type(otherTags.getByRole('combobox'), 'Saved');
+  await user.click(screen.getByRole('option', { name: 'SavedTag' }));
+  expect(otherTags.getByRole('checkbox', { name: 'SavedTag' })).toBeChecked();
 
   await user.click(screen.getByRole('button', { name: 'Применить' }));
   await waitFor(() => {
@@ -172,9 +173,9 @@ test('scan tag controls keep all proposals visible, re-enable only selected sour
 test('folder import bulk-off preserves manual tags and excludes exact existing records', async () => {
   const user = userEvent.setup();
   const mockedIpcService = jest.mocked(ipcService);
-  mockedIpcService.showFolderDialog.mockResolvedValue('C:/Music');
+  mockedIpcService.showOpenFoldersDialog.mockResolvedValue(['C:/Music']);
   mockedIpcService.invoke.mockImplementation((channel) => {
-    if (channel === 'library:previewFolderImport') return Promise.resolve(importPreview);
+    if (channel === 'library:previewImport') return Promise.resolve(importPreview);
     if (channel === 'library:importFolder') {
       return Promise.resolve({
         imported: [],
@@ -187,21 +188,21 @@ test('folder import bulk-off preserves manual tags and excludes exact existing r
   });
 
   render(<LibraryWorkflowContent mode="import-folder" workspaceId="library" controls={controls} />);
-  await user.click(screen.getByRole('button', { name: 'Выбрать папку…' }));
+  await user.click(screen.getByRole('button', { name: 'Добавить папки…' }));
   await screen.findByRole('button', { name: 'Подробнее о треке «song-a.mp3»' });
 
-  const sourceTags = screen.getByRole('group', { name: 'Теги из папок' });
-  expect(within(sourceTags).getByRole('checkbox', { name: 'TangoTag' })).toBeChecked();
-  expect(within(sourceTags).getByRole('checkbox', { name: 'FolderTag' })).toBeChecked();
+  const dances = within(screen.getByRole('group', { name: 'Танцы' }));
+  const otherTags = within(screen.getByRole('group', { name: 'Остальные теги' }));
+  expect(dances.getByRole('checkbox', { name: 'TangoTag' })).toBeChecked();
+  expect(otherTags.getByRole('checkbox', { name: 'FolderTag' })).toBeChecked();
 
-  await user.click(within(sourceTags).getByRole('button', { name: 'Отключить все теги из папок' }));
-  expect(within(sourceTags).getByRole('checkbox', { name: 'TangoTag' })).not.toBeChecked();
-  expect(within(sourceTags).getByRole('checkbox', { name: 'FolderTag' })).not.toBeChecked();
-
-  await user.click(screen.getByRole('button', { name: 'Добавить тег…' }));
-  await user.type(screen.getByRole('searchbox', { name: 'Поиск тегов' }), 'ManualTag');
-  await user.click(screen.getByRole('button', { name: 'Добавить «ManualTag»' }));
-  expect(screen.getByRole('group', { name: 'Добавлены вручную' })).toHaveTextContent('ManualTag');
+  await user.click(otherTags.getByRole('button', { name: 'Добавить тег' }));
+  await user.type(otherTags.getByRole('combobox'), 'ManualTag');
+  await user.click(otherTags.getByRole('button', { name: 'Добавить «ManualTag»' }));
+  await user.click(screen.getByRole('button', { name: 'Отключить все теги из папок' }));
+  expect(dances.getByRole('checkbox', { name: 'TangoTag' })).not.toBeChecked();
+  expect(otherTags.getByRole('checkbox', { name: 'FolderTag' })).not.toBeChecked();
+  expect(otherTags.getByRole('checkbox', { name: 'ManualTag' })).toBeChecked();
 
   await user.click(screen.getByRole('button', { name: 'Импортировать' }));
   await waitFor(() => {

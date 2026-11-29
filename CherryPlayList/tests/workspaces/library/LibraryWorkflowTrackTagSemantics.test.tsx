@@ -11,7 +11,7 @@ jest.mock('../../../src/shared/services/ipcService', () => ({
   ipcService: {
     invoke: jest.fn(),
     on: jest.fn(() => jest.fn()),
-    showFolderDialog: jest.fn(),
+    showOpenFoldersDialog: jest.fn(),
   },
 }));
 
@@ -143,11 +143,17 @@ test('separates changed-path additions from saved tags and keeps paths and resol
   expect(within(details).getByRole('radio', { name: 'Тот же трек' })).toBeInTheDocument();
 
   await user.click(within(details).getByRole('radio', { name: 'Тот же трек' }));
-  expect(within(additions).queryByText('ExistingTag')).not.toBeInTheDocument();
-  expect(within(additions).getByText('FolderTag')).toBeInTheDocument();
+  const movedRowDetailsButton = await screen.findByRole('button', {
+    name: 'Подробнее о треке «song.mp3»',
+  });
+  await user.click(movedRowDetailsButton);
+  const movedDetails = screen.getByRole('dialog', { name: 'Сведения о треке «song.mp3»' });
+  const movedAdditions = within(movedDetails).getByRole('group', { name: 'Добавляемые теги' });
+  expect(within(movedAdditions).queryByText('ExistingTag')).not.toBeInTheDocument();
+  expect(within(movedAdditions).getByText('FolderTag')).toBeInTheDocument();
 
   await user.click(
-    within(additions).getByRole('button', { name: 'Снять тег «FolderTag» с версии' }),
+    within(movedAdditions).getByRole('button', { name: 'Снять тег «FolderTag» с версии' }),
   );
   await user.click(screen.getByRole('button', { name: 'Применить' }));
 
@@ -163,9 +169,9 @@ test('separates changed-path additions from saved tags and keeps paths and resol
 test('classifies an exact-match folder import as existing and keeps its paths and tags in details', async () => {
   const user = userEvent.setup();
   const mockedIpcService = jest.mocked(ipcService);
-  mockedIpcService.showFolderDialog.mockResolvedValue('C:/Music');
+  mockedIpcService.showOpenFoldersDialog.mockResolvedValue(['C:/Music']);
   mockedIpcService.invoke.mockImplementation((channel) => {
-    if (channel === 'library:previewFolderImport') return Promise.resolve(importPreview);
+    if (channel === 'library:previewImport') return Promise.resolve(importPreview);
     if (channel === 'library:importFolder') {
       return Promise.resolve({
         imported: [],
@@ -178,7 +184,7 @@ test('classifies an exact-match folder import as existing and keeps its paths an
   });
 
   render(<LibraryWorkflowContent mode="import-folder" workspaceId="library" controls={controls} />);
-  await user.click(screen.getByRole('button', { name: 'Выбрать папку…' }));
+  await user.click(screen.getByRole('button', { name: 'Добавить папки…' }));
   await screen.findByRole('button', { name: 'Подробнее о треке «song.mp3»' });
   const rowDetails = screen.getByRole('button', { name: 'Подробнее о треке «song.mp3»' });
   await user.click(rowDetails);

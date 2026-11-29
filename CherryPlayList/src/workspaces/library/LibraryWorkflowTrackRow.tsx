@@ -4,9 +4,11 @@ import { Chip } from '@shared/components';
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import type { LibraryTrack } from './libraryData';
+import { getLibraryTagType } from './libraryData';
+import type { LibraryTagType, LibraryTrack } from './libraryData';
 import { LibraryTagOverflow } from './LibraryTagOverflow';
-import { LibraryTagPicker } from './LibraryTagPicker';
+import { LibraryTagSet } from './LibraryTagSet';
+import type { LibraryTagEditor } from './LibraryTagSet';
 import { LibraryTrackRow } from './LibraryTrackRow';
 import type { LibraryWorkflowRowDensity } from './useLibraryWorkflowRowDensity';
 import './LibraryWorkflowTrackRow.css';
@@ -15,6 +17,11 @@ interface LibraryWorkflowTrackRowProps {
   fileRef: string;
   playablePath?: string;
   tagNames: string[];
+  bpm?: number;
+  tpm?: number;
+  timeSignature?: string;
+  proposedTempo?: { bpm: number; timeSignature: string; tpm?: number };
+  onRemoveTempo?: () => void;
   existingTagNames?: readonly string[];
   isActive: boolean;
   isPlaying: boolean;
@@ -22,7 +29,7 @@ interface LibraryWorkflowTrackRowProps {
   onSelect?: () => void;
   onPlay: (track: LibraryTrack) => void;
   onPause: () => void;
-  tagTypesByName?: Readonly<Record<string, 'dance' | 'general'>>;
+  tagTypesByName?: Readonly<Record<string, LibraryTagType>>;
   availableTagNames?: readonly string[];
   onToggleTag?: (tag: string) => void;
   detailsSummary?: React.ReactNode;
@@ -46,15 +53,22 @@ const createTrack = (
   fileRef: string,
   playablePath: string | undefined,
   tagNames: string[],
+  bpm?: number,
+  tpm?: number,
+  timeSignature?: string,
+  artist = '',
 ): LibraryTrack => {
   const title = fileName(fileRef);
   const extension = title.includes('.') ? title.split('.').pop()?.toUpperCase() : undefined;
   return {
     id: `workflow-${fileRef}`,
     title,
-    artist: '',
+    artist,
     audioFileFormats: extension ? [extension] : [],
     audioFilePath: playablePath,
+    bpm,
+    tpm,
+    timeSignature,
     tags: tagNames,
   };
 };
@@ -63,6 +77,11 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
   fileRef,
   playablePath,
   tagNames,
+  bpm,
+  tpm,
+  timeSignature,
+  proposedTempo,
+  onRemoveTempo,
   existingTagNames = [],
   isActive,
   isPlaying,
@@ -81,7 +100,24 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
   info,
   density = 'added',
 }) => {
-  const track = createTrack(fileRef, playablePath, tagNames);
+  const compactInfo = density === 'added' && typeof info === 'string' ? info : '';
+  const track = createTrack(fileRef, playablePath, tagNames, bpm, tpm, timeSignature, compactInfo);
+  const tempoSummary =
+    [
+      bpm === undefined ? undefined : `${bpm} BPM`,
+      tpm === undefined ? undefined : `${Math.round(tpm)} TPM`,
+      timeSignature,
+    ]
+      .filter((value): value is string => Boolean(value))
+      .join(' · ') || undefined;
+  const rowInfo =
+    tempoSummary && info ? (
+      <>
+        {tempoSummary} · {info}
+      </>
+    ) : (
+      (tempoSummary ?? info)
+    );
   const detailsId = useId();
   const infoId = `${detailsId}-info`;
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -100,25 +136,24 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
     dance: tagNames.filter((tag) => tagTypesByName[tag] === 'dance'),
     general: tagNames.filter((tag) => tagTypesByName[tag] !== 'dance'),
   };
-  const selectableByType = {
-    dance: (availableTagNames ?? []).filter(
-      (tag) =>
-        !tagNames.some((selected) => selected.toLocaleLowerCase() === tag.toLocaleLowerCase()) &&
-        tagTypesByName[tag] === 'dance',
-    ),
-    general: (availableTagNames ?? []).filter(
-      (tag) =>
-        !tagNames.some((selected) => selected.toLocaleLowerCase() === tag.toLocaleLowerCase()) &&
-        tagTypesByName[tag] !== 'dance',
-    ),
+  const hasAvailableType = (type: LibraryTagType) =>
+    availableTagNames?.some((tag) => getLibraryTagType(tag, tagTypesByName) === type) ?? false;
+  const availablePickerTypes = {
+    dance: hasAvailableType('dance'),
+    general: hasAvailableType('general'),
   };
   const missingPickerTypes = {
-    dance: Boolean(onToggleTag && availableTagNames && selectableByType.dance.length === 0),
-    general: Boolean(onToggleTag && availableTagNames && selectableByType.general.length === 0),
+    dance: Boolean(onToggleTag && availableTagNames && !availablePickerTypes.dance),
+    general: Boolean(onToggleTag && availableTagNames && !availablePickerTypes.general),
   };
   const [visibleCounts, setVisibleCounts] = useState<Record<string, number>>({});
   const rowRef = useRef<HTMLDivElement>(null);
-  const tagSignature = JSON.stringify([addedByType, existingTagNames, density, selectableByType]);
+  const tagSignature = JSON.stringify([
+    addedByType,
+    existingTagNames,
+    density,
+    availablePickerTypes,
+  ]);
 
   useLayoutEffect(() => {
     const row = rowRef.current;
@@ -129,7 +164,8 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
         const column = row.querySelector<HTMLElement>(`[data-workflow-column="${key}"]`);
         const source = row.querySelector<HTMLElement>(`[data-workflow-measure="${key}"]`);
         if (!column || !source) continue;
-        const width = column.getBoundingClientRect().width;
+        const chips = column.querySelector('.library-workflow-track-row__chips') ?? column;
+        const width = chips.getBoundingClientRect().width;
         if (width <= 0) continue;
         const chip = source.querySelector<HTMLElement>('.library-tag-chip');
         const label = chip?.querySelector<HTMLElement>('.cp-chip__label');
@@ -140,8 +176,8 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
             : key === 'dance'
               ? addedByType.dance
               : addedByType.general;
-        const gap = Number.parseFloat(getComputedStyle(column).columnGap) || 0;
-        const picker = column.querySelector<HTMLElement>('.library-tag-picker--row');
+        const gap = Number.parseFloat(getComputedStyle(chips).columnGap) || 0;
+        const picker = column.querySelector<HTMLElement>('.library-tag-set__editor');
         const pickerWidth = picker?.getBoundingClientRect().width ?? 0;
         const overflowWidth = 32 + String(tags.length).length * 6;
         let used = pickerWidth;
@@ -172,7 +208,9 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
     measure();
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(measure);
-    row.querySelectorAll('[data-workflow-column]').forEach((column) => observer.observe(column));
+    row.querySelectorAll('[data-workflow-column], .library-tag-set__editor').forEach((element) => {
+      observer.observe(element);
+    });
     return () => observer.disconnect();
   }, [tagSignature, addedByType.dance, addedByType.general, existingTagNames]);
 
@@ -214,6 +252,9 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
         hiddenAddedByType.general.length > 0 ||
         missingPickerTypes.dance ||
         missingPickerTypes.general));
+  const savedTempoLabel = [bpm === undefined ? undefined : `${bpm} BPM`, timeSignature]
+    .filter((value): value is string => Boolean(value))
+    .join(' · ');
   const showInfoInline = density === 'wide' && Boolean(info);
   const title = track.title;
 
@@ -251,7 +292,7 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
     if (!isOpen) return;
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target;
-      if (target instanceof Element && target.closest('.library-tag-picker__panel')) return;
+      if (target instanceof Element && target.closest('.library-tag-popup')) return;
       if (
         target instanceof Node &&
         !buttonRef.current?.contains(target) &&
@@ -262,7 +303,7 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        if (event.target instanceof Element && event.target.closest('.library-tag-picker__panel')) {
+        if (event.target instanceof Element && event.target.closest('.library-tag-popup')) {
           return;
         }
         event.preventDefault();
@@ -290,9 +331,29 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
     inDetails: boolean,
     forcePicker: boolean,
   ) => {
-    const selectableTags = selectableByType[tagType];
-    const showPicker = ((includePicker && selectableTags.length > 0) || forcePicker) && onToggleTag;
-    if (!tags.length && hiddenTags.length === 0 && !showPicker) return null;
+    const addTag =
+      (includePicker && availablePickerTypes[tagType]) || forcePicker ? onToggleTag : undefined;
+    if (!tags.length && hiddenTags.length === 0 && !addTag) return null;
+    const allTags = [...tags, ...hiddenTags];
+    const renderTag = (tag: string) => (
+      <Chip
+        label={tag}
+        className="library-tag-chip"
+        onRemove={onToggleTag ? () => onToggleTag(tag) : undefined}
+        removeLabel={onToggleTag ? `Снять тег «${tag}» с версии` : undefined}
+      />
+    );
+    const editor: LibraryTagEditor | undefined =
+      onToggleTag && availableTagNames
+        ? {
+            label: tagType === 'dance' ? 'Добавить танец к треку' : 'Добавить тег к треку',
+            availableTags: availableTagNames,
+            tagTypesByName,
+            excludedTags: tagNames,
+            onAdd: onToggleTag,
+            dropdownClassName: 'library-workflow-tag-picker-panel',
+          }
+        : undefined;
     return (
       <div className="library-workflow-track-row__tag-section" key={tagType}>
         {inDetails && (
@@ -301,41 +362,28 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
           </span>
         )}
         <div
-          className="library-workflow-track-row__chips"
+          className="library-workflow-track-row__tag-items"
           data-workflow-column={inDetails ? undefined : tagType}
         >
-          {tags.map((tag) => (
-            <Chip
-              key={tag}
-              label={tag}
-              className="library-tag-chip"
-              onRemove={onToggleTag ? () => onToggleTag(tag) : undefined}
-              removeLabel={onToggleTag ? `Снять тег «${tag}» с версии` : undefined}
-            />
-          ))}
-          {hiddenTags.length > 0 && (
-            <LibraryTagOverflow
-              tags={hiddenTags}
-              ariaLabel={`Показать ещё ${hiddenTags.length} скрытых добавляемых тегов`}
-              tagTypesByName={tagTypesByName}
-              onToggle={onToggleTag}
-            />
-          )}
-          {showPicker && (
-            <LibraryTagPicker
-              label="+"
-              ariaLabel={tagType === 'dance' ? 'Добавить танец к треку' : 'Добавить тег к треку'}
-              className="library-tag-picker--row"
-              panelClassName="library-workflow-tag-picker-panel"
-              tags={selectableTags}
-              selectedTags={[]}
-              tagTypesByName={tagTypesByName}
-              tagTypeScope={tagType}
-              defaultTagType={tagType}
-              allTags={availableTagNames}
-              onToggle={onToggleTag}
-            />
-          )}
+          <LibraryTagSet
+            className="library-workflow-track-row__chips"
+            type={tagType}
+            tags={allTags}
+            visibleCount={tags.length}
+            renderTag={renderTag}
+            renderOverflow={(overflowTags) => (
+              <LibraryTagOverflow
+                tags={allTags}
+                hiddenCount={overflowTags.length}
+                type={tagType}
+                ariaLabel={`Показать ещё ${overflowTags.length} скрытых добавляемых тегов`}
+                tagTypesByName={tagTypesByName}
+                renderTag={renderTag}
+                editor={editor}
+              />
+            )}
+            editor={addTag ? editor : undefined}
+          />
         </div>
       </div>
     );
@@ -368,7 +416,7 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
           <strong className="library-workflow-track-row__section-title">Добавляемые теги</strong>
         )}
         {!inDetails && (
-          <strong className="library-workflow-track-row__inline-label">Добавляемые</strong>
+          <strong className="library-workflow-track-row__inline-label">Добавятся</strong>
         )}
         {renderAddedGroup(
           'dance',
@@ -407,7 +455,7 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
           <strong className="library-workflow-track-row__section-title">Существующие теги</strong>
         )}
         {!inDetails && (
-          <strong className="library-workflow-track-row__inline-label">Существующие</strong>
+          <strong className="library-workflow-track-row__inline-label">Уже есть</strong>
         )}
         <div
           className="library-workflow-track-row__chips"
@@ -425,7 +473,8 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
             ))}
           {hiddenTags.length > 0 && (
             <LibraryTagOverflow
-              tags={hiddenTags}
+              tags={[...names, ...hiddenTags]}
+              hiddenCount={hiddenTags.length}
               ariaLabel={`Показать ещё ${hiddenTags.length} скрытых сохранённых тегов`}
               tagTypesByName={tagTypesByName}
             />
@@ -442,11 +491,33 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
       ? renderExistingTags(inlineExisting, hiddenExisting)
       : null;
   const rowContent =
-    inlineAddedTags || inlineExistingTags || showInfoInline ? (
+    inlineAddedTags || inlineExistingTags || showInfoInline || proposedTempo || savedTempoLabel ? (
       <div className="library-workflow-track-row__inline">
         {inlineAddedTags}
         {inlineExistingTags}
-        {showInfoInline && <span className="library-workflow-track-row__info">{info}</span>}
+        {showInfoInline && (
+          <span className="library-workflow-track-row__info" aria-hidden="true">
+            {info}
+          </span>
+        )}
+        {(savedTempoLabel || proposedTempo) && (
+          <div className="library-workflow-track-row__tempo-proposal">
+            <Chip
+              label={
+                bpm !== undefined || !proposedTempo
+                  ? savedTempoLabel
+                  : `${proposedTempo.bpm} BPM · ${timeSignature ?? proposedTempo.timeSignature}`
+              }
+              className="library-tag-chip"
+              onRemove={bpm === undefined && proposedTempo ? onRemoveTempo : undefined}
+              removeLabel={
+                bpm === undefined && proposedTempo
+                  ? `Отключить BPM для трека «${title}»`
+                  : undefined
+              }
+            />
+          </div>
+        )}
       </div>
     ) : null;
   const rowActions = (
@@ -463,7 +534,7 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
       aria-expanded={isOpen}
       aria-controls={detailsId}
       title={`Подробнее о треке «${title}»`}
-      aria-describedby={info ? infoId : undefined}
+      aria-describedby={rowInfo ? infoId : undefined}
       onClick={(event) => {
         event.stopPropagation();
         setIsOpen(!isOpen);
@@ -474,7 +545,7 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
   return (
     <div
       ref={rowRef}
-      className={`library-workflow-track-row library-workflow-track-row--${density}`}
+      className={`library-workflow-track-row library-workflow-track-row--${density}${proposedTempo ? ' library-workflow-track-row--proposal' : ''}`}
       style={{ containerName: 'library', containerType: 'inline-size' }}
     >
       <div className="library-workflow-track-row__measurements" aria-hidden="true" inert>
@@ -504,9 +575,9 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
         workflowContent={rowContent}
         workflowActions={rowActions}
       />
-      {info && (
+      {rowInfo && (
         <span id={infoId} className="visually-hidden">
-          {info}
+          {rowInfo}
         </span>
       )}
       {isOpen &&
@@ -528,9 +599,13 @@ export const LibraryWorkflowTrackRow: React.FC<LibraryWorkflowTrackRowProps> = (
             {detailsSummary && (
               <p className="library-workflow-track-row__popover-info">{detailsSummary}</p>
             )}
-            {info && !showInfoInline && (
-              <p className="library-workflow-track-row__popover-info">{info}</p>
+            {proposedTempo && (
+              <p className="library-workflow-track-row__popover-info">
+                {proposedTempo.bpm} BPM · {proposedTempo.timeSignature}
+                {proposedTempo.tpm === undefined ? '' : ` · ${proposedTempo.tpm} TPM`}
+              </p>
             )}
+            {rowInfo && <p className="library-workflow-track-row__popover-info">{rowInfo}</p>}
             {showExistingInPopup &&
               renderExistingTags(
                 density === 'wide' || density === 'existing' || density === 'added'

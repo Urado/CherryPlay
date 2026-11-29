@@ -15,7 +15,7 @@ jest.mock('../../../src/shared/services/ipcService', () => ({
   ipcService: {
     invoke: jest.fn(),
     on: jest.fn(() => jest.fn()),
-    showFolderDialog: jest.fn(),
+    showOpenFoldersDialog: jest.fn(),
   },
 }));
 
@@ -29,6 +29,9 @@ jest.mock('@shared/hooks', () => ({
 }));
 
 const emptySnapshot = { tracks: [], tags: [], groups: [] };
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
 const folderPreview = {
   plan: {
     tags: [{ name: 'Slow', type: 'Обычный' }],
@@ -76,9 +79,9 @@ const OpenImportButton: React.FC = () => {
 test('opens hosted folder import and previews a selected folder without an update loop', async () => {
   const user = userEvent.setup();
   const mockedIpcService = jest.mocked(ipcService);
-  mockedIpcService.showFolderDialog.mockResolvedValue('C:/Music');
+  mockedIpcService.showOpenFoldersDialog.mockResolvedValue(['C:/Music']);
   mockedIpcService.invoke.mockImplementation((channel) => {
-    if (channel === 'library:previewFolderImport') return Promise.resolve(folderPreview);
+    if (channel === 'library:previewImport') return Promise.resolve(folderPreview);
     if (channel === 'library:importFolder') {
       return Promise.resolve({
         imported: ['slow-song'],
@@ -105,18 +108,20 @@ test('opens hosted folder import and previews a selected folder without an updat
 
   render(<HostedImportWorkflow />);
   await user.click(screen.getByRole('button', { name: 'Open import' }));
-  expect(await screen.findByRole('button', { name: 'Выбрать папку…' })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: 'Добавить папки…' })).toBeInTheDocument();
 
-  await user.click(screen.getByRole('button', { name: 'Выбрать папку…' }));
+  await user.click(screen.getByRole('button', { name: 'Добавить папки…' }));
   await waitFor(() => {
-    const previewStarted = mockedIpcService.invoke.mock.calls.some(
-      ([channel, payload]) =>
-        channel === 'library:previewFolderImport' &&
-        typeof payload === 'object' &&
-        payload !== null &&
-        'path' in payload &&
-        payload.path === 'C:/Music',
-    );
+    const previewPayload: unknown = mockedIpcService.invoke.mock.calls.find(
+      ([channel]) => channel === 'library:previewImport',
+    )?.[1];
+    const previewStarted =
+      isRecord(previewPayload) &&
+      Array.isArray(previewPayload.sources) &&
+      previewPayload.sources.some(
+        (source: unknown) =>
+          isRecord(source) && source.kind === 'folder' && source.path === 'C:/Music',
+      );
     expect(previewStarted).toBe(true);
   });
   expect(await screen.findByText('Записей после объединения копий')).toBeInTheDocument();

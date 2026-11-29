@@ -39,10 +39,6 @@ jest.mock('../../../src/shared/services', () => ({
   },
 }));
 
-jest.mock('../../../src/workspaces/library/LibraryTagPicker', () => ({
-  LibraryTagPicker: () => null,
-}));
-
 jest.mock('@shared/components', () => {
   const actual = jest.requireActual<Record<string, unknown>>('@shared/components');
   const ReactModule = jest.requireActual<typeof React>('react');

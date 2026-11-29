@@ -8,7 +8,7 @@ import { LibraryFolderImport } from '../../../src/workspaces/library/LibraryFold
 jest.mock('../../../src/shared/services/ipcService', () => ({
   ipcService: {
     invoke: jest.fn(),
-    showFolderDialog: jest.fn(),
+    showOpenFoldersDialog: jest.fn(),
     on: jest.fn(() => jest.fn()),
   },
 }));
@@ -50,20 +50,20 @@ const isFolderImportPayload = (value: unknown): value is FolderImportPayload => 
   }
   return plan.tracks.every(
     (track: unknown) =>
-      Boolean(track) &&
       typeof track === 'object' &&
+      track !== null &&
       'tagNames' in track &&
       Array.isArray(track.tagNames) &&
       track.tagNames.every((tag: unknown) => typeof tag === 'string'),
   );
 };
 
-test('folder-tag picker controls the plan passed to folder import', async () => {
+test('folder tag checkboxes control the plan passed to folder import', async () => {
   const user = userEvent.setup();
   const onComplete = jest.fn().mockResolvedValue(undefined);
-  jest.mocked(ipcService).showFolderDialog.mockResolvedValue('C:/Music/Кросс');
+  jest.mocked(ipcService).showOpenFoldersDialog.mockResolvedValue(['C:/Music/Кросс']);
   jest.mocked(ipcService).invoke.mockImplementation((channel) => {
-    if (channel === 'library:previewFolderImport') {
+    if (channel === 'library:previewImport') {
       return Promise.resolve({ plan: folderPlan, fileCount: 1, scanErrors: [] });
     }
     if (channel === 'library:importFolder') {
@@ -78,14 +78,11 @@ test('folder-tag picker controls the plan passed to folder import', async () => 
   });
 
   render(<LibraryFolderImport disabled={false} onComplete={onComplete} existingTagTypes={{}} />);
-  await user.click(screen.getByRole('button', { name: /импортировать папку/i }));
-  await user.click(await screen.findByRole('button', { name: 'Выбрать папку…' }));
+  await user.click(await screen.findByRole('button', { name: 'Добавить папки…' }));
   await screen.findByText('Записей после объединения копий');
 
-  const folderTagsPicker = screen.getByRole('button', { name: 'Теги из папок для импорта' });
-  await user.click(folderTagsPicker);
-  const folderTagOptions = screen.getByRole('group', { name: 'Обычный' });
-  const tangoOption = within(folderTagOptions).getByLabelText('Танго');
+  const folderTagOptions = screen.getByRole('group', { name: 'Остальные теги' });
+  const tangoOption = within(folderTagOptions).getByRole('checkbox', { name: 'Танго' });
   expect(tangoOption).toBeChecked();
   await user.click(tangoOption);
   expect(tangoOption).not.toBeChecked();

@@ -8,26 +8,17 @@ import { LibraryFolderImport } from '../../../src/workspaces/library/LibraryFold
 jest.mock('../../../src/shared/services/ipcService', () => ({
   ipcService: {
     invoke: jest.fn(),
-    showFolderDialog: jest.fn(),
+    showOpenFoldersDialog: jest.fn(),
     on: jest.fn(() => jest.fn()),
   },
 }));
 
-const invoke = () => jest.mocked(ipcService).invoke;
-const chooseFolder = () => jest.mocked(ipcService).showFolderDialog;
-
-beforeAll(() => {
-  HTMLDialogElement.prototype.showModal = function showModal() {
-    this.open = true;
-  };
-  HTMLDialogElement.prototype.close = function close() {
-    this.open = false;
-  };
-});
+const invoke = () => jest.spyOn(ipcService, 'invoke');
+const chooseFolder = () => jest.spyOn(ipcService, 'showOpenFoldersDialog');
 
 beforeEach(() => {
   jest.clearAllMocks();
-  chooseFolder().mockResolvedValue('C:/Music');
+  chooseFolder().mockResolvedValue(['C:/Music']);
 });
 
 const previewPlan = {
@@ -45,7 +36,7 @@ const previewPlan = {
 
 const setupImport = async (user: ReturnType<typeof userEvent.setup>) => {
   invoke().mockImplementation((channel) => {
-    if (channel === 'library:previewFolderImport')
+    if (channel === 'library:previewImport')
       return Promise.resolve({ plan: previewPlan, fileCount: 1, scanErrors: [] });
     if (channel === 'library:importFolder')
       return Promise.resolve({ imported: ['track'], alreadyImported: [], failed: [] });
@@ -59,35 +50,23 @@ const setupImport = async (user: ReturnType<typeof userEvent.setup>) => {
       existingTagTypes={{}}
     />,
   );
-  await user.click(screen.getByRole('button', { name: /импортировать папку/i }));
-  await user.click(screen.getByRole('button', { name: /Выбрать папку/ }));
+  await user.click(screen.getByRole('button', { name: /Добавить папки…/ }));
   await screen.findByText('Аудиофайлов найдено');
 };
-
-test('reopens the import dialog after a successful import', async () => {
-  const user = userEvent.setup();
-  await setupImport(user);
-
-  await user.click(screen.getByRole('button', { name: 'Импортировать', exact: true }));
-
-  expect(screen.queryByRole('dialog', { name: 'Импорт папки' })).not.toBeInTheDocument();
-  await user.click(screen.getByRole('button', { name: /импортировать папку/i }));
-  expect(screen.getByRole('dialog', { name: 'Импорт папки' })).toBeInTheDocument();
-});
 
 test('keeps folder tag order when a tag checkbox is toggled', async () => {
   const user = userEvent.setup();
   await setupImport(user);
-  const heading = screen.getByRole('heading', { name: 'Теги из папок' });
-  const section = heading.parentElement as HTMLElement;
-  const initialLabels = within(section)
-    .getAllByRole('checkbox')
-    .map((checkbox) => checkbox.parentElement?.textContent?.trim());
+  const section = screen.getByRole('group', { name: 'Остальные теги' });
+  const getTagOrder = () => {
+    const checkboxes = within(section).getAllByRole('checkbox');
+    return ['Tango', 'Slow'].map((name) =>
+      checkboxes.indexOf(within(section).getByRole('checkbox', { name })),
+    );
+  };
+  const initialOrder = getTagOrder();
 
-  await user.click(within(section).getByRole('checkbox', { name: /Tango/ }));
+  await user.click(within(section).getByRole('checkbox', { name: 'Tango' }));
 
-  const labelsAfterToggle = within(section)
-    .getAllByRole('checkbox')
-    .map((checkbox) => checkbox.parentElement?.textContent?.trim());
-  expect(labelsAfterToggle).toEqual(initialLabels);
+  expect(getTagOrder()).toEqual(initialOrder);
 });

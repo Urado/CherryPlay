@@ -3,7 +3,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 
 import { useLibraryStore } from '../../../src/workspaces/library/libraryDomainStore';
 import { LibraryTrackGroupView } from '../../../src/workspaces/library/LibraryTrackGroupView';
-import { LibraryView } from '../../../src/workspaces/library/LibraryView';
+
+import { renderInLibraryApplication } from './libraryTestApplication';
 
 const startPlayback = jest.fn();
 const pausePlayback = jest.fn();
@@ -44,7 +45,7 @@ beforeEach(() => {
 test('plays a track from the catalog row without selecting it', () => {
   const selectTrack = jest.fn();
   useLibraryStore.setState({ selectTrack });
-  render(<LibraryView workspaceId="library" zoneId="catalog" />);
+  renderInLibraryApplication('library', 'catalog');
   const row = screen.getByRole('button', { name: /Track/ });
   fireEvent.click(within(row).getByRole('button', { name: 'Предпрослушать' }));
   expect(startPlayback).toHaveBeenCalledWith(

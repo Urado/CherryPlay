@@ -15,6 +15,7 @@ import {
 import { Library } from '../../Domains/Library/library.js';
 import type { LibraryScanChange, LibraryScanPlan } from '../../Domains/Library/libraryScanPlan.js';
 import { FileLibraryRepository } from '../../Domains/Library/repository.js';
+import { analyzeTempo, type TempoCandidate } from '../audio/tempoAnalyzer.js';
 import { isAudioFile } from '../utils/fsHelpers.js';
 
 import { scanFolderForAudio, scanImportSources } from './libraryFolderScan.js';
@@ -23,6 +24,7 @@ let selectedDirectory: string | undefined;
 let operationQueue: Promise<void> = Promise.resolve();
 const folderImportJobs = new Map<string, { controller: AbortController; committing: boolean }>();
 const scanJobs = new Map<string, { controller: AbortController }>();
+let bpmAnalysisJob: { jobId: string; controller: AbortController } | undefined;
 
 const withScanJob = async <T>(jobId: string, action: (signal: AbortSignal) => Promise<T>) => {
   if (scanJobs.has(jobId)) throw new Error('Операция с таким идентификатором уже выполняется');
@@ -69,7 +71,7 @@ const isLibraryScanPlan = (value: unknown): value is LibraryScanPlan => {
     if (
       !isRecord(track) ||
       typeof track.kind !== 'string' ||
-      !['new-track', 'attach-path', 'changed-path'].includes(track.kind) ||
+      !['new-track', 'attach-path', 'changed-path', 'tempo'].includes(track.kind) ||
       !Array.isArray(track.fileRefs) ||
       !track.fileRefs.every((fileRef: unknown) => typeof fileRef === 'string') ||
       typeof track.contentHash !== 'string' ||
@@ -160,6 +162,43 @@ const snapshotFor = async (directory: string): Promise<LibraryUiSnapshot> => {
   };
 };
 
+const normalizeTempoCandidates = (candidates: TempoCandidate[]): TempoCandidate[] =>
+  candidates.slice(0, 5).map((candidate) => ({
+    bpm: Math.round(candidate.bpm),
+    timeSignature: candidate.timeSignature,
+    ...(candidate.tpm !== undefined ? { tpm: Math.round(candidate.tpm) } : {}),
+  }));
+
+const analyzePreviewTracks = async <T extends { tempoCandidates?: TempoCandidate[] }>(
+  tracks: T[],
+  pathFor: (track: T) => string | undefined,
+  signal: AbortSignal,
+  report: (processed: number, total: number, path: string) => void,
+  errors: Array<{ path: string; error: string }>,
+): Promise<void> => {
+  const eligible = tracks.flatMap((track) => {
+    const path = pathFor(track);
+    return path ? [{ track, path }] : [];
+  });
+  for (const [index, { track, path }] of eligible.entries()) {
+    signal.throwIfAborted();
+    report(index, eligible.length, path);
+    try {
+      const candidates = normalizeTempoCandidates(await analyzeTempo(path, signal));
+      signal.throwIfAborted();
+      if (candidates.length) track.tempoCandidates = candidates;
+      else errors.push({ path, error: 'Не удалось определить BPM' });
+    } catch (error) {
+      signal.throwIfAborted();
+      errors.push({
+        path,
+        error: `BPM: ${error instanceof Error ? error.message : String(error)}`,
+      });
+    }
+    report(index + 1, eligible.length, path);
+  }
+};
+
 const success = <T>(data: T) => ({ success: true as const, data });
 const failure = (error: unknown) => ({
   success: false as const,
@@ -176,6 +215,145 @@ const withResult = <T>(action: () => Promise<T>) =>
   });
 
 export const registerLibraryHandlers = (): void => {
+  ipcMain.handle('library:cancelBpmAnalysis', (_event, payload: { jobId?: unknown }) => {
+    if (typeof payload?.jobId !== 'string' || !payload.jobId)
+      return failure(new Error('Некорректный идентификатор анализа'));
+    const cancelled = bpmAnalysisJob?.jobId === payload.jobId;
+    if (cancelled) bpmAnalysisJob?.controller.abort();
+    return success({ cancelled });
+  });
+
+  ipcMain.handle('library:analyzeMissingBpm', async (event, payload: { jobId?: unknown }) => {
+    if (typeof payload?.jobId !== 'string' || !payload.jobId)
+      return failure(new Error('Некорректный идентификатор анализа'));
+    if (bpmAnalysisJob) return failure(new Error('Анализ BPM уже выполняется'));
+    const job = { jobId: payload.jobId, controller: new AbortController() };
+    bpmAnalysisJob = job;
+    try {
+      const directory = requireDirectory();
+      const snapshot = await snapshotFor(directory);
+      const tracks = snapshot.tracks.filter((track) => track.bpm === undefined);
+      const errors: Array<{ trackId: string; path: string; error: string }> = [];
+      let analyzed = 0;
+      let completed = 0;
+      for (const track of tracks) {
+        if (job.controller.signal.aborted) break;
+        const path =
+          track.resolvedFilePath ?? resolve(directory, track.fileRef || track.fileRefs?.[0] || '');
+        try {
+          event.sender.send('library:bpmAnalysisProgress', {
+            jobId: job.jobId,
+            completed,
+            total: tracks.length,
+            trackId: track.id,
+            path,
+          });
+          if (!track.resolvedFilePath) throw new Error('Аудиофайл недоступен');
+          const candidates = await analyzeTempo(track.resolvedFilePath, job.controller.signal);
+          if (job.controller.signal.aborted) break;
+          const normalized = normalizeTempoCandidates(candidates);
+          const saved = await serialize(async () => {
+            if (job.controller.signal.aborted) return false;
+            if (selectedDirectory !== directory) throw new Error('Библиотека была изменена');
+            const library = await Library.open(repositoryFor(), catalogRefFor(directory));
+            const current = library.tracks().find((item) => item.id === track.id);
+            if (!current || current.contentHash !== track.contentHash) return false;
+            const currentPath = await resolvePlayablePath(directory, [...current.fileRefs]);
+            if (currentPath !== track.resolvedFilePath || job.controller.signal.aborted)
+              return false;
+            library.setTempoCandidates(track.id, normalized);
+            const candidate = normalized[0];
+            const applyBpm = candidate !== undefined && current.bpm === undefined;
+            if (applyBpm) {
+              library.setBpm(track.id, candidate.bpm);
+              if (current.timeSignature === undefined)
+                library.setTimeSignature(track.id, candidate.timeSignature);
+              const tpmCandidate = current.timeSignature
+                ? (normalized.find(
+                    (item) =>
+                      item.timeSignature === current.timeSignature &&
+                      item.bpm === candidate.bpm &&
+                      item.tpm !== undefined,
+                  ) ?? candidate)
+                : candidate;
+              if (tpmCandidate?.tpm !== undefined) library.setTpm(track.id, tpmCandidate.tpm);
+            }
+            await library.save();
+            return applyBpm;
+          });
+          if (saved) analyzed += 1;
+          if (!normalized.length) throw new Error('Не удалось определить BPM');
+        } catch (error) {
+          if (job.controller.signal.aborted) break;
+          errors.push({
+            trackId: track.id,
+            path,
+            error: error instanceof Error ? error.message : String(error),
+          });
+        }
+        completed += 1;
+        event.sender.send('library:bpmAnalysisProgress', {
+          jobId: job.jobId,
+          completed,
+          total: tracks.length,
+          trackId: track.id,
+          path,
+        });
+      }
+      if (selectedDirectory !== directory) throw new Error('Библиотека была изменена');
+      return success({
+        snapshot: await snapshotFor(directory),
+        analyzed,
+        errors,
+        cancelled: job.controller.signal.aborted,
+      });
+    } catch (error) {
+      return failure(error);
+    } finally {
+      if (bpmAnalysisJob === job) bpmAnalysisJob = undefined;
+    }
+  });
+
+  ipcMain.handle('library:analyzeAndStoreTempo', async (_event, payload: { trackId?: unknown }) => {
+    try {
+      if (typeof payload?.trackId !== 'string') throw new Error('Не указан трек');
+      const directory = requireDirectory();
+      const snapshot = await snapshotFor(directory);
+      const track = snapshot.tracks.find((item) => item.id === payload.trackId);
+      if (!track) throw new Error('Трек не найден');
+      if (!track.resolvedFilePath) throw new Error('Аудиофайл недоступен');
+      const candidates = normalizeTempoCandidates(await analyzeTempo(track.resolvedFilePath));
+      return await serialize(async () => {
+        if (selectedDirectory !== directory) throw new Error('Библиотека была изменена');
+        const library = await Library.open(repositoryFor(), catalogRefFor(directory));
+        const current = library.tracks().find((item) => item.id === track.id);
+        if (
+          !current ||
+          current.contentHash !== track.contentHash ||
+          (await resolvePlayablePath(directory, [...current.fileRefs])) !== track.resolvedFilePath
+        )
+          throw new Error('Аудиофайл трека изменился во время анализа');
+        library.setTempoCandidates(track.id, candidates);
+        await library.save();
+        return success({ candidates, snapshot: await snapshotFor(directory) });
+      });
+    } catch (error) {
+      return failure(error);
+    }
+  });
+
+  ipcMain.handle('library:analyzeTempo', async (_event, payload: { trackId?: unknown }) => {
+    try {
+      if (typeof payload?.trackId !== 'string') throw new Error('Не указан трек');
+      const snapshot = await snapshotFor(requireDirectory());
+      const track = snapshot.tracks.find((item) => item.id === payload.trackId);
+      if (!track) throw new Error('Трек не найден');
+      if (!track.resolvedFilePath) throw new Error('Аудиофайл недоступен');
+      return success(await analyzeTempo(track.resolvedFilePath));
+    } catch (error) {
+      return failure(error);
+    }
+  });
   ipcMain.handle('library:chooseCatalog', () =>
     withResult(async () => {
       const owner = BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0];
@@ -190,11 +368,13 @@ export const registerLibraryHandlers = (): void => {
       if (created.status === 'error') {
         throw new Error(`Не удалось открыть каталог библиотеки: ${String(created.error)}`);
       }
+      const snapshot = await snapshotFor(directory);
       selectedDirectory = directory;
       return {
         status: created.status,
         catalogRef: catalogRefFor(directory),
-        snapshot: await snapshotFor(directory),
+        selectedDirectory: directory,
+        snapshot,
       };
     }),
   );
@@ -203,25 +383,85 @@ export const registerLibraryHandlers = (): void => {
     withResult(async () => snapshotFor(requireDirectory())),
   );
 
-  ipcMain.handle('library:previewScan', (event, payload: { jobId?: unknown }) =>
-    withResult(async () => {
-      const directory = requireDirectory();
-      if (typeof payload?.jobId !== 'string' || !payload.jobId)
-        throw new Error('Некорректный идентификатор сканирования');
-      return withScanJob(payload.jobId, async (signal) => {
-        const { files, errors } = await scanFolderForAudio(
-          directory,
-          (progress) =>
-            event.sender.send('library:scanProgress', { ...progress, jobId: payload.jobId }),
-          signal,
-        );
-        const plan = await applicationFor(directory).previewLibraryScan(files);
-        const playablePathsByFileRef = Object.fromEntries(
-          files.map((file) => [file.relativePath.split('\\').join('/'), file.path]),
-        );
-        return { plan, fileCount: files.length, scanErrors: errors, playablePathsByFileRef };
-      });
-    }),
+  ipcMain.handle(
+    'library:previewScan',
+    (event, payload: { jobId?: unknown; analyzeBpm?: unknown }) =>
+      withResult(async () => {
+        const directory = requireDirectory();
+        if (typeof payload?.jobId !== 'string' || !payload.jobId)
+          throw new Error('Некорректный идентификатор сканирования');
+        return withScanJob(payload.jobId, async (signal) => {
+          const { files, errors } = await scanFolderForAudio(
+            directory,
+            (progress) =>
+              event.sender.send('library:scanProgress', {
+                ...progress,
+                stage: 'files',
+                jobId: payload.jobId,
+              }),
+            signal,
+          );
+          const plan = await applicationFor(directory).previewLibraryScan(files);
+          const playablePathsByFileRef = Object.fromEntries(
+            files.map((file) => [file.relativePath.split('\\').join('/'), file.path]),
+          );
+          if (payload.analyzeBpm === true) {
+            const snapshot = await snapshotFor(directory);
+            const normalizeRef = (value: string) =>
+              value.replace(/[\\/]+/g, '/').toLocaleLowerCase();
+            const plannedRefs = new Set(
+              plan.tracks.flatMap((track) => track.fileRefs.map(normalizeRef)),
+            );
+            const plannedIds = new Set(plan.tracks.map((track) => track.existingTrackId));
+            for (const track of snapshot.tracks) {
+              if (track.bpm !== undefined || !track.contentHash || plannedIds.has(track.id))
+                continue;
+              const file = files.find(
+                (item) =>
+                  item.contentHash === track.contentHash &&
+                  !plannedRefs.has(normalizeRef(item.relativePath)) &&
+                  (track.fileRefs ?? [track.fileRef]).some(
+                    (ref) =>
+                      normalizeRef(isAbsolute(ref) ? relative(directory, ref) : ref) ===
+                      normalizeRef(item.relativePath),
+                  ),
+              );
+              if (!file) continue;
+              const fileRef = file.relativePath.replace(/\\/g, '/');
+              plan.tracks.push({
+                kind: 'tempo',
+                existingTrackId: track.id,
+                contentHash: file.contentHash,
+                fileRefs: [fileRef],
+                tagNames: [],
+              });
+              plannedRefs.add(normalizeRef(fileRef));
+            }
+            await analyzePreviewTracks(
+              plan.tracks,
+              (track) => {
+                const existing = snapshot.tracks.find((item) => item.id === track.existingTrackId);
+                if (track.kind === 'attach-path' && existing?.bpm !== undefined) return undefined;
+                return playablePathsByFileRef[track.fileRefs[0] ?? ''];
+              },
+              signal,
+              (processed, total, currentPath) =>
+                event.sender.send('library:scanProgress', {
+                  processed,
+                  total,
+                  currentPath,
+                  stage: 'bpm',
+                  jobId: payload.jobId,
+                }),
+              errors,
+            );
+            plan.tracks = plan.tracks.filter(
+              (track) => track.kind !== 'tempo' || track.tempoCandidates?.length,
+            );
+          }
+          return { plan, fileCount: files.length, scanErrors: errors, playablePathsByFileRef };
+        });
+      }),
   );
 
   ipcMain.handle('library:applyScan', (_event, payload: { plan?: unknown; jobId?: unknown }) =>
@@ -257,7 +497,15 @@ export const registerLibraryHandlers = (): void => {
 
   ipcMain.handle(
     'library:previewImport',
-    (event, payload: { sources?: unknown; sharedTagNames?: unknown; jobId?: unknown }) =>
+    (
+      event,
+      payload: {
+        sources?: unknown;
+        sharedTagNames?: unknown;
+        jobId?: unknown;
+        analyzeBpm?: unknown;
+      },
+    ) =>
       withResult(async () => {
         if (
           !Array.isArray(payload?.sources) ||
@@ -280,6 +528,7 @@ export const registerLibraryHandlers = (): void => {
             (progress) =>
               event.sender.send('library:folderImportProgress', {
                 ...progress,
+                stage: 'files',
                 jobId: payload.jobId,
               }),
             signal,
@@ -293,13 +542,37 @@ export const registerLibraryHandlers = (): void => {
               tagNames: file.tagNames,
             })),
           );
-          const matches = await applicationFor(requireDirectory()).previewImportMatches(plan, signal);
+          const matches = await applicationFor(requireDirectory()).previewImportMatches(
+            plan,
+            signal,
+          );
           const matchesByContentHash = Object.fromEntries(
             plan.tracks.flatMap((track, index) => {
               const match = matches[index];
               return match ? [[track.contentHash, match]] : [];
             }),
           );
+          if (payload.analyzeBpm === true) {
+            const snapshot = await snapshotFor(requireDirectory());
+            await analyzePreviewTracks(
+              plan.tracks,
+              (track) => {
+                const match = matchesByContentHash[track.contentHash];
+                const existing = snapshot.tracks.find((item) => item.id === match?.trackId);
+                return existing?.bpm === undefined ? track.sourcePaths[0] : undefined;
+              },
+              signal,
+              (processed, total, currentPath) =>
+                event.sender.send('library:folderImportProgress', {
+                  processed,
+                  total,
+                  currentPath,
+                  stage: 'bpm',
+                  jobId: payload.jobId,
+                }),
+              errors,
+            );
+          }
           return { plan, fileCount: files.length, scanErrors: errors, matchesByContentHash };
         });
       }),
@@ -322,6 +595,7 @@ export const registerLibraryHandlers = (): void => {
             (progress) =>
               event.sender.send('library:folderImportProgress', {
                 ...progress,
+                stage: 'files',
                 jobId: payload.jobId,
               }),
             signal,
@@ -443,6 +717,18 @@ export const registerLibraryHandlers = (): void => {
         );
         return snapshotFor(directory);
       }),
+  );
+
+  ipcMain.handle('library:setTpm', (_event, payload: { trackId?: unknown; tpm?: unknown }) =>
+    withResult(async () => {
+      const directory = requireDirectory();
+      if (typeof payload?.trackId !== 'string' || typeof payload.tpm !== 'number')
+        throw new Error('Некорректные данные TPM');
+      const library = await Library.open(repositoryFor(), catalogRefFor(directory));
+      library.setTpm(payload.trackId, payload.tpm);
+      await library.save();
+      return snapshotFor(directory);
+    }),
   );
 
   ipcMain.handle('library:setBpm', (_event, payload: { trackId?: unknown; bpm?: unknown }) =>

@@ -74,6 +74,7 @@ interface SettingsState extends FileBrowserPathPersistSlice {
   demoPlayerFloatingOpen: boolean;
   libraryWorkflowFloatingPosition: LibraryWorkflowFloatingPosition | null;
   libraryWorkflowFloatingSize: LibraryWorkflowFloatingSize | null;
+  libraryAutoAnalyzeBpm: boolean;
   keyBindings: CustomKeyBindings;
   enableStreaming: boolean;
   streamingSource: AimpSourceSelection;
@@ -98,6 +99,7 @@ interface SettingsState extends FileBrowserPathPersistSlice {
   setDemoPlayerFloatingOpen: (open: boolean) => void;
   setLibraryWorkflowFloatingPosition: (position: LibraryWorkflowFloatingPosition | null) => void;
   setLibraryWorkflowFloatingSize: (size: LibraryWorkflowFloatingSize | null) => void;
+  setLibraryAutoAnalyzeBpm: (enabled: boolean) => void;
   setKeyBinding: (id: ShortcutId, binding: KeyBinding) => void;
   resetKeyBindings: () => void;
   setEnableStreaming: (enable: boolean) => void;
@@ -150,6 +152,7 @@ export const useSettingsStore = createWithEqualityFn<SettingsState>()(
       demoPlayerFloatingOpen: true,
       libraryWorkflowFloatingPosition: null,
       libraryWorkflowFloatingSize: null,
+      libraryAutoAnalyzeBpm: false,
       keyBindings: {},
       enableStreaming: true,
       streamingSource: 'cherryPlayPlayer',
@@ -222,6 +225,7 @@ export const useSettingsStore = createWithEqualityFn<SettingsState>()(
       setLibraryWorkflowFloatingPosition: (position) =>
         set({ libraryWorkflowFloatingPosition: position }),
       setLibraryWorkflowFloatingSize: (size) => set({ libraryWorkflowFloatingSize: size }),
+      setLibraryAutoAnalyzeBpm: (enabled) => set({ libraryAutoAnalyzeBpm: enabled }),
       setKeyBinding: (id, binding) =>
         set((state) => ({
           keyBindings: { ...state.keyBindings, [id]: binding },
@@ -284,6 +288,7 @@ export const useSettingsStore = createWithEqualityFn<SettingsState>()(
         demoPlayerFloatingOpen: state.demoPlayerFloatingOpen,
         libraryWorkflowFloatingPosition: state.libraryWorkflowFloatingPosition,
         libraryWorkflowFloatingSize: state.libraryWorkflowFloatingSize,
+        libraryAutoAnalyzeBpm: state.libraryAutoAnalyzeBpm,
         keyBindings: state.keyBindings,
         enableStreaming: state.enableStreaming,
         streamingSource: state.streamingSource,

@@ -48,7 +48,12 @@ const VALID_INVOKE_CHANNELS = [
   'library:removeTagFromTrack',
   'library:removeTagFromGroup',
   'library:assignTagToGroup',
+  'library:analyzeTempo',
+  'library:analyzeAndStoreTempo',
+  'library:analyzeMissingBpm',
+  'library:cancelBpmAnalysis',
   'library:setBpm',
+  'library:setTpm',
   'library:setTimeSignature',
   'library:setBpmFromTaps',
   'library:filterByTags',
@@ -88,6 +93,7 @@ const VALID_ON_CHANNELS = [
   'project:save-progress',
   'library:folderImportProgress',
   'library:scanProgress',
+  'library:bpmAnalysisProgress',
 ] as const;
 
 const assertValidInvokeChannel = (channel: string): void => {

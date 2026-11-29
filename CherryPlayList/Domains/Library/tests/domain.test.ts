@@ -132,11 +132,20 @@ describe('tag filtering and single-file import', () => {
 describe('tapTempo', () => {
   it('calculates BPM from valid taps and resets after a long pause', () => {
     expect(tapTempo([0, 500, 1000])).toBe(120);
-    expect(tapTempo([0, 500, 3000])).toBeUndefined();
+    expect(tapTempo([0, 500, 4501])).toBeUndefined();
+  });
+
+  it.each([
+    [150, 400],
+    [2500, 24],
+    [3000, 20],
+    [4000, 15],
+  ])('calculates %i ms between taps as %i BPM', (interval, bpm) => {
+    expect(tapTempo([0, interval])).toBe(bpm);
   });
 
   it('rejects intervals outside the supported tap range', () => {
-    expect(tapTempo([0, 100])).toBeUndefined();
-    expect(tapTempo([0, 2500])).toBeUndefined();
+    expect(tapTempo([0, 149])).toBeUndefined();
+    expect(tapTempo([0, 4001])).toBeUndefined();
   });
 });

@@ -15,6 +15,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -74,8 +75,11 @@ const WINDOW_MIN_HEIGHT = 240;
 
 const LibraryWorkflowWindowContext = createContext<LibraryWorkflowWindowContextValue | null>(null);
 
+export const useOptionalLibraryWorkflowWindow = (): LibraryWorkflowWindowContextValue | null =>
+  useContext(LibraryWorkflowWindowContext);
+
 export const useLibraryWorkflowWindow = (): LibraryWorkflowWindowContextValue => {
-  const context = useContext(LibraryWorkflowWindowContext);
+  const context = useOptionalLibraryWorkflowWindow();
   if (!context) {
     throw new Error('useLibraryWorkflowWindow must be used within LibraryWorkflowWindowHost');
   }
@@ -215,6 +219,7 @@ export const LibraryWorkflowWindowHost: FC<LibraryWorkflowWindowHostProps> = ({
   const panelRef = useRef<HTMLElement>(null);
   const wasDockedRef = useRef(isDocked);
   const openerRef = useRef<HTMLElement | null>(null);
+  const focusOnOpenRef = useRef(false);
   const [mode, setMode] = useState<LibraryWorkflowMode | null>(null);
   const [workspaceId, setWorkspaceId] = useState<WorkspaceId | null>(LIBRARY_WORKSPACE_ID);
   const [wasOpened, setWasOpened] = useState(false);
@@ -411,20 +416,36 @@ export const LibraryWorkflowWindowHost: FC<LibraryWorkflowWindowHostProps> = ({
     };
   }, [contentContainerRef, isDocked, isVisible]);
 
+  useLayoutEffect(() => {
+    if (!isVisible || !focusOnOpenRef.current) return;
+    focusOnOpenRef.current = false;
+    panelRef.current?.focus();
+  }, [isVisible]);
+
   const openLibraryWorkflow = useCallback(
     (nextMode: LibraryWorkflowMode | null, nextWorkspaceId: WorkspaceId): boolean => {
-      if (modeLocked && workspaceId !== nextWorkspaceId) return false;
-      if (modeLocked && nextMode !== null && mode !== nextMode) return false;
+      if (
+        modeLocked &&
+        nextMode !== null &&
+        (mode !== nextMode || workspaceId !== nextWorkspaceId)
+      ) {
+        return false;
+      }
 
-      openerRef.current =
-        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const trigger = document.activeElement;
+      const panel = panelRef.current;
+      if (trigger instanceof HTMLElement && !panel?.contains(trigger)) {
+        openerRef.current = trigger;
+        if (isVisible) panel?.focus();
+        else focusOnOpenRef.current = true;
+      }
       if (nextMode !== null) setMode(nextMode);
       if (!modeLocked) setWorkspaceId(nextWorkspaceId);
       setIsOpen(true);
       setWasOpened(true);
       return true;
     },
-    [mode, modeLocked, workspaceId],
+    [isVisible, mode, modeLocked, workspaceId],
   );
 
   const closeLibraryWorkflow = useCallback(() => {
@@ -524,6 +545,7 @@ export const LibraryWorkflowWindowHost: FC<LibraryWorkflowWindowHostProps> = ({
               .filter(Boolean)
               .join(' ')}
             aria-label="Импорт и сканирование медиатеки"
+            tabIndex={-1}
             style={shouldRender ? panelStyle : { display: 'none' }}
           >
             <header

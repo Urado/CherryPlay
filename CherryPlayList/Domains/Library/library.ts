@@ -193,6 +193,20 @@ export class Library {
     track.bpm = this.toTrack(track).setBpm(bpm).bpm;
   }
 
+  setTempoCandidates(
+    trackId: string,
+    candidates: Array<{ bpm: number; timeSignature: string; tpm?: number }>,
+  ): void {
+    const track = this.requireTrack(trackId);
+    const updatedCandidates = this.toTrack(track).setTempoCandidates(candidates).tempoCandidates;
+    track.tempoCandidates = updatedCandidates === undefined ? undefined : [...updatedCandidates];
+  }
+
+  setTpm(trackId: string, tpm: number): void {
+    const track = this.requireTrack(trackId);
+    track.tpm = this.toTrack(track).setTpm(tpm).tpm;
+  }
+
   setTimeSignature(trackId: string, timeSignature: string): void {
     const track = this.requireTrack(trackId);
     track.timeSignature = this.toTrack(track).setTimeSignature(timeSignature).timeSignature;
@@ -258,8 +272,12 @@ export class Library {
       CatalogTrack.create(record),
     );
     const withBpm = record.bpm === undefined ? track : track.setBpm(record.bpm);
-    return record.timeSignature === undefined
-      ? withBpm
-      : withBpm.setTimeSignature(record.timeSignature);
+    const withTimeSignature =
+      record.timeSignature === undefined ? withBpm : withBpm.setTimeSignature(record.timeSignature);
+    const withTpm =
+      record.tpm === undefined ? withTimeSignature : withTimeSignature.setTpm(record.tpm);
+    return record.tempoCandidates === undefined
+      ? withTpm
+      : withTpm.setTempoCandidates(record.tempoCandidates);
   }
 }

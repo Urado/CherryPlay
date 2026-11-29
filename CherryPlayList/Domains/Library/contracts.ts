@@ -8,6 +8,8 @@ export interface TrackSnapshot {
   tagIds: string[];
   bpm?: number;
   timeSignature?: string;
+  tpm?: number;
+  tempoCandidates?: Array<{ bpm: number; timeSignature: string; tpm?: number }>;
 }
 
 export interface TagSnapshot {

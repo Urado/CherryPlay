@@ -63,6 +63,8 @@ npm run dist:all
 
 Локально соберите AIMP bridge по инструкции в [CherryPlayAimpPlugin/README.md](../CherryPlayAimpPlugin/README.md) и скопируйте Release x64 DLL в `CherryPlayAimpPlugin/prebuilt/CherryPlayAimpBridge.dll`. Коммитьте DLL вместе с изменениями исходников плагина. GitHub Actions использует эту закоммиченную DLL: CI не скачивает AIMP SDK и не компилирует нативный плагин. В Windows ZIP staging помещает bridge и manifest в каталог плагинов CherryPlayList.
 
+В Windows-сборку также включён `resources/musicmodell/musicmodell.exe` — готовый экспериментальный анализатор BPM и размера. При упаковке он копируется в `resources/musicmodell/musicmodell.exe` дистрибутива и использует поставляемый с приложением FFmpeg. Встроенный бинарный файл предназначен для Windows x64; для других платформ он не упаковывается.
+
 Целевой артефакт Windows в `package.json` (`build.win`): **zip** x64 (`CherryPashkaParty-{version}-x64.zip`), не NSIS и не portable exe. После распаковки пользователь запускает `CherryPashkaParty.exe`. Блок `"nsis"` в `package.json` есть, но **неактивен** (win target — только zip).
 
 ### Packaging hygiene

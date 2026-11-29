@@ -16,7 +16,7 @@ await esbuild
     target: 'node18',
     format: 'esm',
     outfile,
-    external: ['electron'],
+    external: ['electron', 'ffmpeg-static'],
     sourcemap: false,
     minify: false,
     keepNames: true,

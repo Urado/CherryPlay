@@ -24,6 +24,7 @@ obj/
 *.dll
 !/CherryPlayAimpPlugin/prebuilt/CherryPlayAimpBridge.dll
 *.exe
+!/CherryPlayList/resources/musicmodell/musicmodell.exe
 *.pdb
 *.tsbuildinfo
 

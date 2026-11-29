@@ -3,11 +3,13 @@ import type { WorkspaceId } from '@core/types/workspace';
 import { usePlaybackPreview } from '@shared/hooks';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
+import { filterLibraryTracks } from '../../../Domains/Library/trackFilter';
+import type { LibraryTrackFilter } from '../../../Domains/Library/trackFilter';
 import { useLibraryWorkflowWindow } from '../../app/components/LibraryWorkflowWindowHost';
 
 import { useLibraryStore } from './libraryDomainStore';
+import { LibraryFilterPanel } from './LibraryFilterPanel';
 import { getLibraryVisibleTagCount } from './libraryTagCapacity';
-import { LibraryTagPicker } from './LibraryTagPicker';
 import { LibraryTrackRow } from './LibraryTrackRow';
 import { LibraryWorkspaceHeader } from './LibraryWorkspaceHeader';
 import './LibraryView.css';
@@ -20,6 +22,9 @@ interface LibraryViewProps {
 export const LibraryView: React.FC<LibraryViewProps> = ({ workspaceId }) => {
   const {
     ready,
+    busy,
+    chooseCatalog,
+    libraryDirectory,
     tracks,
     availableTags,
     tagTypesByName,
@@ -39,18 +44,37 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ workspaceId }) => {
   const { activeTrackId, playerStatus, startPlayback, pausePlayback } = usePlaybackPreview({
     workspaceId,
   });
-  const [filterTags, setFilterTags] = useState<string[]>([]);
+  const [filters, setFilters] = useState<LibraryTrackFilter>({});
+  const hasTracks = tracks.length > 0;
+  const hasAdvancedFilters = Boolean(
+    filters.bpm ||
+    filters.tpm ||
+    filters.timeSignatures?.length ||
+    filters.danceTags?.length ||
+    filters.otherTags?.length,
+  );
+  const hasActiveFilters = Boolean(query.trim() || hasAdvancedFilters);
+  const resetFilters = () => {
+    setQuery('');
+    setFilters({});
+  };
+  const openCatalog = async () => {
+    const status = await chooseCatalog().catch(() => undefined);
+    if (status === 'created') openLibraryWorkflow('scan', workspaceId);
+  };
   useEffect(() => {
     if (ready) void refresh().catch(() => undefined);
   }, [ready, refresh]);
-  const filteredTracks = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase();
-    return tracks.filter(
-      (track) =>
-        track.title.toLocaleLowerCase().includes(normalizedQuery) &&
-        filterTags.every((tag) => track.tags.includes(tag)),
+  const filteredTracks = useMemo(
+    () => filterLibraryTracks(tracks, { ...filters, query }),
+    [filters, query, tracks],
+  );
+  const timeSignatures = useMemo(() => {
+    const signatures = new Set(
+      tracks.flatMap(({ timeSignature }) => (timeSignature ? [timeSignature] : [])),
     );
-  }, [filterTags, query, tracks]);
+    return [...signatures].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  }, [tracks]);
   const [visibleTagCount, setVisibleTagCount] = useState(2);
   const workspaceRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -70,7 +94,7 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ workspaceId }) => {
     if (!list) return;
     list.scrollTop = 0;
     setScrollTop(0);
-  }, [query, filterTags]);
+  }, [query, filters]);
 
   useLayoutEffect(() => {
     const list = listRef.current;
@@ -102,31 +126,36 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ workspaceId }) => {
   }, []);
   return (
     <div ref={workspaceRef} className="library-workspace">
-      <LibraryWorkspaceHeader title="Библиотека" trackCount={filteredTracks.length} />
-      <div className="library-workspace__filters">
-        <div className="library-workspace__search">
-          <AdaptiveSearchInput
-            className="library-workspace__search-input"
-            label="Поиск по названию"
-            type="search"
-            placeholder="Найти трек…"
-            value={query}
-            onValueChange={setQuery}
-          />
+      <LibraryWorkspaceHeader
+        title="Библиотека"
+        trackCount={filteredTracks.length}
+        libraryDirectory={libraryDirectory}
+      />
+      {workflowLocked && (
+        <div className="library-workspace__lock-notice" role="status">
+          <p>Редактирование недоступно до завершения операции.</p>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => openLibraryWorkflow(null, workspaceId)}
+          >
+            Перейти к операции
+          </Button>
         </div>
-        <LibraryTagPicker
-          label="Теги"
-          tags={availableTags}
-          selectedTags={filterTags}
-          tagTypesByName={tagTypesByName}
-          onToggle={(tag) =>
-            setFilterTags((current) =>
-              current.includes(tag) ? current.filter((item) => item !== tag) : [...current, tag],
-            )
-          }
-        />
-        <div className="library-workspace__actions">
-          {!isDocked && (
+      )}
+      {hasTracks && (
+        <div className="library-workspace__filters">
+          <div className="library-workspace__search">
+            <AdaptiveSearchInput
+              className="library-workspace__search-input"
+              label="Поиск по названию"
+              type="search"
+              placeholder="Найти трек…"
+              value={query}
+              onValueChange={setQuery}
+            />
+          </div>
+          {!isDocked && !workflowLocked && (
             <Button
               variant="secondary"
               size="sm"
@@ -136,7 +165,19 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ workspaceId }) => {
             </Button>
           )}
         </div>
-      </div>
+      )}
+      {hasTracks && (
+        <LibraryFilterPanel
+          filters={filters}
+          hasAdvancedFilters={hasAdvancedFilters}
+          hasActiveFilters={hasActiveFilters}
+          timeSignatures={timeSignatures}
+          tags={availableTags}
+          tagTypesByName={tagTypesByName}
+          onChange={setFilters}
+          onReset={resetFilters}
+        />
+      )}
       {error && <div role="alert">{error}</div>}
       <div className="library-workspace__content">
         <div
@@ -146,18 +187,29 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ workspaceId }) => {
           aria-label="Треки библиотеки"
           onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
         >
-          <div className="library-workspace__columns" aria-hidden="true">
-            <span />
-            <span>BPM</span>
-            <span>Размер</span>
-            <span>Трек</span>
-            <span>Танец</span>
-            <span>Теги</span>
-            <span>Длительность</span>
-          </div>
+          {hasTracks && (
+            <div className="library-workspace__columns" aria-hidden="true">
+              <span />
+              <span>BPM</span>
+              <span title="Тактов в минуту">TPM</span>
+              <span>Размер</span>
+              <span>Трек</span>
+              <span>Танец</span>
+              <span>Теги</span>
+              <span>Длительность</span>
+            </div>
+          )}
           {!ready && (
             <div className="library-workspace__empty" role="status">
-              Откройте папку библиотеки
+              <p>Откройте папку библиотеки, чтобы начать работу.</p>
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={busy}
+                onClick={() => void openCatalog()}
+              >
+                Открыть библиотеку…
+              </Button>
             </div>
           )}
           {ready && <div aria-hidden="true" style={{ height: startIndex * rowHeight }} />}
@@ -185,10 +237,9 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ workspaceId }) => {
                   })
                 }
                 onPause={pausePlayback}
+                onAssignTag={workflowLocked ? undefined : (tag) => assignTag(track.id, tag)}
                 onCreateTag={
-                  workflowLocked
-                    ? undefined
-                    : (tag, type) => void createTag(track.id, tag, type).catch(() => undefined)
+                  workflowLocked ? undefined : (tag, type) => createTag(track.id, tag, type)
                 }
                 onToggleTag={
                   workflowLocked
@@ -216,9 +267,41 @@ export const LibraryView: React.FC<LibraryViewProps> = ({ workspaceId }) => {
               style={{ height: (filteredTracks.length - endIndex) * rowHeight }}
             />
           )}
-          {ready && filteredTracks.length === 0 && (
+          {ready && hasTracks && filteredTracks.length === 0 && (
             <div className="library-workspace__empty" role="status">
-              Библиотека пуста
+              {hasActiveFilters ? (
+                <>
+                  <p>Совпадений нет</p>
+                  <Button variant="secondary" size="sm" onClick={resetFilters}>
+                    Сбросить фильтры
+                  </Button>
+                </>
+              ) : (
+                <p>Библиотека пуста</p>
+              )}
+            </div>
+          )}
+          {ready && !hasTracks && (
+            <div className="library-workspace__empty" role="status">
+              <p>Библиотека пуста</p>
+              <div className="library-workspace__empty-actions">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={workflowLocked}
+                  onClick={() => openLibraryWorkflow('scan', workspaceId)}
+                >
+                  Пересканировать
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={workflowLocked}
+                  onClick={() => openLibraryWorkflow('import-folder', workspaceId)}
+                >
+                  Импортировать папку
+                </Button>
+              </div>
             </div>
           )}
         </div>

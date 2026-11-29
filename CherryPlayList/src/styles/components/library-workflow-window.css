@@ -45,15 +45,11 @@
 }
 
 .library-workflow-window--docked .library-workflow-window__header {
-  cursor: default;
+  display: none;
 }
 
 .library-workflow-window__header:active {
   cursor: grabbing;
-}
-
-.library-workflow-window--docked .library-workflow-window__header:active {
-  cursor: default;
 }
 
 .library-workflow-window__title {

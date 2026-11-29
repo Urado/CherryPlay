@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useRef } from 'react';
+import React, { useId } from 'react';
 
 import './LibraryWorkflowDialog.css';
 
@@ -32,10 +32,6 @@ interface Props {
   error?: React.ReactNode;
   errors?: WorkflowErrors;
   footer?: React.ReactNode;
-  modal?: boolean;
-  onEscape?: () => void;
-  onBackdropClose?: () => void;
-  onContentElement?: (element: HTMLElement | null) => void;
   children: React.ReactNode;
 }
 
@@ -49,80 +45,16 @@ export const LibraryWorkflowDialog: React.FC<Props> = ({
   error,
   errors,
   footer,
-  modal = false,
-  onEscape,
-  onBackdropClose,
-  onContentElement,
   children,
 }) => {
   const titleId = useId();
-  const contentRef = useRef<HTMLElement>(null);
-  const overlayRef = useRef<HTMLDivElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-  const setContentRef = useCallback(
-    (element: HTMLElement | null) => {
-      contentRef.current = element;
-      onContentElement?.(element);
-      if (modal && element && !previousFocusRef.current) {
-        previousFocusRef.current =
-          document.activeElement instanceof HTMLElement ? document.activeElement : null;
-        element.focus();
-      }
-    },
-    [modal, onContentElement],
-  );
-
-  useEffect(() => {
-    if (modal && open) return;
-    previousFocusRef.current?.focus();
-    previousFocusRef.current = null;
-  }, [modal, open]);
-
-  useEffect(() => {
-    if (!modal) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      event.stopPropagation();
-      onEscape?.();
-    };
-    document.addEventListener('keydown', handleKeyDown, true);
-    return () => document.removeEventListener('keydown', handleKeyDown, true);
-  }, [modal, onEscape]);
-
-  useEffect(() => {
-    const content = contentRef.current;
-    if (!modal || !content) return;
-    const handleCancel = (event: Event) => {
-      event.preventDefault();
-      onEscape?.();
-    };
-    content.addEventListener('cancel', handleCancel);
-    return () => content.removeEventListener('cancel', handleCancel);
-  }, [modal, onEscape, open]);
-
-  useEffect(() => {
-    const overlay = overlayRef.current;
-    if (!modal || !overlay || !onBackdropClose) return;
-    const handleClick = (event: MouseEvent) => {
-      if (event.target === overlay) onBackdropClose();
-    };
-    overlay.addEventListener('click', handleClick);
-    return () => overlay.removeEventListener('click', handleClick);
-  }, [modal, onBackdropClose]);
 
   if (!open) return null;
 
-  const content = (
+  return (
     <section
-      ref={setContentRef}
-      className={[modal ? 'modal-content' : null, 'library-workflow-content', dialogClassName]
-        .filter(Boolean)
-        .join(' ')}
-      role={modal ? 'dialog' : undefined}
-      aria-modal={modal || undefined}
+      className={['library-workflow-content', dialogClassName].filter(Boolean).join(' ')}
       aria-labelledby={titleId}
-      tabIndex={modal ? -1 : undefined}
     >
       <header className="library-workflow-dialog__header">
         <div>
@@ -172,13 +104,5 @@ export const LibraryWorkflowDialog: React.FC<Props> = ({
       </div>
       {footer && <footer className="library-workflow-dialog__footer">{footer}</footer>}
     </section>
-  );
-
-  if (!modal) return content;
-
-  return (
-    <div ref={overlayRef} className="modal-overlay">
-      {content}
-    </div>
   );
 };

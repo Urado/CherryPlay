@@ -82,6 +82,10 @@ const scanPreview = {
   playablePathsByFileRef: {},
 };
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null;
+const isUnknownArray = (value: unknown): value is unknown[] => Array.isArray(value);
+
 const controls: LibraryWorkflowWindowControls = {
   onClose: jest.fn(),
   onOpenMode: jest.fn(() => true),
@@ -115,7 +119,9 @@ beforeEach(() => {
 test('collapses and expands scan groups without changing the plan', async () => {
   const user = userEvent.setup();
   render(<LibraryWorkflowContent mode="scan" workspaceId="library" controls={controls} />);
-  const toggle = await screen.findByRole('button', { name: /Новые треки/ });
+  await screen.findByRole('region', { name: 'Группы изменений' });
+  const newTracksSection = screen.getByRole('region', { name: 'Новые треки' });
+  const toggle = within(newTracksSection).getByRole('button', { name: /Новые треки/ });
   expect(toggle).toHaveAttribute('aria-expanded', 'true');
   expect(screen.getByText('new-song.mp3')).toBeVisible();
   await user.click(toggle);
@@ -124,7 +130,21 @@ test('collapses and expands scan groups without changing the plan', async () => 
   await user.click(toggle);
   expect(screen.getByText('new-song.mp3')).toBeVisible();
   await user.click(screen.getByRole('button', { name: 'Применить' }));
-  await waitFor(() => expect(jest.mocked(ipcService.invoke)).toHaveBeenCalledWith(
-    'library:applyScan', expect.objectContaining({ plan: expect.objectContaining({ tracks: expect.arrayContaining([expect.objectContaining({ contentHash: 'new-hash' })]) }) }),
-  ));
+  await waitFor(() => {
+    const hasNewHashInAppliedPlan = (call: unknown) => {
+      if (!isUnknownArray(call)) return false;
+      const [channel, payload] = call;
+      if (channel !== 'library:applyScan' || !isRecord(payload) || !isRecord(payload.plan)) {
+        return false;
+      }
+      return (
+        Array.isArray(payload.plan.tracks) &&
+        payload.plan.tracks.some(
+          (track: unknown) => isRecord(track) && track.contentHash === 'new-hash',
+        )
+      );
+    };
+
+    expect(jest.mocked(ipcService).invoke.mock.calls.some(hasNewHashInAppliedPlan)).toBe(true);
+  });
 });

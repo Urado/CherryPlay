@@ -13,7 +13,9 @@ export interface LibraryTrack {
   audioFileFormats: string[];
   audioFilePath?: string;
   bpm?: number;
+  tpm?: number;
   timeSignature?: string;
+  tempoCandidates?: Array<{ bpm: number; timeSignature: string; tpm?: number }>;
   tags: string[];
   versionGroupId?: string;
   versionLabel?: string;

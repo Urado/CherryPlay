@@ -211,6 +211,12 @@
       }
     ],
     "win": {
+      "extraResources": [
+        {
+          "from": "resources/musicmodell/musicmodell.exe",
+          "to": "musicmodell/musicmodell.exe"
+        }
+      ],
       "target": [
         {
           "target": "zip",

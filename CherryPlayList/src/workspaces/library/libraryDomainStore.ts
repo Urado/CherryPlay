@@ -18,9 +18,16 @@ type LibraryViewSnapshot = Omit<LibrarySnapshot, 'tracks'> & {
   tracks: Array<LibrarySnapshot['tracks'][number] & { resolvedFilePath?: string | null }>;
 };
 
+export interface BpmAnalysisResult {
+  analyzed: number;
+  errors: Array<{ trackId: string; path: string; error: string }>;
+  cancelled: boolean;
+}
+
 interface State {
   snapshot: LibraryViewSnapshot;
   ready: boolean;
+  libraryDirectory: string | null;
   selectedTrackId: string | null;
   busy: boolean;
   workflowLocked: boolean;
@@ -31,13 +38,19 @@ interface State {
   tagTypesByName: Record<string, LibraryTagType>;
   groupTagsByGroupId: Record<string, string[]>;
   chooseCatalog: () => Promise<'created' | 'already-exists' | undefined>;
-  previewScan: (jobId: string) => Promise<LibraryScanPreview>;
+  previewScan: (jobId: string, analyzeBpm?: boolean) => Promise<LibraryScanPreview>;
   applyScan: (plan: LibraryScanPlan, jobId: string) => Promise<void>;
   cancelScan: (jobId: string) => Promise<{ cancelled: boolean }>;
   refresh: () => Promise<void>;
   importFile: () => Promise<void>;
   selectTrack: (id: string) => void;
+  analyzeTempo: (
+    id: string,
+  ) => Promise<Array<{ bpm: number; timeSignature: string; tpm?: number }>>;
+  analyzeMissingBpm: (jobId: string) => Promise<BpmAnalysisResult>;
+  cancelBpmAnalysis: (jobId: string) => Promise<{ cancelled: boolean }>;
   setBpm: (id: string, bpm: number) => Promise<void>;
+  setTpm: (id: string, tpm: number) => Promise<void>;
   setTimeSignature: (id: string, timeSignature: string) => Promise<void>;
   setBpmFromTaps: (id: string, timestamps: number[]) => Promise<void>;
   createTag: (id: string, name: string, type: LibraryTagType) => Promise<void>;
@@ -52,12 +65,13 @@ const empty: LibraryViewSnapshot = { tracks: [], tags: [], groups: [] };
 const basename = (path: string): string => path.split(/[\\/]/).pop() ?? path;
 
 export const useLibraryStore = create<State>((set, get) => {
-  const applySnapshot = (snapshot: LibraryViewSnapshot) => {
+  const applySnapshot = (snapshot: LibraryViewSnapshot, libraryDirectory?: string) => {
     const tags = new Map(snapshot.tags.map((tag) => [tag.id, tag]));
     const groups = new Map(
       snapshot.groups.flatMap((group) => group.trackIds.map((id) => [id, group.id] as const)),
     );
     set({
+      ...(libraryDirectory !== undefined ? { libraryDirectory } : {}),
       snapshot,
       tracks: snapshot.tracks.map((track) => {
         const displayPath = track.fileRef || track.sourceRef || '';
@@ -73,7 +87,9 @@ export const useLibraryStore = create<State>((set, get) => {
           audioFileFormats: extension ? [extension] : [],
           audioFilePath: playablePath,
           bpm: track.bpm,
+          tpm: track.tpm,
           timeSignature: track.timeSignature,
+          tempoCandidates: track.tempoCandidates,
           tags: track.tagIds.flatMap((id) => {
             const tag = tags.get(id);
             return tag ? [tag.name] : [];
@@ -121,6 +137,7 @@ export const useLibraryStore = create<State>((set, get) => {
   return {
     snapshot: empty,
     ready: false,
+    libraryDirectory: null,
     selectedTrackId: null,
     busy: false,
     workflowLocked: false,
@@ -134,14 +151,15 @@ export const useLibraryStore = create<State>((set, get) => {
     chooseCatalog: async () => {
       const chosen = await command<{
         status: 'created' | 'already-exists';
+        selectedDirectory: string;
         snapshot: LibraryViewSnapshot;
       } | null>('library:chooseCatalog');
       if (!chosen) return undefined;
-      applySnapshot(chosen.snapshot);
+      applySnapshot(chosen.snapshot, chosen.selectedDirectory);
       return chosen.status;
     },
-    previewScan: (jobId) =>
-      ipcService.invoke<LibraryScanPreview>('library:previewScan', { jobId }, false),
+    previewScan: (jobId, analyzeBpm) =>
+      ipcService.invoke<LibraryScanPreview>('library:previewScan', { jobId, analyzeBpm }, false),
     applyScan: async (plan, jobId) => {
       const result = await command<{ snapshot: LibraryViewSnapshot }>('library:applyScan', {
         plan,
@@ -163,8 +181,28 @@ export const useLibraryStore = create<State>((set, get) => {
       applySnapshot(result.snapshot);
     },
     selectTrack: (selectedTrackId) => set({ selectedTrackId }),
+    analyzeTempo: async (trackId) => {
+      const result = await ipcService.invoke<{
+        candidates: Array<{ bpm: number; timeSignature: string; tpm?: number }>;
+        snapshot: LibraryViewSnapshot;
+      }>('library:analyzeAndStoreTempo', { trackId }, false);
+      applySnapshot(result.snapshot);
+      return result.candidates;
+    },
+    analyzeMissingBpm: async (jobId) => {
+      const result = await ipcService.invoke<BpmAnalysisResult & { snapshot: LibraryViewSnapshot }>(
+        'library:analyzeMissingBpm',
+        { jobId },
+        false,
+      );
+      applySnapshot(result.snapshot);
+      return result;
+    },
+    cancelBpmAnalysis: (jobId) => ipcService.invoke('library:cancelBpmAnalysis', { jobId }, false),
     setBpm: async (trackId, bpm) =>
       applySnapshot(await command<LibraryViewSnapshot>('library:setBpm', { trackId, bpm })),
+    setTpm: async (trackId, tpm) =>
+      applySnapshot(await command<LibraryViewSnapshot>('library:setTpm', { trackId, tpm })),
     setTimeSignature: async (trackId, timeSignature) =>
       applySnapshot(
         await command<LibraryViewSnapshot>('library:setTimeSignature', { trackId, timeSignature }),

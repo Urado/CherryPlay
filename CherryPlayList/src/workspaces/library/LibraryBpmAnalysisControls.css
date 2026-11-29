@@ -1,0 +1,48 @@
+.library-bpm-analysis {
+  display: grid;
+  min-width: 0;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--radius-md, 8px);
+  background: var(--bg-tertiary);
+}
+
+.library-bpm-analysis__preference {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  color: var(--text-primary);
+}
+
+.library-bpm-analysis__progress {
+  display: grid;
+  min-width: 0;
+  gap: var(--spacing-xs);
+  color: var(--text-secondary);
+  font-size: var(--font-size-secondary);
+}
+
+.library-bpm-analysis__progress progress {
+  width: 100%;
+  accent-color: var(--accent-primary);
+}
+
+.library-bpm-analysis__progress span {
+  overflow-wrap: anywhere;
+}
+
+.library-bpm-analysis__errors {
+  display: grid;
+  max-height: 140px;
+  gap: var(--spacing-xs);
+  overflow: auto;
+  margin: 0;
+  padding-inline-start: var(--spacing-lg);
+  color: var(--state-error-text);
+  font-size: var(--font-size-small);
+}
+
+.library-bpm-analysis__errors li {
+  overflow-wrap: anywhere;
+}
