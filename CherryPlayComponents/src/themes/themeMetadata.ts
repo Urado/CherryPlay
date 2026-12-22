@@ -44,6 +44,7 @@ export type BasicCustomizationSettings = BaseThemeColorCustomizationSettings;
 export type BasicCustomizationOptionSettings = BaseThemeColorCustomizationSettings;
 
 export type SpringCrossStepCustomizationSettings = Record<string, never>;
+export type NewYearCustomizationSettings = Record<string, never>;
 
 export type ThemeCustomizationSettingsMap = {
   cyberpunk: CyberpunkCustomizationSettings;
@@ -51,6 +52,7 @@ export type ThemeCustomizationSettingsMap = {
   'art-deco': ArtDecoCustomizationSettings;
   basic: BasicCustomizationSettings;
   'spring-cross-step': SpringCrossStepCustomizationSettings;
+  'new-year': NewYearCustomizationSettings;
 };
 
 export type CustomizationSettings<T extends PartyThemeId = PartyThemeId> =
@@ -133,6 +135,11 @@ export const THEME_METADATA: Record<PartyThemeId, ThemeMetadata> = {
   },
   'spring-cross-step': {
     id: 'spring-cross-step',
+    defaultCustomizationSettings: {},
+    customizationOptions: [],
+  },
+  'new-year': {
+    id: 'new-year',
     defaultCustomizationSettings: {},
     customizationOptions: [],
   },

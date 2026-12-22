@@ -12,6 +12,10 @@ import {
 import { BasicThemeCustomizationEditor } from './basic';
 import { BASIC_THEME_CUSTOMIZATION_OPTION_KEYS, resolveBasicThemePalette } from './basic/palette';
 import { CyberpunkThemeCustomizationEditor } from './cyberpunk/CustomizationEditor';
+import { CurrentTrackDisplay as NewYearCurrentTrackDisplay } from './new-year/CurrentTrackDisplay';
+import { NewYearThemeCustomizationEditor } from './new-year/CustomizationEditor';
+import { PartyDisplay as NewYearPartyDisplay } from './new-year/PartyDisplay';
+import { PlaylistView as NewYearPlaylistView } from './new-year/PlaylistView';
 import {
   DEFAULT_PARTY_THEME_ID,
   type PartyThemeId,
@@ -189,6 +193,20 @@ export const PARTY_THEME_REGISTRY: PartyThemeRegistry = {
       CustomizationEditor: SpringCrossStepThemeCustomizationEditor,
     },
   }),
+  'new-year': createPartyTheme({
+    id: 'new-year',
+    name: 'Новогодняя',
+    description: 'Праздничная ёлка с игрушками вместо списка треков.',
+    cssPath: './new-year/index.css',
+    qrStyle: { foreground: '#570719', background: '#fff8e6', accent: '#e9a934', frame: 'winter' },
+    customizationOptions: [],
+    overrides: {
+      PartyDisplay: NewYearPartyDisplay,
+      PlaylistView: NewYearPlaylistView,
+      CurrentTrackDisplay: NewYearCurrentTrackDisplay,
+      CustomizationEditor: NewYearThemeCustomizationEditor,
+    },
+  }),
 };
 
 export const partyThemes: PartyTheme[] = Object.values(PARTY_THEME_REGISTRY);
@@ -246,6 +264,7 @@ export {
   type BasicCustomizationSettings,
   type BasicCustomizationOptionSettings,
   type SpringCrossStepCustomizationSettings,
+  type NewYearCustomizationSettings,
 } from './themeMetadata';
 
 export {

@@ -1,0 +1,184 @@
+[data-theme='new-year'] .new-year-tree {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 540px);
+  flex: none;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 8px 4px 12px;
+  color: var(--text-primary);
+}
+
+[data-theme='new-year'] .new-year-tree-star {
+  position: relative;
+  z-index: 2;
+  width: max-content;
+  margin: 0 auto 4px;
+  color: #ffdc72;
+  font-size: 40px;
+  line-height: 1;
+  text-shadow:
+    0 0 8px #ffd45a,
+    0 0 22px #ffd45a,
+    0 2px 0 #9e661e;
+  background: linear-gradient(145deg, #fff4ad 8%, #ffd95b 38%, #e8a52a 69%, #fff0a0 92%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme='new-year'] .new-year-tree-list {
+  position: relative;
+  width: 100%;
+  padding: 0 0 30px;
+}
+
+[data-theme='new-year'] .new-year-tree-list::after {
+  position: absolute;
+  z-index: -2;
+  bottom: 1px;
+  left: 50%;
+  width: 60px;
+  height: 32px;
+  background:
+    linear-gradient(
+      180deg,
+      #150207 10%,
+      transparent 58%,
+      #26010955 83%,
+      #c78338 85%,
+      #f5ce70 91%,
+      #643710 95%
+    ),
+    repeating-linear-gradient(90deg, #ffffff12 0 1px, transparent 2px 6px),
+    linear-gradient(90deg, #410414, #a32327 38%, #710516 64%, #30020c);
+  clip-path: polygon(0 0, 100% 0, 90% 100%, 10% 100%);
+  content: '';
+  transform: translateX(-50%);
+}
+
+[data-theme='new-year'] .new-year-tier {
+  --tier-width: 100%;
+  --ornament-row-height: clamp(66px, 14cqi, 76px);
+
+  position: relative;
+  padding: 0;
+}
+
+[data-theme='new-year'] .new-year-tier::before {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  width: var(--tier-width);
+  top: -48px;
+  height: calc(100% + 62px);
+  background: url('./fir.png') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 6px 5px #001b12);
+  content: '';
+  transform: translateX(-50%);
+}
+
+[data-theme='new-year'] .new-year-tier:first-child::before {
+  top: -18px;
+  height: calc(100% + 36px);
+}
+
+[data-theme='new-year'] .new-year-tier:nth-child(even)::before {
+  transform: translateX(-50%) scaleX(-1);
+}
+
+[data-theme='new-year'] .new-year-garland {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  width: calc(var(--tier-width) * 0.88);
+  height: var(--ornament-row-height);
+  fill: none;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+[data-theme='new-year'] .new-year-tier:nth-child(even) .new-year-garland {
+  transform: translateX(-50%) scaleX(-1);
+}
+
+[data-theme='new-year'] .new-year-garland path {
+  vector-effect: non-scaling-stroke;
+}
+
+[data-theme='new-year'] .new-year-ornament-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-height: var(--ornament-row-height);
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(4px, calc(15cqi - 40px), 32px);
+  padding-top: 2px;
+}
+
+[data-theme='new-year'] .new-year-ornament-name {
+  position: relative;
+  z-index: 3;
+  max-width: 90%;
+  width: fit-content;
+  margin: 5px auto 4px;
+  scroll-margin-block: var(--ornament-row-height) 4px;
+  padding: 6px 10px;
+  color: var(--text-primary);
+  background: linear-gradient(145deg, #173b37, #0b2728 58%, #183b35);
+  border: 1px solid #d5b75f;
+  border-radius: 5px;
+  box-shadow:
+    0 4px 12px #0009,
+    inset 0 1px #fff2bf55;
+  overflow-wrap: anywhere;
+  font:
+    14px Georgia,
+    serif;
+  text-align: center;
+}
+
+[data-theme='new-year'] .new-year-tree-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  padding-top: 8px;
+  color: var(--text-secondary);
+  font:
+    13px system-ui,
+    sans-serif;
+}
+
+[data-theme='new-year'] .new-year-tree-legend span:nth-child(1) {
+  color: #ffdc72;
+}
+
+[data-theme='new-year'] .new-year-tree-legend span:nth-child(2) {
+  color: var(--text-primary);
+}
+
+[data-theme='new-year'] .new-year-tree-legend span:nth-child(3) {
+  color: #ffb4a1;
+}
+
+[data-theme='new-year'] .new-year-tree-empty {
+  text-align: center;
+}
+
+@media (height <= 810px) {
+  [data-theme='new-year'] .new-year-tree {
+    width: min(100%, 470px);
+    padding-block: 4px;
+  }
+
+  [data-theme='new-year'] .new-year-tier {
+    --ornament-row-height: 64px;
+  }
+
+  [data-theme='new-year'] .new-year-tree-star {
+    font-size: 32px;
+  }
+}

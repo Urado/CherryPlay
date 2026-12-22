@@ -21,5 +21,8 @@ public enum PartyThemeId
     Basic,
 
     [JsonStringEnumMemberName("spring-cross-step")]
-    SpringCrossStep
+    SpringCrossStep,
+
+    [JsonStringEnumMemberName("new-year")]
+    NewYear
 }

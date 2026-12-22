@@ -1,0 +1,265 @@
+@import url('./playlist.css');
+@import url('./playlist-item.css');
+@import url('./player.css');
+@import url('./garland.css');
+
+[data-theme='new-year'] {
+  --bg-primary: #390512;
+  --bg-secondary: #700b1e;
+  --bg-tertiary: #4a0615;
+  --bg-hover: #951831;
+  --text-primary: #fff3da;
+  --text-secondary: #f7dbad;
+  --text-tertiary: #e6bf9a;
+  --accent-primary: #ffcc60;
+  --accent-primary-light: #ffe59a;
+  --accent-primary-hover: #ffdf83;
+  --border-color: #ffce7073;
+  --selected-bg: #ffcb6126;
+  --selected-border: var(--accent-primary);
+  --ui-border: var(--border-color);
+  --state-error: #ffb6a4;
+  --text-on-accent: var(--bg-primary);
+  --bg-disabled: #60343b;
+  --shadow: #21000880;
+}
+
+.party-display[data-theme='new-year'],
+.party-info-display[data-theme='new-year'] {
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  background-image:
+    radial-gradient(1px 1px at 8% 12%, #f7edcfb0 98%, transparent),
+    radial-gradient(1px 1px at 26% 38%, #d8b66b99 98%, transparent),
+    radial-gradient(1px 1px at 73% 17%, #f7edcf99 98%, transparent),
+    radial-gradient(1px 1px at 89% 42%, #f7edcf99 98%, transparent),
+    radial-gradient(1px 1px at 56% 8%, #d8b66b99 98%, transparent),
+    radial-gradient(1px 1px at 42% 73%, #f7edcf88 98%, transparent),
+    repeating-linear-gradient(
+      102deg,
+      #1d000a38 0%,
+      transparent 6%,
+      #ffd47909 8%,
+      transparent 13%,
+      #1d000a2b 18%,
+      #1d000a38 19%
+    ),
+    linear-gradient(
+      118deg,
+      transparent 12%,
+      #ffcf6a12 28%,
+      transparent 42%,
+      #14000a33 54%,
+      transparent 69%,
+      #ffd47910 82%,
+      transparent
+    ),
+    radial-gradient(ellipse at 50% 35%, #a31726, #70091c 46%, var(--bg-primary) 100%);
+  background-size:
+    173px 197px,
+    211px 227px,
+    239px 181px,
+    193px 251px,
+    227px 213px,
+    181px 239px,
+    cover,
+    100% 100%,
+    100% 100%;
+  position: relative;
+  isolation: isolate;
+}
+
+.party-display[data-theme='new-year'] .new-year-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+
+[data-theme='new-year'] .new-year-backdrop::before,
+[data-theme='new-year'] .new-year-backdrop::after {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: min(26%, 320px, 42vh);
+  aspect-ratio: 1;
+  background: url('./corner.png') left top / contain no-repeat;
+  content: '';
+}
+
+[data-theme='new-year'] .new-year-backdrop::after {
+  right: 0;
+  left: auto;
+  transform: scaleX(-1);
+}
+
+.party-display[data-theme='new-year']::before {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  opacity: 0.6;
+  background-image:
+    radial-gradient(1.5px at 14% 18%, #fff8df 50%, transparent),
+    radial-gradient(1px at 62% 7%, #ffffec 50%, transparent),
+    radial-gradient(2px at 88% 55%, #fff9eb 50%, transparent),
+    radial-gradient(1px at 38% 82%, #fff1ca 50%, transparent);
+  background-size:
+    193px 300px,
+    241px 450px,
+    317px 340px,
+    211px 300px;
+  animation: new-year-snowfall 28s linear infinite;
+}
+
+@keyframes new-year-snowfall {
+  to {
+    background-position:
+      0 300px,
+      0 450px,
+      0 340px,
+      0 300px;
+  }
+}
+
+[data-theme='new-year'] .party-display-main--new-year {
+  width: min(100%, 980px);
+  margin-inline: auto;
+  padding: clamp(12px, 2vh, 22px) clamp(14px, 4vw, 36px) 20px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.8vh, 18px);
+  min-height: 0;
+  overflow: auto;
+}
+
+[data-theme='new-year'] .party-display-header {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+@media (width > 600px) {
+  [data-theme='new-year'] .party-display-header-text {
+    max-width: calc(100vw - min(52vw, 640px, 84vh));
+  }
+}
+
+[data-theme='new-year'] .party-display-title {
+  margin: 0;
+  color: var(--accent-primary-light);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  font-size: clamp(1.65rem, 4vw, 2.8rem);
+  line-height: 1.08;
+  text-wrap: balance;
+  text-shadow: 0 2px 18px #d8b66b36;
+  position: relative;
+}
+
+@media (width >= 850px) and (height > 480px) {
+  [data-theme='new-year'] .party-display-title::before,
+  [data-theme='new-year'] .party-display-title::after {
+    display: inline-block;
+    width: clamp(24px, 5vw, 72px);
+    height: 1px;
+    margin: 0 16px 0.28em;
+    vertical-align: middle;
+    content: '';
+    background: linear-gradient(90deg, transparent, var(--accent-primary), transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .party-display[data-theme='new-year']::before {
+    animation: none;
+  }
+}
+
+[data-theme='new-year'] .party-display-subtitle {
+  margin: 5px 0 0;
+  color: var(--text-secondary);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(0.88rem, 1.8vw, 1.05rem);
+}
+
+[data-theme='new-year'] .party-display-playlist-wrapper {
+  min-height: min(120px, 40vh);
+  flex: 0 1 auto;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+}
+
+[data-theme='new-year'] .party-display-player {
+  width: min(100%, 680px);
+  margin: 0 auto;
+}
+
+[data-theme='new-year'] .party-info-display-container {
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+  padding: 24px;
+  background: linear-gradient(160deg, var(--bg-secondary), var(--bg-primary));
+  border: 1px solid var(--border-color);
+  box-shadow: 0 8px 26px var(--shadow);
+}
+
+[data-theme='new-year'] .party-info-display-title {
+  color: var(--accent-primary-light);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+@media (max-width: 600px) {
+  [data-theme='new-year'] .party-display-main--new-year {
+    padding: min(70px, 18vh) 12px 16px;
+    gap: 10px;
+  }
+
+  [data-theme='new-year'] .party-display-title {
+    font-size: clamp(1.4rem, 7vw, 2rem);
+  }
+}
+
+@media (height <= 810px) {
+  [data-theme='new-year'] .party-display-main--new-year {
+    padding-bottom: 8px;
+    gap: 8px;
+  }
+
+  [data-theme='new-year'] .party-display-title {
+    font-size: clamp(22px, 5vw, 30px);
+  }
+
+  [data-theme='new-year'] .party-display-subtitle,
+  [data-theme='new-year'] .party-session-indicator {
+    margin-top: 0;
+  }
+
+  [data-theme='new-year'] .party-current-track-display {
+    padding-block: 6px;
+  }
+}
+
+@media (height <= 480px) {
+  [data-theme='new-year'] .new-year-backdrop::before,
+  [data-theme='new-year'] .new-year-backdrop::after {
+    width: min(15%, 100px);
+  }
+
+  [data-theme='new-year'] .party-display-header-text {
+    max-width: calc(100vw - min(30vw, 200px));
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 4px 14px;
+  }
+
+  [data-theme='new-year'] .party-display-title {
+    font-size: 22px;
+  }
+
+  [data-theme='new-year'] .party-current-track-name {
+    margin-block: 2px;
+    font-size: 16px;
+  }
+}

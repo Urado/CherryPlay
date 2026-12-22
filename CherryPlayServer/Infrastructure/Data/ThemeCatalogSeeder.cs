@@ -20,6 +20,7 @@ public sealed class ThemeCatalogSeeder(
             ["sakura"] = "Sakura",
             ["art-deco"] = "Art Deco",
             ["spring-cross-step"] = "Весенний кросс-степ",
+            ["new-year"] = "Новогодняя",
         };
         var missingThemes = themeMap
             .Where(x => existingThemes.All(theme => theme.ThemeId != x.Key))
@@ -36,7 +37,7 @@ public sealed class ThemeCatalogSeeder(
             Name = "Бесплатный",
             IsAutoGranted = true,
             IsActive = true,
-            ThemeIds = ["basic"]
+            ThemeIds = ["basic", "new-year"]
         });
         await EnsurePackageAsync(existingPackages, new ThemePackage
         {

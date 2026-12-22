@@ -18,7 +18,7 @@ export const PartyPreviewDisplayPanel: React.FC<PartyPreviewDisplayPanelProps> =
 }) => {
   const runtime = usePartyWorkspaceRuntimeContext();
   const form = usePartySettingsFormState(runtime);
-  const springTheme = themeId === 'spring-cross-step';
+  const usesCustomGroupLayout = themeId === 'spring-cross-step' || themeId === 'new-year';
   const partyTrackDisplay = useProjectStore((state) => state.meta.partyTrackDisplay);
   const setPartyTrackDisplaySettings = useProjectStore(
     (state) => state.setPartyTrackDisplaySettings,
@@ -58,9 +58,11 @@ export const PartyPreviewDisplayPanel: React.FC<PartyPreviewDisplayPanelProps> =
           />
         </PartyEditorAccordion>
         <PartyEditorAccordion title="Группы" defaultExpanded={true}>
-          {springTheme ? (
+          {usesCustomGroupLayout ? (
             <p className="party-preview-display-depth-note">
-              Глубина групп не применяется к теме «Весенний кросс-степ».
+              {themeId === 'new-year'
+                ? 'На новогодней ёлке треки отображаются без заголовков групп.'
+                : 'Глубина групп не применяется к теме «Весенний кросс-степ».'}
             </p>
           ) : (
             <div className="party-preview-display-depth">
