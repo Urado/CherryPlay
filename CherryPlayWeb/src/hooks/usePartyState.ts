@@ -54,6 +54,7 @@ export const usePartyState = (options: UsePartyStateOptions = {}): UsePartyState
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [themeId, setThemeId] = useState<PartyThemeId>(DEFAULT_PARTY_THEME_ID);
+  const [partyGroupDisplayDepth, setPartyGroupDisplayDepth] = useState<number | undefined>();
   const [customizationSettings, setCustomizationSettings] = useState<
     CustomizationSettings<PartyThemeId>
   >({} as CustomizationSettings<PartyThemeId>);
@@ -137,6 +138,7 @@ export const usePartyState = (options: UsePartyStateOptions = {}): UsePartyState
               setCustomizationSettings(
                 (party.customizationSettings ?? {}) as CustomizationSettings<PartyThemeId>,
               );
+              setPartyGroupDisplayDepth(party.groupDisplayDepth);
               if (isPartyDisplayStatusId(party.partyDisplayStatus)) {
                 setPartyDisplayStatus(party.partyDisplayStatus);
               }
@@ -168,7 +170,7 @@ export const usePartyState = (options: UsePartyStateOptions = {}): UsePartyState
   }, [loadPlaylist]);
 
   const groupDisplayDepth = (() => {
-    const value = (customizationSettings as Record<string, unknown>).groupDisplayDepth;
+    const value = partyGroupDisplayDepth;
     return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 10
       ? value
       : 3;

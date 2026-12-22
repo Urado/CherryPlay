@@ -16,6 +16,7 @@ public record PartyDto(
     PartyLifecycleState PartyLifecycleState = PartyLifecycleState.Draft,
     bool IsListedInCatalog = false,
     Dictionary<string, object>? CustomizationSettings = null,
+    int GroupDisplayDepth = 3,
     string? Description = null,
     string? Place = null,
     string? City = null,

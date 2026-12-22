@@ -79,21 +79,10 @@ export const resolveDisplayPartyName = (
 export const REVOKED_THEME_PACKAGE_CODE = 'revoked-current-theme';
 export const REVOKED_THEME_PACKAGE_NAME = 'Не доступна в пакетах';
 
-export const getGroupDisplayDepth = (settings: Record<string, unknown> | undefined): number => {
-  const value = settings?.groupDisplayDepth;
+export const getGroupDisplayDepth = (value: unknown): number => {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 10
     ? value
     : 3;
-};
-
-export const withGroupDisplayDepth = (
-  settings: Record<string, unknown>,
-  groupDisplayDepth: number,
-): Record<string, unknown> => {
-  const depth = Number.isInteger(groupDisplayDepth)
-    ? Math.min(10, Math.max(0, groupDisplayDepth))
-    : 3;
-  return { ...settings, groupDisplayDepth: depth };
 };
 
 const UNAVAILABLE_PACKAGE_LABELS = new Set([
@@ -181,21 +170,19 @@ export const resolveLoadedCustomizationSettings = (
     Object.keys(customizationSettings).length > 0;
 
   if (!hasMeaningful) {
-    return withGroupDisplayDepth(defaults, getGroupDisplayDepth(customizationSettings));
+    return defaults;
   }
 
-  const raw = customizationSettings;
+  const raw = { ...customizationSettings };
+  delete raw.groupDisplayDepth;
   if (resolvedThemeId === 'basic') {
-    return withGroupDisplayDepth(
-      normalizeBasicThemePaletteSettings({
-        ...defaults,
-        ...raw,
-      }),
-      getGroupDisplayDepth(raw),
-    );
+    return normalizeBasicThemePaletteSettings({
+      ...defaults,
+      ...raw,
+    });
   }
 
-  return withGroupDisplayDepth({ ...defaults, ...raw }, getGroupDisplayDepth(raw));
+  return { ...defaults, ...raw };
 };
 
 export const normalizeCustomizationSettings = (

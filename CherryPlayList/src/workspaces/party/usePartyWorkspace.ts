@@ -15,9 +15,7 @@ export const usePartyWorkspaceRuntime = () => {
   const setPartyTrackDisplaySettings = useProjectStore(
     (state) => state.setPartyTrackDisplaySettings,
   );
-  const setPartyCustomizationSettingsInMeta = useProjectStore(
-    (state) => state.setPartyCustomizationSettings,
-  );
+  const setGroupDisplayDepthInMeta = useProjectStore((state) => state.setGroupDisplayDepth);
 
   const {
     partyName,
@@ -176,9 +174,7 @@ export const usePartyWorkspaceRuntime = () => {
       groupDisplayDepth,
       setGroupDisplayDepth: (depth: number) => {
         setGroupDisplayDepth(depth);
-        setPartyCustomizationSettingsInMeta(
-          usePartyWorkspaceStore.getState().customizationSettings,
-        );
+        setGroupDisplayDepthInMeta(usePartyWorkspaceStore.getState().groupDisplayDepth);
       },
       partyName,
       partyTitle,
@@ -255,7 +251,7 @@ export const usePartyWorkspaceRuntime = () => {
       setPartyTrackDisplaySettings,
       groupDisplayDepth,
       setGroupDisplayDepth,
-      setPartyCustomizationSettingsInMeta,
+      setGroupDisplayDepthInMeta,
       partyName,
       partyTitle,
       partySubtitle,

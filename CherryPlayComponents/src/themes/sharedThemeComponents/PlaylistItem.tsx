@@ -5,7 +5,6 @@ import { stripLastExtension } from '../../core/utils/string';
 import { formatDuration } from '../../core/utils/time';
 import { PlayerItem } from '../../types';
 
-import '../../components/Playlist/PlaylistItem.css';
 
 const PlayIcon = (): React.ReactElement => {
   return (

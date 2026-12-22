@@ -40,6 +40,7 @@ export interface PublicPartyDto {
   title?: string;
   subtitle?: string;
   partyThemeId: string;
+  groupDisplayDepth?: number;
   customizationSettings?: Record<string, unknown>;
   hasActiveSession: boolean;
   isListedInCatalog: boolean;
@@ -107,6 +108,7 @@ export interface PartyDto {
   subtitle?: string;
   shortCode: string;
   partyThemeId: string;
+  groupDisplayDepth?: number;
   createdAt: string;
   hasActiveSession: boolean;
   partyLifecycleState: PartyLifecycleState;
@@ -130,6 +132,7 @@ export interface CreatePartyDto {
   subtitle?: string;
   partyThemeId: string;
   customizationSettings?: Record<string, unknown>;
+  groupDisplayDepth?: number;
   eventDateTime?: string;
   eventEndDateTime?: string;
   isListedInCatalog?: boolean;
@@ -150,6 +153,7 @@ export interface UpdatePartyDto {
   subtitle?: string;
   partyThemeId?: string;
   customizationSettings?: Record<string, unknown>;
+  groupDisplayDepth?: number;
   eventDateTime?: string;
   eventEndDateTime?: string;
   isListedInCatalog?: boolean;

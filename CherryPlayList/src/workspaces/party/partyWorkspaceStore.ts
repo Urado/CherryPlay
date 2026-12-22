@@ -6,7 +6,7 @@ import {
 import { ThemeAccessDto, type PartyLifecycleState } from '@shared/services/partyService';
 import { createWithEqualityFn } from 'zustand/traditional';
 
-import { getGroupDisplayDepth, withGroupDisplayDepth } from './partyWorkspaceUtils';
+import { getGroupDisplayDepth } from './partyWorkspaceUtils';
 
 export type PartyPublishSyncParts = {
   playlist: string;
@@ -103,7 +103,7 @@ export interface PartyWorkspaceState {
 const defaultCustomizationSettings = getDefaultCustomizationSettings(
   DEFAULT_PARTY_THEME_ID,
 ) as Record<string, unknown>;
-const initialCustomizationSettings = withGroupDisplayDepth(defaultCustomizationSettings, 3);
+const initialCustomizationSettings = defaultCustomizationSettings;
 
 const initialPartyWorkspaceState = {
   partyName: '',
@@ -153,29 +153,9 @@ export const usePartyWorkspaceStore = createWithEqualityFn<PartyWorkspaceState>(
   setPartyTitle: (partyTitle) => set({ partyTitle }),
   setPartySubtitle: (partySubtitle) => set({ partySubtitle }),
   setThemeId: (themeId) => set({ themeId }),
-  setCustomizationSettings: (customizationSettings) =>
-    set((state) => {
-      const depth = getGroupDisplayDepth(customizationSettings);
-      return {
-        customizationSettings: withGroupDisplayDepth(
-          customizationSettings,
-          customizationSettings.groupDisplayDepth === undefined ? state.groupDisplayDepth : depth,
-        ),
-        groupDisplayDepth:
-          customizationSettings.groupDisplayDepth === undefined ? state.groupDisplayDepth : depth,
-      };
-    }),
+  setCustomizationSettings: (customizationSettings) => set({ customizationSettings }),
   setGroupDisplayDepth: (groupDisplayDepth) =>
-    set((state) => {
-      const customizationSettings = withGroupDisplayDepth(
-        state.customizationSettings,
-        groupDisplayDepth,
-      );
-      return {
-        groupDisplayDepth: getGroupDisplayDepth(customizationSettings),
-        customizationSettings,
-      };
-    }),
+    set({ groupDisplayDepth: getGroupDisplayDepth(groupDisplayDepth) }),
   setEventDateTime: (eventDateTime) => set({ eventDateTime }),
   setEventEndDateTime: (eventEndDateTime) => set({ eventEndDateTime }),
   setHasInitialEventEndDateTime: (hasInitialEventEndDateTime) =>

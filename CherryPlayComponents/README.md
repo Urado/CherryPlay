@@ -33,13 +33,14 @@ const data: PartyDisplayData = {
   customizationSettings: { accentColor: '#00ff00' },
   playlist: { ... },
   playbackState: { ... },
+  showPlayer: true,
   isSessionActive: true,
 };
 
-<PartyDisplay data={data} showPlayer={true} />
+<PartyDisplay data={data} />
 ```
 
-Фронт не должен знать о внутренней реализации тем - просто передаёт `PartyDisplayData` с указанием `themeId`.
+Приложение формирует `PartyDisplayData`, включая решение о показе плеера в `showPlayer`. Если поле опущено, плеер отображается.
 
 ## QR-код вечеринки
 
@@ -455,7 +456,7 @@ CherryPlayComponents/
 1. Создайте директорию `src/themes/<theme-id>/`
 2. Реализуйте компоненты темы (PartyDisplay, PlaylistView, PlaylistItem, CurrentTrackDisplay)
 3. Добавьте CSS стили в `styles/`
-4. Добавьте идентификатор в `src/themes/partyThemeTypes.ts` и зарегистрируйте PartyTheme в `src/themes/index.ts` в `PARTY_THEME_REGISTRY` через `createPartyTheme()`
+4. Добавьте идентификатор в `src/themes/partyThemeTypes.ts`, экспортируйте конфигурацию из `themes/<id>/index.tsx` и зарегистрируйте её в `PARTY_THEME_REGISTRY`.
 
 ## Стилизация
 

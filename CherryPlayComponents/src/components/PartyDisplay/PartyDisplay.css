@@ -1,4 +1,4 @@
-.party-display {
+[data-theme='spring-cross-step'].party-display {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -7,7 +7,7 @@
   position: relative;
 }
 
-.party-display-main {
+[data-theme='spring-cross-step'] .party-display-main {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -20,14 +20,14 @@
   box-sizing: border-box;
 }
 
-.party-display-header {
+[data-theme='spring-cross-step'] .party-display-header {
   padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.party-display-header-text {
+[data-theme='spring-cross-step'] .party-display-header-text {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -36,26 +36,26 @@
   text-align: center;
 }
 
-.party-display-title {
+[data-theme='spring-cross-step'] .party-display-title {
   margin: 0;
   font-size: clamp(22px, 5vw, 32px);
   font-weight: 700;
 }
 
-.party-display-subtitle {
+[data-theme='spring-cross-step'] .party-display-subtitle {
   margin: 0;
   font-size: clamp(14px, 3vw, 18px);
   color: var(--text-secondary, rgba(255, 255, 255, 0.8));
 }
 
-.party-display-session-indicator {
+[data-theme='spring-cross-step'] .party-display-session-indicator {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-top: 12px;
 }
 
-.party-display-session-dot {
+[data-theme='spring-cross-step'] .party-display-session-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -63,14 +63,14 @@
   flex-shrink: 0;
 }
 
-.party-display-session-label {
+[data-theme='spring-cross-step'] .party-display-session-label {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: var(--text-secondary, rgba(255, 255, 255, 0.8));
 }
 
-.party-display-container {
+[data-theme='spring-cross-step'] .party-display-container {
   display: flex;
   flex-direction: column;
   flex: 1;
@@ -80,13 +80,13 @@
   gap: 16px;
 }
 
-.party-display-player {
+[data-theme='spring-cross-step'] .party-display-player {
   flex-shrink: 0;
   border-radius: 8px;
   overflow: hidden;
 }
 
-.party-display-playlist-wrapper {
+[data-theme='spring-cross-step'] .party-display-playlist-wrapper {
   border-radius: 8px;
   overflow: hidden;
   flex: 1;
@@ -95,7 +95,7 @@
   flex-direction: column;
 }
 
-.party-display-playlist {
+[data-theme='spring-cross-step'] .party-display-playlist {
   flex: 1;
   overflow: hidden;
   display: flex;
@@ -103,12 +103,10 @@
   min-height: 0;
 }
 
-/* CherryPlayWeb: плавающая кнопка «Список вечеринок» — запас сверху, чтобы не наезжала на заголовок */
-@media (max-width: 768px) {
-  [data-theme='basic'] .party-display-main,
-  [data-theme='cyberpunk'] .party-display-main,
-  [data-theme='sakura'] .party-display-main,
-  [data-theme='art-deco'] .party-display-main {
+@media (max-width: 768px) {[data-theme='spring-cross-step'] [data-theme='basic'] .party-display-main,
+[data-theme='spring-cross-step'] [data-theme='cyberpunk'] .party-display-main,
+[data-theme='spring-cross-step'] [data-theme='sakura'] .party-display-main,
+[data-theme='spring-cross-step'] [data-theme='art-deco'] .party-display-main {
     padding-top: calc(env(safe-area-inset-top, 0px) + 3.75rem);
   }
 }

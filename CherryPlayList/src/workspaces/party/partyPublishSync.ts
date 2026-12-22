@@ -20,6 +20,7 @@ type PartyPublishMetadataSlice = Pick<
   | 'partySubtitle'
   | 'themeId'
   | 'customizationSettings'
+  | 'groupDisplayDepth'
   | 'eventDateTime'
   | 'eventEndDateTime'
   | 'description'
@@ -41,6 +42,7 @@ export const buildPartyPublishMetadataSignature = (store: PartyPublishMetadataSl
     partySubtitle: store.partySubtitle,
     themeId: store.themeId,
     customizationSettings: normalizeCustomizationSettings(store.customizationSettings),
+    groupDisplayDepth: store.groupDisplayDepth,
     eventDateTime: store.eventDateTime,
     eventEndDateTime: store.eventEndDateTime,
     description: store.description,

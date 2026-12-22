@@ -4,12 +4,14 @@
 
 ## Краткая сводка
 
-Для добавления новой PartyTheme нужно:
+Для простой PartyTheme нужно:
 
-1. Создать CSS файлы в `CherryPlayComponents/src/themes/<theme-id>/`
-2. Зарегистрировать PartyTheme (`partyThemeTypes.ts` + `CherryPlayComponents/src/themes/index.ts`)
-3. Добавить значение в C# enum `CherryPlayServer/Core/Enums/PartyThemeId.cs`
-4. Обновить документацию
+1. Создать `themes/<theme-id>/index.tsx` и собрать страницу из общих блоков `themes/base/`
+2. Добавить `layout.css` с правилами геометрии, ограниченными селектором `[data-theme='<theme-id>']`
+3. Хранить настройки темы, значения по умолчанию, вычисления и редактор в её каталоге
+4. Зарегистрировать компонент темы и CSS в `themes/index.ts` и `themes/index.css`
+5. Добавить идентификатор в `PartyThemeId` и серверный enum
+6. Обновить документацию
 
 **Важно**: После добавления PartyTheme в библиотеку компонентов она автоматически регистрируется технически (типизация, рендер, API-совместимость) во всех приложениях. Фактическая доступность для организаторов определяется активными пакетами и entitlement (см. шаг 3.2), а не автоматической универсальной выдачей.
 
@@ -17,7 +19,7 @@
 
 ### Шаг 1: Создание CSS файлов PartyTheme
 
-Создайте директорию `CherryPlayComponents/src/themes/<theme-id>/` и добавьте файлы: `index.css`, `playlist.css`, `playlist-item.css`, `player.css`. Базовые компоненты рендерят единую разметку; тема задаёт только стили. Общих CSS между темами нет — каждая изолирована через `[data-theme="<theme-id>"]`.
+Создайте `CherryPlayComponents/src/themes/<theme-id>/`. `index.tsx` собирает страницу из общих блоков. В `layout.css` задайте геометрию страницы и блоков. Все селекторы ограничивайте `[data-theme='<theme-id>']`, чтобы стили темы не затрагивали остальные темы. `index.css` темы импортирует её CSS-файлы, включая `layout.css`, `playlist.css`, `playlist-item.css`, `player.css` и `party-info.css`, если он нужен.
 
 **Принцип:** на разных экранах тема должна вести себя одинаково (одинаковые отступы, читаемость, поведение блоков). Базовым вариантом в инструкции считается эталонная сетка отступов и размеров ниже; при необходимости её можно повторить, подставляя свои цвета и шрифты.
 
@@ -59,7 +61,7 @@
 
 #### Справочник классов разметки (базовые компоненты)
 
-Разметку рендерят базовые компоненты в `themes/base/`. Тема стилизует уже существующие классы; не полагайтесь на классы, которых нет в этом списке.
+Общие блоки из `themes/base/` предоставляют готовую функциональность и семантические классы. Тема собирает эти блоки в собственном `index.tsx` и определяет их геометрию в своём `layout.css`. Проверяйте классы по JSX самих общих блоков перед добавлением правил.
 
 - **Страница вечеринки:** `.party-display`, `.party-display-main`, `.party-display-header`, `.party-display-header-text`, `.party-display-title`, `.party-display-subtitle`, `.party-display-session-indicator`, `.party-display-session-dot`, `.party-display-session-label`, `.party-display-container`, `.party-display-player`, `.party-display-playlist-wrapper`, `.party-display-playlist`.
 - **Плейлист:** `.party-playlist-view`, `.party-playlist-header`, `.party-playlist-header-title`, `.party-playlist-header-icon`, `.party-playlist-header-label`, `.party-playlist-stats`, `.party-playlist-stats-remaining-label`, `.party-playlist-stats-not-yet-played`, `.party-playlist-items`, `.party-playlist-empty`, `.party-playlist-group-items`.
@@ -98,8 +100,9 @@
 
 **Переопределение компонентов**
 
-- В `createPartyTheme()` передаётся `overrides` с полями: `PartyDisplay`, `PlaylistView`, `CurrentTrackDisplay`, `PartyInfoDisplay` (и при необходимости другими). Так тема может рендерить свою разметку: постер (фиксированный URL изображения, например `/images/<theme-id>-poster.jpg`), декоративный слой, layout с классами `--<theme-id>`.
-- Переопределённый `PartyDisplay` обычно включает декоративный контейнер, `main` с классами `party-display-main--<theme-id>`, `header` с постером и индикатором сессии, затем плеер и обёртку плейлиста.
+- Реализуйте сборку в `themes/<theme-id>/index.tsx`, используя нужные блоки из `themes/base/`.
+- При необходимости добавьте свои блоки или декор в каталог темы и включите их в сборку.
+- Зарегистрируйте экспорт `PartyDisplay` в реестре. Для сложной темы допустимы собственные реализации компонентов, как у Spring Cross Step.
 - **Обязательно:** при рендере элементов плейлиста (в своём или базовом `PlaylistView`) каждый элемент в `.map()` должен иметь стабильный `key`. Ключ задаётся в формате `` `${item.id}-${level}-${index}` `` на обёртке элемента (например `<React.Fragment key={…}>`), чтобы React корректно сопоставлял элементы при изменении порядка и вложенных групп.
 
 **Страница информации в стиле вечеринки**
@@ -117,10 +120,12 @@
 **2.1. Обновите `CherryPlayComponents/src/themes/partyThemeTypes.ts` и `index.ts`:**
 
 - Добавьте идентификатор PartyTheme в union type `PartyThemeId` в `partyThemeTypes.ts` (реэкспорт остаётся в `index.ts`)
-- Добавьте PartyTheme в объект `PARTY_THEME_REGISTRY` используя функцию `createPartyTheme()`
-- Укажите: `id`, `name`, `description`, `cssPath`
-- Если PartyTheme поддерживает кастомизацию, укажите `customizationOptions` (массив ключей опций) и добавьте `CustomizationEditor` в папку темы
-- Если тема использует собственный layout или декор, передайте в `createPartyTheme()` параметр `overrides` с переопределёнными компонентами: `PartyDisplay`, `PlaylistView`, `CurrentTrackDisplay`, `PartyInfoDisplay` (только нужные)
+- Добавьте идентификатор в `PartyThemeId` и экспортируйте готовый объект `PartyTheme` из `themes/<theme-id>/index.tsx`
+- В объекте темы укажите метаданные, компоненты, редактор настроек и конфигурацию QR-кода
+- Импортируйте готовый объект темы и добавьте его в `PARTY_THEME_REGISTRY`
+- Подключите `themes/<theme-id>/index.css` в `themes/index.css`
+- Если тема поддерживает настройки, определите их тип, значения по умолчанию, редактор и функцию применения в каталоге темы
+- Передавайте общую глубину групп через `PartyDisplayData.groupDisplayDepth`. Значение по умолчанию — 3
 
 **2.2. Добавьте импорт CSS в `CherryPlayComponents/src/themes/index.css`:**
 
@@ -173,7 +178,7 @@
 
 - Реализуйте `CustomizationEditor.tsx` внутри `CherryPlayComponents/src/themes/<theme-id>/`
 - Для темы `basic` логика палитры (каталог, нормализация настроек, типы) вынесена в `CherryPlayComponents/src/themes/basic/palette/`; см. [THEMES.md](./THEMES.md), раздел «Архитектура»
-- Подключите компонент через `overrides.CustomizationEditor` в `PARTY_THEME_REGISTRY`
+- Подключите компонент через `components.CustomizationEditor` в конфигурации темы.
 - В `CherryPlayList/src/workspaces/party/components/PartyEditor.tsx` правки не нужны: он рендерит `theme.components.CustomizationEditor` из контракта темы
 
 **5.3. Обновите обработчик `handleThemeChange` в `CherryPlayList/src/workspaces/party/PartyView.tsx`:**
@@ -211,7 +216,7 @@
 ### CherryPlayComponents
 
 - [ ] Создана директория `themes/<theme-id>/`
-- [ ] Созданы файлы: `index.css`, `playlist.css`, `playlist-item.css`, `player.css` (при расширенной теме — также `layout.css`, `party-info.css`, при необходимости переопределённые React-компоненты и `overrides` в регистрации)
+- [ ] Созданы сборка `index.tsx` и стили темы, включая `index.css`, `layout.css`, `playlist.css`, `playlist-item.css`, `player.css` и `party-info.css`.
 - [ ] Все селекторы используют `[data-theme="<theme-id>"]`
 - [ ] Отступы и размеры соответствуют эталонной сетке (шаг 1); на узком (≤480px) и широком экране поведение одинаковое; при необходимости добавлен медиа-запрос для шапки плейлиста
 - [ ] Нет типичных ошибок (раздел «Типичные ошибки и как их избежать»): один источник отступов у элемента плейлиста, видимая левая граница у current/played, заголовок по эталону (clamp) и по центру, padding шапки плейлиста 20px 24px 16px, блоки плеера и плейлиста разделены (gap 16px, у каждого border-radius 8px)
@@ -235,7 +240,7 @@
 
 - [ ] Добавлено превью в `PARTY_THEME_PREVIEWS` в `PartyEditor.tsx`
 - [ ] Добавлен `CustomizationEditor.tsx` в папку темы (если есть кастомизация)
-- [ ] Подключён `overrides.CustomizationEditor` в `themes/index.ts` (если есть кастомизация)
+- [ ] Подключён `components.CustomizationEditor` в конфигурации темы (если есть кастомизация)
 - [ ] Обновлен обработчик `handleThemeChange` в `PartyView.tsx` (если есть настройки)
 
 ### Тестирование

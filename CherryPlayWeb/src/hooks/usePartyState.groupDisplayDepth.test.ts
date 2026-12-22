@@ -38,16 +38,6 @@ describe('usePartyState group display depth', () => {
     mockGetPartyPlaylist.mockResolvedValue(emptyPlaylist);
   });
 
-  it('reads the public party depth from customization JSON', async () => {
-    mockGetPublicParty.mockResolvedValue(publicParty(7));
-    const { usePartyState } = await import('./usePartyState');
-    const { result } = renderHook(() => usePartyState({ shortCode: 'abc123' }));
-
-    await waitFor(() => expect(result.current.loading).toBe(false));
-
-    expect(result.current.groupDisplayDepth).toBe(7);
-  });
-
   it('uses depth three when public customization JSON omits the setting', async () => {
     mockGetPublicParty.mockResolvedValue(publicParty());
     const { usePartyState } = await import('./usePartyState');

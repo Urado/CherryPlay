@@ -2,35 +2,32 @@ import React from 'react';
 
 import type { PartyDisplayData, PartyPlaylistData, PlaybackState, PlayerItem } from '../types';
 
-import { ArtDecoThemeCustomizationEditor } from './art-deco/CustomizationEditor';
+import { ArtDecoTheme } from './art-deco';
 import {
   PartyDisplay as BasePartyDisplay,
   PlaylistView as BasePlaylistView,
   CurrentTrackDisplay as BaseCurrentTrackDisplay,
   PartyInfoDisplay as BasePartyInfoDisplay,
-} from './base';
-import { BasicThemeCustomizationEditor } from './basic';
-import { BASIC_THEME_CUSTOMIZATION_OPTION_KEYS, resolveBasicThemePalette } from './basic/palette';
-import { CyberpunkThemeCustomizationEditor } from './cyberpunk/CustomizationEditor';
+} from './sharedThemeComponents';
+import { BasicTheme } from './basic';
+import { CyberpunkTheme } from './cyberpunk';
 import {
   DEFAULT_PARTY_THEME_ID,
   type PartyThemeId,
   type ThemeCustomizationEditorProps,
 } from './partyThemeTypes';
-import { SakuraThemeCustomizationEditor } from './sakura/CustomizationEditor';
+import { SakuraTheme } from './sakura';
 import {
-  PartyDisplay as SpringCrossStepPartyDisplay,
   PlaylistView as SpringCrossStepPlaylistView,
   CurrentTrackDisplay as SpringCrossStepCurrentTrackDisplay,
   PartyInfoDisplay as SpringCrossStepPartyInfoDisplay,
 } from './spring-cross-step';
 import { SpringCrossStepThemeCustomizationEditor } from './spring-cross-step/CustomizationEditor';
+import { SpringPartyDisplay } from './spring-cross-step/SpringPartyDisplay';
 
 export interface PartyThemeComponents {
   PartyDisplay: React.ComponentType<{
     data: PartyDisplayData<PartyThemeId>;
-    className?: string;
-    showPlayer?: boolean;
   }>;
   PlaylistView: React.ComponentType<{
     playlist: PartyPlaylistData;
@@ -50,7 +47,7 @@ export interface PartyThemeComponents {
     themeId?: string;
   }>;
   PartyInfoDisplay: React.ComponentType<{
-    data: import('./base').PartyInfoDisplayData;
+    data: import('./sharedThemeComponents').PartyInfoDisplayData;
     className?: string;
   }>;
   CustomizationEditor?: React.ComponentType<ThemeCustomizationEditorProps>;
@@ -89,6 +86,7 @@ export const BASE_COMPONENTS: PartyThemeComponents = {
   PartyInfoDisplay: BasePartyInfoDisplay,
 };
 
+
 export interface CreatePartyThemeConfig {
   id: PartyThemeId;
   name: string;
@@ -119,59 +117,10 @@ export const createPartyTheme = (config: CreatePartyThemeConfig): PartyTheme => 
 };
 
 export const PARTY_THEME_REGISTRY: PartyThemeRegistry = {
-  cyberpunk: createPartyTheme({
-    id: 'cyberpunk',
-    name: 'Cyberpunk',
-    description: 'Футуристический стиль с неоновыми зелёными акцентами и свечением.',
-    cssPath: './cyberpunk/index.css',
-    qrStyle: { foreground: '#00ff00', background: '#0a0a0a', accent: '#00ff88', frame: 'neon' },
-    customizationOptions: [],
-    overrides: {
-      CustomizationEditor: CyberpunkThemeCustomizationEditor,
-    },
-  }),
-  sakura: createPartyTheme({
-    id: 'sakura',
-    name: 'Sakura',
-    description: 'Пастельный стиль с мягкими розовыми оттенками.',
-    cssPath: './sakura/index.css',
-    qrStyle: { foreground: '#51213c', background: '#fff8fb', accent: '#df7fa5', frame: 'petal' },
-    customizationOptions: [],
-    overrides: {
-      CustomizationEditor: SakuraThemeCustomizationEditor,
-    },
-  }),
-  'art-deco': createPartyTheme({
-    id: 'art-deco',
-    name: 'Art Deco',
-    description: 'Геометрический стиль ар-деко с золотистыми акцентами.',
-    cssPath: './art-deco/index.css',
-    qrStyle: { foreground: '#292015', background: '#fffaf0', accent: '#b58a3a', frame: 'deco' },
-    customizationOptions: [],
-    overrides: {
-      CustomizationEditor: ArtDecoThemeCustomizationEditor,
-    },
-  }),
-  basic: createPartyTheme({
-    id: 'basic',
-    name: 'Базовый',
-    description: 'Лаконичный стиль с настраиваемой цветовой палитрой.',
-    cssPath: './basic/index.css',
-    qrStyle: { foreground: '#263143', background: '#f8fbff', accent: '#6179c8', frame: 'simple' },
-    resolveQrStyle: (settings) => {
-      const palette = resolveBasicThemePalette(settings).palette;
-      return {
-        foreground: palette.textPrimary,
-        background: palette.backgroundPrimary,
-        accent: palette.accentPrimary,
-        frame: 'simple',
-      };
-    },
-    customizationOptions: [...BASIC_THEME_CUSTOMIZATION_OPTION_KEYS],
-    overrides: {
-      CustomizationEditor: BasicThemeCustomizationEditor,
-    },
-  }),
+  cyberpunk: CyberpunkTheme,
+  sakura: SakuraTheme,
+  'art-deco': ArtDecoTheme,
+  basic: BasicTheme,
   'spring-cross-step': createPartyTheme({
     id: 'spring-cross-step',
     name: 'Весенний кросс-степ',
@@ -182,7 +131,7 @@ export const PARTY_THEME_REGISTRY: PartyThemeRegistry = {
     qrImage: '/images/spring-cross-step-poster.jpg',
     customizationOptions: [],
     overrides: {
-      PartyDisplay: SpringCrossStepPartyDisplay,
+      PartyDisplay: SpringPartyDisplay,
       PlaylistView: SpringCrossStepPlaylistView,
       CurrentTrackDisplay: SpringCrossStepCurrentTrackDisplay,
       PartyInfoDisplay: SpringCrossStepPartyInfoDisplay,

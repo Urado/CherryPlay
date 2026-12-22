@@ -19,6 +19,7 @@ public class PartyEf
     public string? TimeZone { get; set; }
     public string PartyThemeId { get; set; } = string.Empty;
     public string? CustomizationSettingsJson { get; set; }
+    public int GroupDisplayDepth { get; set; } = 3;
     public bool IsListedInCatalog { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }

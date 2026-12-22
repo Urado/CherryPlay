@@ -1,6 +1,6 @@
-@import url('../../components/PartyInfoDisplay/PartyInfoDisplay.css');
+@import url('./party-info-base.css');
 
-/* Подложка: явно задаём фон корня и контейнера для базовой темы */
+
 [data-theme='basic'] .party-info-display,
 .party-info-display[data-theme='basic'] {
   background: var(--bg-primary);

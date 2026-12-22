@@ -1,5 +1,7 @@
 # Документация по PartyTheme (темы вечеринок) CherryPlay
 
+Basic, Cyberpunk, Sakura и Art Deco собирают страницу в `index.tsx` своего каталога. Сборка использует общие блоки `PartyPage`, `PartyHeader`, `PartyContent`, `PartyPlayer` и `PartyPlaylist`. Каждая тема экспортирует конфигурацию с компонентами, редактором и оформлением QR-кода. Реестр выбирает эту конфигурацию. Приложение передаёт `showPlayer` внутри `PartyDisplayData`. При отсутствии поля плеер показывается. Стили простых тем изолированы в их каталогах. Общий хук применяет преобразование настроек, предоставленное конкретной темой. Расчёт QR-цветов Basic находится в `basic/qrStyle.ts`. Spring Cross Step использует собственную реализацию.
+
 Единая документация по системе PartyTheme для всех проектов CherryPlay.
 
 ## Содержание
@@ -15,43 +17,54 @@
 
 ## Обзор
 
-CherryPlay использует систему PartyTheme на основе базовых компонентов с CSS-кастомизацией.
+CherryPlay использует PartyTheme, где простые темы самостоятельно собирают страницу из общих блоков. Каждая тема владеет своей композицией и может выбирать, как соединить готовые блоки.
 
 **Основные принципы:**
 
-- Базовые компоненты в `themes/base/` используются всеми PartyTheme по умолчанию
-- PartyTheme реализуют уникальный внешний вид через CSS и атрибут `data-theme`
-- При необходимости PartyTheme может переопределить любой компонент через `overrides`
-- Все PartyTheme используют единый API и структуру данных
+- Basic, Cyberpunk, Sakura и Art Deco собираются в собственных `themes/<id>/index.tsx`
+- Общие блоки расположены в `themes/base/`, например `PartyHeader`, `PartyPlayer` и `PartyPlaylist`
+- Настройки, их редактор, вычисление цветов и стили принадлежат конкретной теме
+- Общие утилиты и блоки можно использовать повторно
+- Все PartyTheme получают `PartyDisplayData`; `showPlayer` задаётся приложением в этих данных
+- Spring Cross Step остаётся отдельной глубокой реализацией
 
 ## Архитектура
 
 ```
 themes/
-├── index.ts           # PARTY_THEME_REGISTRY, createPartyTheme(), BASE_COMPONENTS
-├── partyThemeTypes.ts # PartyThemeId, ThemeCustomizationEditorProps (узкий модуль без цикла с index)
-├── index.css          # Импорты CSS всех PartyTheme
-├── base/              # Базовые React-компоненты (единственный набор)
-│   ├── PartyDisplay.tsx
+├── index.ts           # Реестр PartyTheme
+├── partyThemeTypes.ts # PartyThemeId и общие типы
+├── index.css          # Импорты CSS тем
+├── base/              # Общие готовые блоки и логика отображения
+│   ├── PartyPage.tsx
+│   ├── PartyHeader.tsx
+│   ├── PartyContent.tsx
+│   ├── PartyPlayer.tsx
+│   ├── PartyPlaylist.tsx
 │   ├── PlaylistView.tsx
 │   ├── PlaylistItem.tsx
-│   ├── CurrentTrackDisplay.tsx
-│   ├── colors.ts      # Реэкспорт ../basic/palette (совместимость старых импортов)
-│   └── index.ts
-├── cyberpunk/         # CSS + CustomizationEditor (stub)
+│   └── CurrentTrackDisplay.tsx
+├── cyberpunk/         # Сборка, настройки и стили темы
+│   ├── index.tsx
+│   ├── layout.css
 │   ├── index.css
 │   ├── playlist.css
 │   ├── playlist-item.css
 │   ├── player.css
 │   └── CustomizationEditor.tsx
-├── sakura/            # CSS + CustomizationEditor (stub)
+├── sakura/            # Сборка, настройки и стили темы
 │   ├── *.css
 │   └── CustomizationEditor.tsx
-├── basic/             # CSS, CustomizationEditor, модуль палитры
+├── basic/             # Сборка, настройки и стили темы
+│   ├── index.tsx
+│   ├── settings.ts
+│   ├── layout.css
 │   ├── palette/       # Логика палитры basic (см. ниже)
 │   ├── *.css
 │   └── CustomizationEditor.tsx
-└── art-deco/          # CSS + CustomizationEditor (stub)
+└── art-deco/          # Сборка, настройки и стили темы
+    ├── index.tsx
+    └── layout.css
     ├── *.css
     └── CustomizationEditor.tsx
 ```
@@ -72,7 +85,7 @@ themes/
 
 Публичные хелперы: `isBasicThemePaletteId`, `normalizeHexColor`, `getDefaultBasicThemeCustomPalette` (см. реэкспорт в `themes/index.ts`).
 
-**Импорты в коде пакета:** предпочтительно `.../themes/basic/palette` или через barrel `themes/index.ts` / `themes/basic/index.ts`. Файл `themes/base/colors.ts` — тонкий реэкспорт `export * from '../basic/palette'` для совместимости со старыми путями.
+**Импорты в коде пакета:** предпочтительно `.../themes/basic/palette` или через barrel `themes/index.ts` / `themes/basic/index.tsx`. Файл `themes/base/colors.ts` — тонкий реэкспорт `export * from '../basic/palette'` для совместимости со старыми путями.
 
 **Каталог плиток в редакторе и `paletteId`**
 
@@ -84,10 +97,11 @@ themes/
 
 ### Как это работает
 
-1. `BASE_COMPONENTS` содержит единственный набор React компонентов
-2. `createPartyTheme()` создаёт PartyTheme, используя базовые компоненты по умолчанию
-3. PartyTheme отличаются только CSS-стилями через атрибут `data-theme`
-4. Для уникальной логики в `createPartyTheme()` можно передать `overrides`
+1. В `themes/<id>/index.tsx` тема явно собирает свою страницу из общих блоков
+2. Реестр выбирает компонент сборки по `themeId`
+3. Общая геометрия страницы определена в `themes/<id>/layout.css` и ограничена селектором темы
+4. Настройки и преобразование их значений принадлежат конкретной теме
+5. `groupDisplayDepth` — отдельная общая настройка вечеринки с default 3
 
 ## Доступные PartyTheme
 
@@ -296,7 +310,7 @@ interface CreatePartyThemeConfig {
 Для добавления новой PartyTheme нужно:
 
 1. Создать CSS-файлы в `CherryPlayComponents/src/themes/<theme-id>/`
-2. Зарегистрировать PartyTheme в `CherryPlayComponents/src/themes/index.ts` и добавить `PartyThemeId` в `partyThemeTypes.ts` (`PARTY_THEME_REGISTRY`, `createPartyTheme()`)
+2. Экспортировать конфигурацию темы из её `index.tsx`, зарегистрировать её в `PARTY_THEME_REGISTRY` и добавить `PartyThemeId` в `partyThemeTypes.ts`.
 3. Добавить значение в C# enum `CherryPlayServer/Core/Enums/PartyThemeId.cs`
 4. Обновить документацию
 

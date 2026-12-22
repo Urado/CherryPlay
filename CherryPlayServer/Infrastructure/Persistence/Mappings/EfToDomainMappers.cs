@@ -50,6 +50,7 @@ public static class EfToDomainMappers
             TimeZone = ef.TimeZone,
             PartyThemeId = PartyThemeIdExtensions.ParsePartyThemeIdOrDefault(ef.PartyThemeId),
             CustomizationSettings = DeserializeDictObject(ef.CustomizationSettingsJson),
+            GroupDisplayDepth = ef.GroupDisplayDepth,
             IsListedInCatalog = ef.IsListedInCatalog,
             IsDeleted = ef.IsDeleted,
             CreatedAt = ef.CreatedAt,
