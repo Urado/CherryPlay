@@ -1,0 +1,142 @@
+[data-theme='winter-cross-step'] .party-playlist-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: #fff5ec;
+  background: rgba(31, 12, 47, 0.94);
+  font-family: system-ui, 'Segoe UI', sans-serif;
+}
+
+[data-theme='winter-cross-step'] .party-playlist-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 8px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border-color);
+  background: linear-gradient(90deg, rgba(91, 29, 119, 0.68), rgba(46, 17, 69, 0.94));
+}
+
+[data-theme='winter-cross-step'] .party-playlist-header-title,
+[data-theme='winter-cross-step'] .party-playlist-header-icon,
+[data-theme='winter-cross-step'] .party-playlist-stats {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+[data-theme='winter-cross-step'] .party-playlist-header-title {
+  min-width: 0;
+}
+
+[data-theme='winter-cross-step'] .party-playlist-header-label {
+  color: #fff5ec;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+[data-theme='winter-cross-step'] .party-playlist-stats {
+  color: var(--text-secondary);
+}
+
+[data-theme='winter-cross-step'] .party-playlist-items {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+[data-theme='winter-cross-step'] .party-playlist-empty {
+  color: var(--text-secondary);
+}
+
+[data-theme='winter-cross-step'] .party-playlist-item-group-icon {
+  color: #ffd18f;
+}
+
+[data-theme='winter-cross-step'] .party-playlist-group-items {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+}
+
+[data-theme='winter-cross-step'] .party-playlist-item {
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.2s ease;
+}
+
+[data-theme='winter-cross-step'] .party-playlist-item-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 14px;
+}
+
+[data-theme='winter-cross-step'] .party-playlist-item-state {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-theme='winter-cross-step'] .party-playlist-item-circle {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+[data-theme='winter-cross-step'] .party-playlist-item-info {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+[data-theme='winter-cross-step'] .party-playlist-item-name-wrap,
+[data-theme='winter-cross-step'] .party-playlist-item-main {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+}
+
+[data-theme='winter-cross-step'] .party-playlist-item-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-theme='winter-cross-step'] .party-playlist-item-artist,
+[data-theme='winter-cross-step'] .party-playlist-item-path {
+  overflow: hidden;
+  color: #d3bfdc;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-theme='winter-cross-step'] .party-playlist-item-duration {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: #d3bfdc;
+  font-size: 13px;
+}

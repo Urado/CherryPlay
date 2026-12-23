@@ -4,6 +4,7 @@ import { BASIC_THEME_METADATA } from './basic/settings';
 import { CYBERPUNK_THEME_METADATA } from './cyberpunk/settings';
 import type { PartyThemeId } from './partyThemeTypes';
 import { SAKURA_THEME_METADATA } from './sakura/settings';
+import { WINTER_CROSS_STEP_THEME_METADATA } from './winter-cross-step/settings';
 
 export type CustomizationOptionType = 'color' | 'number' | 'text' | 'select';
 
@@ -46,12 +47,15 @@ export type BasicCustomizationOptionSettings = BaseThemeColorCustomizationSettin
 
 export type SpringCrossStepCustomizationSettings = Record<string, never>;
 
+export type WinterCrossStepCustomizationSettings = Record<string, never>;
+
 export type ThemeCustomizationSettingsMap = {
   cyberpunk: CyberpunkCustomizationSettings;
   sakura: SakuraCustomizationSettings;
   'art-deco': ArtDecoCustomizationSettings;
   basic: BasicCustomizationSettings;
   'spring-cross-step': SpringCrossStepCustomizationSettings;
+  'winter-cross-step': WinterCrossStepCustomizationSettings;
 };
 
 export type CustomizationSettings<T extends PartyThemeId = PartyThemeId> =
@@ -67,6 +71,7 @@ export const THEME_METADATA: Record<PartyThemeId, ThemeMetadata> = {
     defaultCustomizationSettings: {},
     customizationOptions: [],
   },
+  'winter-cross-step': WINTER_CROSS_STEP_THEME_METADATA,
 };
 
 export const getThemeMetadata = (

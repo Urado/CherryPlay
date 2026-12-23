@@ -20,14 +20,27 @@ public sealed class ThemeCatalogSeeder(
             ["sakura"] = "Sakura",
             ["art-deco"] = "Art Deco",
             ["spring-cross-step"] = "Весенний кросс-степ",
+            ["winter-cross-step"] = "Юбилейный зимний фестиваль кросс-степа",
         };
         var missingThemes = themeMap
             .Where(x => existingThemes.All(theme => theme.ThemeId != x.Key))
-            .Select(x => new Theme { ThemeId = x.Key, DisplayName = x.Value, Visibility = ThemeVisibility.Public })
+            .Select(x => new Theme
+            {
+                ThemeId = x.Key,
+                DisplayName = x.Value,
+                Visibility = x.Key == "winter-cross-step" ? ThemeVisibility.Private : ThemeVisibility.Public
+            })
             .ToArray();
         if (missingThemes.Length > 0)
         {
             await themeRepository.AddRangeAsync(missingThemes);
+        }
+
+        var existingWinterTheme = existingThemes.FirstOrDefault(theme => theme.ThemeId == "winter-cross-step");
+        if (existingWinterTheme is not null && existingWinterTheme.Visibility != ThemeVisibility.Private)
+        {
+            existingWinterTheme.Visibility = ThemeVisibility.Private;
+            await themeRepository.UpdateAsync(existingWinterTheme);
         }
 
         await EnsurePackageAsync(existingPackages, new ThemePackage
@@ -53,6 +66,14 @@ public sealed class ThemeCatalogSeeder(
             IsAutoGranted = false,
             IsActive = true,
             ThemeIds = ["spring-cross-step"]
+        });
+        await EnsurePackageAsync(existingPackages, new ThemePackage
+        {
+            Code = "winter-cross-step",
+            Name = "Юбилейный зимний фестиваль кросс-степа",
+            IsAutoGranted = false,
+            IsActive = true,
+            ThemeIds = ["winter-cross-step"]
         });
     }
 

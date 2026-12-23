@@ -16,6 +16,7 @@ public static class PartyThemeIdExtensions
             "art-deco" => PartyThemeId.ArtDeco,
             "basic" => PartyThemeId.Basic,
             "spring-cross-step" => PartyThemeId.SpringCrossStep,
+            "winter-cross-step" => PartyThemeId.WinterCrossStep,
             _ => null
         };
     }
@@ -29,6 +30,7 @@ public static class PartyThemeIdExtensions
             PartyThemeId.ArtDeco => "art-deco",
             PartyThemeId.Basic => "basic",
             PartyThemeId.SpringCrossStep => "spring-cross-step",
+            PartyThemeId.WinterCrossStep => "winter-cross-step",
             _ => "basic"
         };
     }

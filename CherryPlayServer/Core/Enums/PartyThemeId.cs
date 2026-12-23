@@ -2,9 +2,6 @@ using System.Text.Json.Serialization;
 
 namespace CherryPlayServer.Core.Enums;
 
-/// <summary>
-/// PartyTheme идентификатор (см. GLOSSARY.md)
-/// </summary>
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum PartyThemeId
 {
@@ -21,5 +18,8 @@ public enum PartyThemeId
     Basic,
 
     [JsonStringEnumMemberName("spring-cross-step")]
-    SpringCrossStep
+    SpringCrossStep,
+
+    [JsonStringEnumMemberName("winter-cross-step")]
+    WinterCrossStep
 }

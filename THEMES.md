@@ -1,6 +1,6 @@
 # Документация по PartyTheme (темы вечеринок) CherryPlay
 
-Basic, Cyberpunk, Sakura и Art Deco собирают страницу в `index.tsx` своего каталога. Сборка использует общие блоки `PartyPage`, `PartyHeader`, `PartyContent`, `PartyPlayer` и `PartyPlaylist`. Каждая тема экспортирует конфигурацию с компонентами, редактором и оформлением QR-кода. Реестр выбирает эту конфигурацию. Приложение передаёт `showPlayer` внутри `PartyDisplayData`. При отсутствии поля плеер показывается. Стили простых тем изолированы в их каталогах. Общий хук применяет преобразование настроек, предоставленное конкретной темой. Расчёт QR-цветов Basic находится в `basic/qrStyle.ts`. Spring Cross Step использует собственную реализацию страницы и регистрируется через `createPartyTheme` непосредственно в реестре.
+Basic, Cyberpunk, Sakura, Art Deco и Winter Cross Step собирают страницу в `index.tsx` своего каталога. Сборка использует общие блоки `PartyPage`, `PartyContent`, `PartyPlayer` и `PartyPlaylist`; тема может предоставить собственную шапку. Каждая тема экспортирует конфигурацию с компонентами, редактором и оформлением QR-кода. Реестр выбирает эту конфигурацию. Приложение передаёт `showPlayer` внутри `PartyDisplayData`. При отсутствии поля плеер показывается. Стили простых тем изолированы в их каталогах. Общий хук применяет преобразование настроек, предоставленное конкретной темой. Расчёт QR-цветов Basic находится в `basic/qrStyle.ts`. Spring Cross Step использует собственную реализацию страницы и регистрируется через `createPartyTheme` непосредственно в реестре.
 
 Единая документация по системе PartyTheme для всех проектов CherryPlay.
 
@@ -154,6 +154,14 @@ PartyTheme: светлая весенняя палитра, зелёные ак�
 
 **PlaylistView (в PartyTheme):** строка статуса — только количество оставшихся (ещё не сыгранных) треков: «Осталось треков:» и жирное число; если осталось 0 или 1 трек — «Последний трек»; если сессия завершена и оставшихся 0 — «Вечеринка окончена» (передаётся `isSessionActive` из PartyDisplayData). Нумерация треков в списке не учитывает отменённые; у групп номер в кружке не показывается. На узких экранах (≤480px) блок статуса выравнивается по центру.
 
+### 6. Юбилейный зимний фестиваль кросс-степа (`winter-cross-step`)
+
+Тема фестиваля с тёмно-фиолетовой палитрой, диагональными пурпурными и коралловыми акцентами. Шапка показывает изображение эмблемы и текстовые название и подзаголовок; фон страницы затемнён поверх изображения, а плейлист и плеер остаются на контрастных карточках.
+
+Фон и эмблема заданы в теме и входят в сборки веб-приложения и CherryPlayList. Эмблема используется в шапке и QR-коде. Если изображение QR не загрузилось или не прошло обработку, QR-компонент повторно рендерит код без логотипа.
+
+Тема зарегистрирована как приватная и включена в отдельный пакет `winter-cross-step`, который не выдаётся автоматически. Администратор может выдать пакет конкретному организатору через существующую систему entitlement. Организаторы без доступа не видят тему в каталоге.
+
 ## Идентификаторы PartyTheme (PartyThemeId)
 
 ### TypeScript/JavaScript
@@ -166,7 +174,8 @@ type PartyThemeId =
   | "sakura"
   | "art-deco"
   | "basic"
-  | "spring-cross-step";
+  | "spring-cross-step"
+  | "winter-cross-step";
 
 const DEFAULT_PARTY_THEME_ID: PartyThemeId = "basic";
 ```
@@ -175,7 +184,7 @@ const DEFAULT_PARTY_THEME_ID: PartyThemeId = "basic";
 
 Enum `PartyThemeId` определён в `CherryPlayServer/Core/Enums/PartyThemeId.cs`:
 
-- `Cyberpunk`, `Sakura`, `ArtDeco`, `Basic`, `SpringCrossStep`
+- `Cyberpunk`, `Sakura`, `ArtDeco`, `Basic`, `SpringCrossStep`, `WinterCrossStep`
 - Автоматическая JSON сериализация в строки
 
 Продуктовый дефолт сервера — `PartyThemeDefaults.Id` (`PartyThemeId.Basic` / `"basic"`) в `CherryPlayServer/Core/Enums/PartyThemeDefaults.cs`. Это зеркало клиентского `DEFAULT_PARTY_THEME_ID` из `@cherryplay/components`. Используется в инициализаторах `Party` / `CreatePartyDto`, в `ParsePartyThemeIdOrDefault` и как смысловой fallback неизвестных значений в `ToStringValue` (строка `"basic"` при текущем `Id = Basic`).
@@ -225,6 +234,10 @@ PartyTheme не поддерживает настройки кастомизац
 ### Весенний кросс-степ (`spring-cross-step`)
 
 PartyTheme не поддерживает настройки кастомизации (редактор темы возвращает `null`).
+
+### Юбилейный зимний фестиваль кросс-степа (`winter-cross-step`)
+
+PartyTheme не поддерживает настройки кастомизации (редактор темы возвращает `null`). Для фона используется `/images/winter-cross-step-background.png`, для шапки и QR-кода — `/images/winter-cross-step-emblem.png`. Сохранённые ранее ссылки в настройках игнорируются.
 
 ## Использование в проектах
 
@@ -282,7 +295,7 @@ interface ThemeCustomizationEditorProps {
 
 Тип `PartyThemeId` и интерфейс `ThemeCustomizationEditorProps` объявлены в `themes/partyThemeTypes.ts` и реэкспортируются из `themes/index.ts`, чтобы редакторы тем не тянули barrel `index.ts` только ради типов (избегаем лишних циклов зависимостей).
 
-Для текущих встроенных тем `customizationOptions` не пустой только у `basic`; у остальных тем редактор возвращает `null`, а `customizationOptions` остаётся пустым.
+Для `basic` доступны настройки палитры. Cyberpunk, Sakura, Art Deco, Spring Cross Step и Winter Cross Step не поддерживают настройки кастомизации.
 
 ### Метаданные опций (`themeMetadata.ts`)
 

@@ -143,6 +143,9 @@
 - Добавьте новое значение enum с PascalCase именем (например, `MyTheme`)
 - Добавьте атрибут `[JsonStringEnumMemberName("<theme-id>")]` с идентификатором PartyTheme в нижнем регистре
 - Значение должно соответствовать идентификатору из библиотеки компонентов
+- Обновите обе ветки `CherryPlayServer/Core/Enums/PartyThemeIdExtensions.cs`: `ParsePartyThemeId` преобразует строковый id в enum, а `ToStringValue` — enum в тот же строковый id
+- Обе конвертации нужны для сохранения и чтения `partyThemeId`: EF-мапперы используют `ToStringValue` при записи и `ParsePartyThemeId` при чтении. Если добавить только одну ветку, тема может сохраниться как `basic` или не распознаться после чтения; проверки темы и entitlement также могут работать с неправильным id
+- Добавьте `[TestCase(PartyThemeId.<Name>, "<theme-id>")]` в `CherryPlayServer.Tests/PartyThemePersistenceRoundTripTests.cs` и запустите `dotnet test CherryPlayServer.Tests/CherryPlayServer.Tests.csproj --filter FullyQualifiedName~PartyThemePersistenceRoundTripTests`
 
 **3.2. Регистрация темы в каталоге БД (обязательно для monetization-модели):**
 
@@ -229,6 +232,9 @@
 
 - [ ] Добавлено значение в enum `PartyThemeId.cs` с атрибутом `JsonStringEnumMemberName`
 - [ ] Идентификатор в атрибуте соответствует идентификатору в библиотеке
+- [ ] `PartyThemeIdExtensions.ParsePartyThemeId` и `ToStringValue` преобразуют новый enum и строковый id в обе стороны
+- [ ] Добавлен новый `[TestCase]` в `PartyThemePersistenceRoundTripTests.cs`
+- [ ] Пройден `dotnet test CherryPlayServer.Tests/CherryPlayServer.Tests.csproj --filter FullyQualifiedName~PartyThemePersistenceRoundTripTests`
 - [ ] (Опционально) Добавлен пример вечеринки в `DataSeeder.cs`
 
 ### Документация

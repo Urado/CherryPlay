@@ -20,6 +20,7 @@ import { PartyInfoDisplay as SpringCrossStepPartyInfoDisplay } from './spring-cr
 import { SpringCrossStepThemeCustomizationEditor } from './spring-cross-step/CustomizationEditor';
 import { SpringQrDisplay } from './spring-cross-step/QrDisplay';
 import { SpringPartyDisplay } from './spring-cross-step/SpringPartyDisplay';
+import { WinterCrossStepTheme } from './winter-cross-step';
 
 export interface PartyThemeComponents {
   QrDisplay: React.ComponentType<PartyQrDisplayProps>;
@@ -115,6 +116,7 @@ export const PARTY_THEME_REGISTRY: PartyThemeRegistry = {
       CustomizationEditor: SpringCrossStepThemeCustomizationEditor,
     },
   }),
+  'winter-cross-step': WinterCrossStepTheme,
 };
 
 export const partyThemes: PartyTheme[] = Object.values(PARTY_THEME_REGISTRY);
@@ -154,6 +156,7 @@ export {
   type BasicCustomizationSettings,
   type BasicCustomizationOptionSettings,
   type SpringCrossStepCustomizationSettings,
+  type WinterCrossStepCustomizationSettings,
 } from './themeMetadata';
 
 export {
