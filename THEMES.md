@@ -1,6 +1,6 @@
 # Документация по PartyTheme (темы вечеринок) CherryPlay
 
-Basic, Cyberpunk, Sakura и Art Deco собирают страницу в `index.tsx` своего каталога. Сборка использует общие блоки `PartyPage`, `PartyHeader`, `PartyContent`, `PartyPlayer` и `PartyPlaylist`. Каждая тема экспортирует конфигурацию с компонентами, редактором и оформлением QR-кода. Реестр выбирает эту конфигурацию. Приложение передаёт `showPlayer` внутри `PartyDisplayData`. При отсутствии поля плеер показывается. Стили простых тем изолированы в их каталогах. Общий хук применяет преобразование настроек, предоставленное конкретной темой. Расчёт QR-цветов Basic находится в `basic/qrStyle.ts`. Spring Cross Step использует собственную реализацию.
+Basic, Cyberpunk, Sakura и Art Deco собирают страницу в `index.tsx` своего каталога. Сборка использует общие блоки `PartyPage`, `PartyHeader`, `PartyContent`, `PartyPlayer` и `PartyPlaylist`. Каждая тема экспортирует конфигурацию с компонентами, редактором и оформлением QR-кода. Реестр выбирает эту конфигурацию. Приложение передаёт `showPlayer` внутри `PartyDisplayData`. При отсутствии поля плеер показывается. Стили простых тем изолированы в их каталогах. Общий хук применяет преобразование настроек, предоставленное конкретной темой. Расчёт QR-цветов Basic находится в `basic/qrStyle.ts`. Spring Cross Step использует собственную реализацию страницы и регистрируется через `createPartyTheme` непосредственно в реестре.
 
 Единая документация по системе PartyTheme для всех проектов CherryPlay.
 
@@ -22,7 +22,7 @@ CherryPlay использует PartyTheme, где простые темы са�
 **Основные принципы:**
 
 - Basic, Cyberpunk, Sakura и Art Deco собираются в собственных `themes/<id>/index.tsx`
-- Общие блоки расположены в `themes/base/`, например `PartyHeader`, `PartyPlayer` и `PartyPlaylist`
+- Общие блоки расположены в `themes/sharedThemeComponents/`, например `PartyHeader`, `PartyPlayer` и `PartyPlaylist`
 - Настройки, их редактор, вычисление цветов и стили принадлежат конкретной теме
 - Общие утилиты и блоки можно использовать повторно
 - Все PartyTheme получают `PartyDisplayData`; `showPlayer` задаётся приложением в этих данных
@@ -35,7 +35,7 @@ themes/
 ├── index.ts           # Реестр PartyTheme
 ├── partyThemeTypes.ts # PartyThemeId и общие типы
 ├── index.css          # Импорты CSS тем
-├── base/              # Общие готовые блоки и логика отображения
+├── sharedThemeComponents/ # Общие готовые блоки и логика отображения
 │   ├── PartyPage.tsx
 │   ├── PartyHeader.tsx
 │   ├── PartyContent.tsx
@@ -85,7 +85,7 @@ themes/
 
 Публичные хелперы: `isBasicThemePaletteId`, `normalizeHexColor`, `getDefaultBasicThemeCustomPalette` (см. реэкспорт в `themes/index.ts`).
 
-**Импорты в коде пакета:** предпочтительно `.../themes/basic/palette` или через barrel `themes/index.ts` / `themes/basic/index.tsx`. Файл `themes/base/colors.ts` — тонкий реэкспорт `export * from '../basic/palette'` для совместимости со старыми путями.
+**Импорты в коде пакета:** предпочтительно `.../themes/basic/palette` или через barrel `themes/index.ts` / `themes/basic/index.tsx`. Файл `themes/sharedThemeComponents/colors.ts` реэкспортирует палитру Basic для общих компонентов.
 
 **Каталог плиток в редакторе и `paletteId`**
 
@@ -264,11 +264,12 @@ import "@cherryplay/components/themes/index.css";
 
 ### PartyThemeComponents
 
+`PartyDisplay` отображает страницу с плейлистом, `QrDisplay` — содержимое QR-страницы, а `PartyInfoDisplay` — сведения о вечеринке. Последняя доступна на маршруте `/party/:shortCode/info`, только когда сервер включает `Features:PartyInfoPageEnabled`; по умолчанию флаг выключен. `CustomizationEditor` используется в панели дизайна CherryPlayList.
+
 ```typescript
 interface PartyThemeComponents {
   PartyDisplay: React.ComponentType<{ data: PartyDisplayData; ... }>;
-  PlaylistView: React.ComponentType<{ playlist: PartyPlaylistData; ... }>;
-  CurrentTrackDisplay: React.ComponentType<{ playbackState: PlaybackState; ... }>;
+  QrDisplay: React.ComponentType<PartyQrDisplayProps>;
   PartyInfoDisplay: React.ComponentType<{ data: PartyInfoDisplayData; ... }>;
   CustomizationEditor?: React.ComponentType<ThemeCustomizationEditorProps>;
 }
@@ -314,7 +315,7 @@ interface CreatePartyThemeConfig {
 3. Добавить значение в C# enum `CherryPlayServer/Core/Enums/PartyThemeId.cs`
 4. Обновить документацию
 
-**Важно**: После добавления PartyTheme в библиотеку компонентов она автоматически становится доступной во всех приложениях. Дополнительные изменения в CherryPlayWeb и CherryPlayList не требуются (кроме опциональных превью).
+**Важно**: Регистрация в библиотеке делает тему технически известной клиентам после обновления их сборок. Доступность организатору дополнительно определяется серверным каталогом, активными пакетами и entitlement; см. [ADDING_THEME.md](./ADDING_THEME.md).
 
 Подробная пошаговая инструкция по добавлению новой PartyTheme находится в отдельном файле:
 
@@ -329,7 +330,7 @@ interface CreatePartyThemeConfig {
 - **Акценты**: `--accent-primary`, `--accent-primary-light`
 - **Границы и выделение**: `--border-color`, `--selected-bg`, `--selected-border`
 
-Настройки кастомизации преобразуются в CSS-переменные через хук `usePartyThemeVars`.
+Настройки кастомизации преобразуются в CSS-переменные через хук `usePartyThemeVars`. Поле `cssPath` в объекте темы само не подключает CSS: импорты задаются в `themes/index.css`.
 
 Примеры — в существующих PartyTheme в `CherryPlayComponents/src/themes/`.
 
@@ -342,7 +343,7 @@ interface CreatePartyThemeConfig {
 Чеклист для проверки feature `theme-palette-settings` (basic theme):
 
 1. **Выбор предустановленной палитры**
-   - В `PartyEditor` выбрать тему `basic`.
+   - В панели дизайна превью выбрать тему `basic`.
    - Убедиться, что отображается сетка палитр с превью.
    - Переключить 3-4 разные палитры и проверить мгновенное применение в превью.
 2. **Режим `custom`**

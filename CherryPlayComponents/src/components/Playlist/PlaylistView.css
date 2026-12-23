@@ -115,10 +115,14 @@
   pointer-events: none;
 }
 
-[data-theme='spring-cross-step'] .party-playlist-group-items > .party-playlist-item:not(:last-child)::before {
+[data-theme='spring-cross-step']
+  .party-playlist-group-items
+  > .party-playlist-item:not(:last-child)::before {
   bottom: 0;
 }
 
-[data-theme='spring-cross-step'] .party-playlist-group-items > .party-playlist-item:last-child::before {
+[data-theme='spring-cross-step']
+  .party-playlist-group-items
+  > .party-playlist-item:last-child::before {
   height: var(--party-playlist-tree-row-mid, 26px);
 }

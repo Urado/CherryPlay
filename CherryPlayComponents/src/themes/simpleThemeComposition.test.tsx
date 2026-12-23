@@ -25,9 +25,10 @@ describe('simple theme compositions', () => {
       const ThemeDisplay = getPartyTheme(themeId)!.components.PartyDisplay;
 
       expect(ThemeDisplay).not.toBe(BasePartyDisplay);
-      expect(renderToStaticMarkup(<ThemeDisplay data={data} />)).toBe(
-        renderToStaticMarkup(<BasePartyDisplay data={data} />),
-      );
+      const markup = renderToStaticMarkup(<ThemeDisplay data={data} />);
+      expect(markup).toContain('party-display-header');
+      expect(markup).toContain('party-display-playlist');
+      if (themeId === 'basic') expect(markup).toContain('--bg-primary:');
       expect(
         renderToStaticMarkup(<ThemeDisplay data={{ ...data, showPlayer: false }} />),
       ).not.toContain('party-display-player');

@@ -103,10 +103,11 @@
   min-height: 0;
 }
 
-@media (max-width: 768px) {[data-theme='sakura'] [data-theme='basic'] .party-display-main,
-[data-theme='sakura'] [data-theme='cyberpunk'] .party-display-main,
-[data-theme='sakura'] [data-theme='sakura'] .party-display-main,
-[data-theme='sakura'] [data-theme='art-deco'] .party-display-main {
+@media (max-width: 768px) {
+  [data-theme='sakura'] [data-theme='basic'] .party-display-main,
+  [data-theme='sakura'] [data-theme='cyberpunk'] .party-display-main,
+  [data-theme='sakura'] [data-theme='sakura'] .party-display-main,
+  [data-theme='sakura'] [data-theme='art-deco'] .party-display-main {
     padding-top: calc(env(safe-area-inset-top, 0px) + 3.75rem);
   }
 }
@@ -496,7 +497,10 @@
   min-width: 0;
 }
 
-[data-theme='sakura'] .party-playlist-group-items > .party-playlist-item > .party-playlist-item-row::after {
+[data-theme='sakura']
+  .party-playlist-group-items
+  > .party-playlist-item
+  > .party-playlist-item-row::after {
   content: '';
   position: absolute;
   z-index: 1;
@@ -551,7 +555,10 @@
   color: var(--canceled-track-icon);
 }
 
-[data-theme='sakura'] [data-theme] .party-playlist-item--disabled .party-playlist-item-circle[data-state='disabled'] {
+[data-theme='sakura']
+  [data-theme]
+  .party-playlist-item--disabled
+  .party-playlist-item-circle[data-state='disabled'] {
   background: var(--canceled-track);
   color: var(--canceled-track-icon);
   opacity: 1;
@@ -639,7 +646,10 @@
   box-sizing: border-box;
 }
 
-[data-theme='sakura'] .party-playlist-group-items > .party-playlist-item > .party-playlist-item-content::after {
+[data-theme='sakura']
+  .party-playlist-group-items
+  > .party-playlist-item
+  > .party-playlist-item-content::after {
   content: '';
   position: absolute;
   z-index: 1;

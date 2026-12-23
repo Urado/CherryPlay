@@ -6,14 +6,14 @@
 
 Для простой PartyTheme нужно:
 
-1. Создать `themes/<theme-id>/index.tsx` и собрать страницу из общих блоков `themes/base/`
+1. Создать `themes/<theme-id>/index.tsx` и собрать страницу из общих блоков `themes/sharedThemeComponents/`
 2. Добавить `layout.css` с правилами геометрии, ограниченными селектором `[data-theme='<theme-id>']`
 3. Хранить настройки темы, значения по умолчанию, вычисления и редактор в её каталоге
 4. Зарегистрировать компонент темы и CSS в `themes/index.ts` и `themes/index.css`
 5. Добавить идентификатор в `PartyThemeId` и серверный enum
 6. Обновить документацию
 
-**Важно**: После добавления PartyTheme в библиотеку компонентов она автоматически регистрируется технически (типизация, рендер, API-совместимость) во всех приложениях. Фактическая доступность для организаторов определяется активными пакетами и entitlement (см. шаг 3.2), а не автоматической универсальной выдачей.
+**Важно**: Для технической поддержки темы нужны регистрация в библиотеке, идентификатор в серверном enum и обновление сборок клиентов и сервера. Доступность организаторам дополнительно определяется активными пакетами и entitlement (см. шаг 3.2).
 
 ## Пошаговая инструкция
 
@@ -61,7 +61,7 @@
 
 #### Справочник классов разметки (базовые компоненты)
 
-Общие блоки из `themes/base/` предоставляют готовую функциональность и семантические классы. Тема собирает эти блоки в собственном `index.tsx` и определяет их геометрию в своём `layout.css`. Проверяйте классы по JSX самих общих блоков перед добавлением правил.
+Общие блоки из `themes/sharedThemeComponents/` предоставляют готовую функциональность и семантические классы. Тема собирает эти блоки в собственном `index.tsx` и определяет их геометрию в своём `layout.css`. Проверяйте классы по JSX самих общих блоков перед добавлением правил.
 
 - **Страница вечеринки:** `.party-display`, `.party-display-main`, `.party-display-header`, `.party-display-header-text`, `.party-display-title`, `.party-display-subtitle`, `.party-display-session-indicator`, `.party-display-session-dot`, `.party-display-session-label`, `.party-display-container`, `.party-display-player`, `.party-display-playlist-wrapper`, `.party-display-playlist`.
 - **Плейлист:** `.party-playlist-view`, `.party-playlist-header`, `.party-playlist-header-title`, `.party-playlist-header-icon`, `.party-playlist-header-label`, `.party-playlist-stats`, `.party-playlist-stats-remaining-label`, `.party-playlist-stats-not-yet-played`, `.party-playlist-items`, `.party-playlist-empty`, `.party-playlist-group-items`.
@@ -100,7 +100,7 @@
 
 **Переопределение компонентов**
 
-- Реализуйте сборку в `themes/<theme-id>/index.tsx`, используя нужные блоки из `themes/base/`.
+- Реализуйте сборку в `themes/<theme-id>/index.tsx`, используя нужные блоки из `themes/sharedThemeComponents/`.
 - При необходимости добавьте свои блоки или декор в каталог темы и включите их в сборку.
 - Зарегистрируйте экспорт `PartyDisplay` в реестре. Для сложной темы допустимы собственные реализации компонентов, как у Spring Cross Step.
 - **Обязательно:** при рендере элементов плейлиста (в своём или базовом `PlaylistView`) каждый элемент в `.map()` должен иметь стабильный `key`. Ключ задаётся в формате `` `${item.id}-${level}-${index}` `` на обёртке элемента (например `<React.Fragment key={…}>`), чтобы React корректно сопоставлял элементы при изменении порядка и вложенных групп.
@@ -121,7 +121,7 @@
 
 - Добавьте идентификатор PartyTheme в union type `PartyThemeId` в `partyThemeTypes.ts` (реэкспорт остаётся в `index.ts`)
 - Добавьте идентификатор в `PartyThemeId` и экспортируйте готовый объект `PartyTheme` из `themes/<theme-id>/index.tsx`
-- В объекте темы укажите метаданные, компоненты, редактор настроек и конфигурацию QR-кода
+- В объекте темы укажите метаданные и `components`: `PartyDisplay`, `PartyInfoDisplay`, `QrDisplay` и необязательный `CustomizationEditor`. QR-представление получает ссылку, название и настройки и может использовать `createQrDisplay` и общий `PartyQrCode`.
 - Импортируйте готовый объект темы и добавьте его в `PARTY_THEME_REGISTRY`
 - Подключите `themes/<theme-id>/index.css` в `themes/index.css`
 - Если тема поддерживает настройки, определите их тип, значения по умолчанию, редактор и функцию применения в каталоге темы
@@ -169,7 +169,7 @@
 
 Если хотите добавить превью для PartyTheme в приложении CherryPlayList:
 
-**5.1. Обновите `CherryPlayList/src/workspaces/party/components/PartyEditor.tsx`:**
+**5.1. Обновите `CherryPlayList/src/workspaces/party/components/PartyDesignSettingsBlock.tsx`:**
 
 - Добавьте превью в маппинг `PARTY_THEME_PREVIEWS` с ключом идентификатора PartyTheme
 - Превью будет автоматически использоваться, так как список PartyTheme формируется из библиотеки компонентов
@@ -179,11 +179,11 @@
 - Реализуйте `CustomizationEditor.tsx` внутри `CherryPlayComponents/src/themes/<theme-id>/`
 - Для темы `basic` логика палитры (каталог, нормализация настроек, типы) вынесена в `CherryPlayComponents/src/themes/basic/palette/`; см. [THEMES.md](./THEMES.md), раздел «Архитектура»
 - Подключите компонент через `components.CustomizationEditor` в конфигурации темы.
-- В `CherryPlayList/src/workspaces/party/components/PartyEditor.tsx` правки не нужны: он рендерит `theme.components.CustomizationEditor` из контракта темы
+- `PartyDesignSettingsBlock.tsx` рендерит `theme.components.CustomizationEditor` из контракта темы
 
-**5.3. Обновите обработчик `handleThemeChange` в `CherryPlayList/src/workspaces/party/PartyView.tsx`:**
+**5.3. Зарегистрируйте настройки по умолчанию:**
 
-- Добавьте условие для установки значений по умолчанию для настроек кастомизации новой PartyTheme
+- Добавьте метаданные темы в `themes/themeMetadata.ts`. `handleThemeChange` в `usePartyWorkspaceEffects.ts` получает значения через `getDefaultCustomizationSettings`, поэтому отдельное условие для каждой темы ему не требуется.
 
 ## Важные замечания
 
@@ -191,7 +191,7 @@
 
 ## Чеклист добавления новой PartyTheme
 
-1. **Автоматическое обновление (техническая регистрация)**: После добавления PartyTheme в библиотеку компонентов она автоматически появляется в кодовой регистрации:
+1. **Техническая регистрация**: После регистрации темы, обновления серверного enum и пересборки клиентов она распознаётся следующими частями системы:
    - CherryPlayWeb (через `isValidPartyTheme()`)
    - CherryPlayList (через массив тем)
    - Всех местах, использующих тип `PartyThemeId` (в API/коде поле `partyThemeId`)
@@ -238,10 +238,10 @@
 
 ### CherryPlayList (опционально)
 
-- [ ] Добавлено превью в `PARTY_THEME_PREVIEWS` в `PartyEditor.tsx`
+- [ ] Добавлено описание превью в `PARTY_THEME_PREVIEWS` в `PartyDesignSettingsBlock.tsx`
 - [ ] Добавлен `CustomizationEditor.tsx` в папку темы (если есть кастомизация)
 - [ ] Подключён `components.CustomizationEditor` в конфигурации темы (если есть кастомизация)
-- [ ] Обновлен обработчик `handleThemeChange` в `PartyView.tsx` (если есть настройки)
+- [ ] Зарегистрированы настройки по умолчанию в `themeMetadata.ts`
 
 ### Тестирование
 

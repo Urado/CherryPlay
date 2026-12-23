@@ -6,7 +6,6 @@ import { stripLastExtension } from '../../core/utils/string';
 import { formatDuration, formatTime } from '../../core/utils/time';
 import { PlaybackState, PlayerItem, PartyPlaylistData } from '../../types';
 
-
 export interface BaseCurrentTrackDisplayProps {
   playbackState: PlaybackState | null;
   playlist: PartyPlaylistData | { items: PlayerItem[] };

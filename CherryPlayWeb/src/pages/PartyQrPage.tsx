@@ -1,9 +1,7 @@
 import {
   DEFAULT_PARTY_THEME_ID,
   isValidPartyTheme,
-  PartyQrCode,
-  resolvePartyQrImage,
-  resolvePartyQrStyle,
+  PartyQrDisplay,
   usePartyThemeVars,
 } from '@cherryplay/components';
 import { useEffect, useState } from 'react';
@@ -82,11 +80,11 @@ export const PartyQrPage = () => {
         {!loading && !error && party && (
           <>
             <p className="party-qr-page-description">Отсканируйте код, чтобы открыть вечеринку</p>
-            <PartyQrCode
+            <PartyQrDisplay
               value={partyUrl}
               title={title}
-              style={resolvePartyQrStyle(themeId, party?.customizationSettings)}
-              logoSrc={resolvePartyQrImage(themeId, party.customizationSettings)}
+              themeId={themeId}
+              settings={party.customizationSettings}
             />
           </>
         )}

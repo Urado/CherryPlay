@@ -1,7 +1,7 @@
 import React from 'react';
 
 import type { PartyTheme } from '..';
-import { CurrentTrackDisplay } from '../sharedThemeComponents/CurrentTrackDisplay';
+import { createQrDisplay } from '../../components/PartyQrCode/createQrDisplay';
 import { PartyContent } from '../sharedThemeComponents/PartyContent';
 import type { BasePartyDisplayProps } from '../sharedThemeComponents/PartyDisplay';
 import { PartyHeader } from '../sharedThemeComponents/PartyHeader';
@@ -9,7 +9,6 @@ import { PartyInfoDisplay } from '../sharedThemeComponents/PartyInfoDisplay';
 import { PartyPage } from '../sharedThemeComponents/PartyPage';
 import { PartyPlayer } from '../sharedThemeComponents/PartyPlayer';
 import { PartyPlaylist } from '../sharedThemeComponents/PartyPlaylist';
-import { PlaylistView } from '../sharedThemeComponents/PlaylistView';
 
 import { ArtDecoThemeCustomizationEditor } from './CustomizationEditor';
 
@@ -30,12 +29,15 @@ export const ArtDecoTheme: PartyTheme = {
   name: 'Art Deco',
   description: 'Геометрический стиль ар-деко с золотистыми акцентами.',
   cssPath: './art-deco/index.css',
-  qrStyle: { foreground: '#292015', background: '#fffaf0', accent: '#b58a3a', frame: 'deco' },
   customizationOptions: [],
   components: {
+    QrDisplay: createQrDisplay(() => ({
+      foreground: '#292015',
+      background: '#fffaf0',
+      accent: '#b58a3a',
+      frame: 'deco',
+    })),
     PartyDisplay: ArtDecoPartyDisplay,
-    PlaylistView,
-    CurrentTrackDisplay,
     PartyInfoDisplay,
     CustomizationEditor: ArtDecoThemeCustomizationEditor,
   },

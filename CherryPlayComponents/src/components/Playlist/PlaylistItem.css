@@ -46,7 +46,9 @@
   gap: 6px;
 }
 
-[data-theme='spring-cross-step'] .party-playlist-item-name-wrap--with-summary .party-playlist-item-name {
+[data-theme='spring-cross-step']
+  .party-playlist-item-name-wrap--with-summary
+  .party-playlist-item-name {
   flex: 1 1 auto;
   min-width: 0;
 }
@@ -82,7 +84,10 @@
   min-width: 0;
 }
 
-[data-theme='spring-cross-step'] .party-playlist-group-items > .party-playlist-item > .party-playlist-item-row::after {
+[data-theme='spring-cross-step']
+  .party-playlist-group-items
+  > .party-playlist-item
+  > .party-playlist-item-row::after {
   content: '';
   position: absolute;
   z-index: 1;
@@ -137,7 +142,10 @@
   color: var(--canceled-track-icon);
 }
 
-[data-theme='spring-cross-step'] [data-theme] .party-playlist-item--disabled .party-playlist-item-circle[data-state='disabled'] {
+[data-theme='spring-cross-step']
+  [data-theme]
+  .party-playlist-item--disabled
+  .party-playlist-item-circle[data-state='disabled'] {
   background: var(--canceled-track);
   color: var(--canceled-track-icon);
   opacity: 1;
@@ -225,7 +233,10 @@
   box-sizing: border-box;
 }
 
-[data-theme='spring-cross-step'] .party-playlist-group-items > .party-playlist-item > .party-playlist-item-content::after {
+[data-theme='spring-cross-step']
+  .party-playlist-group-items
+  > .party-playlist-item
+  > .party-playlist-item-content::after {
   content: '';
   position: absolute;
   z-index: 1;
