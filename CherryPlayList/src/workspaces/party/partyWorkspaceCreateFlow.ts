@@ -9,7 +9,14 @@ const ERROR_PARTY_CREATED_THEME_ACCESS_FAILED =
 const ERROR_PARTY_CREATED_URL_FAILED =
   'Вечеринка создана, но не удалось получить ссылку. Попробуйте обновить или переподключиться.';
 
-type PartyStore = PartyWorkspaceState;
+type PartyCreationStore = Pick<
+  PartyWorkspaceState,
+  'setPartyVerified' | 'setPartyLifecycleState' | 'setIsListedInCatalog'
+>;
+type PartyCreationFailureStore = Pick<
+  PartyWorkspaceState,
+  'setPartyVerified' | 'setServerUnreachable' | 'setServerError'
+>;
 
 export type FinalizePartyCreationDeps = {
   loadThemeAccess: (forceRefresh?: boolean) => Promise<void>;
@@ -25,7 +32,7 @@ export type HandlePartyCreationFailureDeps = {
 };
 
 export const finalizePartyCreation = async (
-  store: PartyStore,
+  store: PartyCreationStore,
   createData: CreatePartyDto,
   deps: FinalizePartyCreationDeps,
 ): Promise<boolean> => {
@@ -76,7 +83,7 @@ export const finalizePartyCreation = async (
 };
 
 export const handlePartyCreationFailure = async (
-  store: PartyStore,
+  store: PartyCreationFailureStore,
   deps: HandlePartyCreationFailureDeps,
   errorMessage: string,
 ): Promise<void> => {

@@ -38,13 +38,13 @@ describe('usePartyState group display depth', () => {
     mockGetPartyPlaylist.mockResolvedValue(emptyPlaylist);
   });
 
-  it('uses depth three when public customization JSON omits the setting', async () => {
+  it('does not expose a server-side group depth setting', async () => {
     mockGetPublicParty.mockResolvedValue(publicParty());
     const { usePartyState } = await import('./usePartyState');
     const { result } = renderHook(() => usePartyState({ shortCode: 'legacy1' }));
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    expect(result.current.groupDisplayDepth).toBe(3);
+    expect(result.current).not.toHaveProperty('groupDisplayDepth');
   });
 });

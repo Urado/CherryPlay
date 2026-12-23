@@ -76,7 +76,6 @@ public static class DomainToEfMappers
         ef.TimeZone = domain.TimeZone;
         ef.PartyThemeId = domain.PartyThemeId.ToStringValue();
         ef.CustomizationSettingsJson = SerializeDictObject(domain.CustomizationSettings);
-        ef.GroupDisplayDepth = domain.GroupDisplayDepth;
         ef.UpdatedAt = EnsureUtc(DateTime.UtcNow);
         ef.ShortDescription = domain.ShortDescription;
         ef.ExternalLinkUrl = domain.ExternalLinkUrl;
@@ -103,7 +102,6 @@ public static class DomainToEfMappers
             TimeZone = domain.TimeZone,
             PartyThemeId = domain.PartyThemeId.ToStringValue(),
             CustomizationSettingsJson = SerializeDictObject(domain.CustomizationSettings),
-            GroupDisplayDepth = domain.GroupDisplayDepth,
             IsListedInCatalog = domain.IsListedInCatalog,
             CreatedAt = EnsureUtc(domain.CreatedAt),
             UpdatedAt = null,

@@ -23,9 +23,6 @@ public record UpdatePartyDto
 
     public Dictionary<string, object>? CustomizationSettings { get; init; }
 
-    [Range(0, 10)]
-    public int? GroupDisplayDepth { get; init; }
-
     public bool? IsListedInCatalog { get; init; }
 
     [StringLength(2000)]

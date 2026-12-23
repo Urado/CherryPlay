@@ -42,8 +42,8 @@ const settingsState = { enableStreaming: true };
 
 jest.mock('../../src/shared/services/partyService', () => ({
   partyService: {
-    getThemeAccess: (...args: unknown[]) => mockGetThemeAccess(...args),
-    checkServerReachable: (...args: unknown[]) => mockCheckServerReachable(...args),
+    getThemeAccess: () => mockGetThemeAccess(),
+    checkServerReachable: () => mockCheckServerReachable(),
   },
 }));
 

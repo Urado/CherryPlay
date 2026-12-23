@@ -54,7 +54,6 @@ export interface CreatePartyDto {
   subtitle?: string;
   partyThemeId: string;
   customizationSettings?: Record<string, unknown>;
-  groupDisplayDepth?: number;
   playlistData: {
     items: PlayerItemForApi[];
     totalDuration: number;
@@ -82,7 +81,6 @@ export interface PartyDto {
   shortCode: string;
   partyThemeId: string;
   customizationSettings?: Record<string, unknown>;
-  groupDisplayDepth?: number;
   createdAt: string;
   hasActiveSession: boolean;
   partyLifecycleState: PartyLifecycleState;
@@ -106,7 +104,6 @@ export interface UpdatePartyDto {
   subtitle?: string;
   partyThemeId?: string;
   customizationSettings?: Record<string, unknown>;
-  groupDisplayDepth?: number;
   eventDateTime?: string | null;
   eventEndDateTime?: string | null;
   description?: string;

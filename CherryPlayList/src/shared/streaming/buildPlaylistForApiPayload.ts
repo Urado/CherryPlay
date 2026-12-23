@@ -1,6 +1,7 @@
 import type { PartyTrackDisplaySettings, ProjectItem } from '@core/types/project';
 import type { AimpPlaylistSnapshotDto } from '@shared/contracts/aimp';
 import { convertAimpPlaylistForApi } from '@shared/utils/aimpStreamingAdapter';
+import { applyPartyGroupDisplayDepth } from '@shared/utils/partyGroupDisplay';
 import { convertPlaylistForApi } from '@shared/utils/partyUtils';
 
 import type { PlaylistForApiPayload } from './PlaybackBroadcastSource';
@@ -26,13 +27,27 @@ export const buildPlaylistForApiPayload = (params: {
   aimpPlaylistSnapshot: AimpPlaylistSnapshotDto | null;
   items: ProjectItem[];
   partyTrackDisplay: PartyTrackDisplaySettings;
+  groupDisplayDepth?: number;
+  partyThemeId?: string;
 }): PlaylistForApiPayload => {
-  const { streamingSource, aimpPlaylistSnapshot, items, partyTrackDisplay } = params;
+  const { streamingSource, aimpPlaylistSnapshot, items, partyTrackDisplay, groupDisplayDepth, partyThemeId } = params;
   if (
     resolvePlaylistSource({ streamingSource, aimpPlaylistSnapshot }) === 'aimp' &&
     aimpPlaylistSnapshot
   ) {
-    return convertAimpPlaylistForApi(aimpPlaylistSnapshot, partyTrackDisplay);
+    const playlist = convertAimpPlaylistForApi(aimpPlaylistSnapshot, partyTrackDisplay);
+    return {
+      ...playlist,
+      items: partyThemeId === 'spring-cross-step'
+        ? playlist.items
+        : applyPartyGroupDisplayDepth(playlist.items, groupDisplayDepth),
+    };
   }
-  return convertPlaylistForApi(items, partyTrackDisplay);
+  const playlist = convertPlaylistForApi(items, partyTrackDisplay);
+  return {
+    ...playlist,
+    items: partyThemeId === 'spring-cross-step'
+      ? playlist.items
+      : applyPartyGroupDisplayDepth(playlist.items, groupDisplayDepth),
+  };
 };

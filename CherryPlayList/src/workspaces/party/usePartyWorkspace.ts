@@ -1,6 +1,7 @@
+
 import { useProjectStore, useUIStore } from '@shared/stores';
 import { useOnlineNetworkPolicy } from '@shared/streaming';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { usePartyWorkspaceStore } from './partyWorkspaceStore';
 import { usePartyPlaylistState } from './usePartyPlaylistState';
@@ -132,24 +133,33 @@ export const usePartyWorkspaceRuntime = () => {
       aimpPlaylistSnapshot: playlistState.aimpPlaylistSnapshot,
       items: playlistState.items,
       partyTrackDisplay: playlistState.partyTrackDisplay,
+      groupDisplayDepth: meta.groupDisplayDepth,
+      partyThemeId: themeId,
     }),
     [
       playlistState.streamingSource,
       playlistState.aimpPlaylistSnapshot,
       playlistState.items,
       playlistState.partyTrackDisplay,
+      meta.groupDisplayDepth,
+      themeId,
     ],
   );
 
+  const loadThemeAccessEffect = effects.loadThemeAccess;
+  const loadThemeAccess = useCallback(async (forceRefresh?: boolean) => {
+    await loadThemeAccessEffect(forceRefresh);
+  }, [loadThemeAccessEffect]);
+
   const serverEffects = useMemo(
     () => ({
-      loadThemeAccess: effects.loadThemeAccess,
+      loadThemeAccess,
       checkPartyExists: effects.checkPartyExists,
       startReconnectTimer: effects.startReconnectTimer,
       isNetworkEnabled: () => networkEnabled,
     }),
     [
-      effects.loadThemeAccess,
+      loadThemeAccess,
       effects.checkPartyExists,
       effects.startReconnectTimer,
       networkEnabled,

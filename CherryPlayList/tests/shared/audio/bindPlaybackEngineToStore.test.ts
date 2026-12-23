@@ -45,7 +45,7 @@ class MockPlaybackEngine implements PlaybackEngine {
     listener: PlaybackEngineListener<K>,
   ): PlaybackEngineSubscription {
     if (!this.listeners[event]) {
-      this.listeners[event] = new Set();
+      this.listeners[event] = new Set<PlaybackEngineListener<K>>() as EngineListenerMap[K];
     }
     this.listeners[event]!.add(listener);
 

@@ -10,6 +10,7 @@ public class PasswordResetTokenEfConfiguration : IEntityTypeConfiguration<Passwo
     {
         builder.ToTable("password_reset_tokens");
         builder.HasKey(e => e.Id);
+        builder.HasQueryFilter(e => !e.EmailAccount.Organizer.IsDeleted);
         builder.Property(e => e.TokenHash).IsRequired().HasMaxLength(64);
         builder.HasIndex(e => e.TokenHash).IsUnique();
         builder.HasIndex(e => e.EmailAccountId);

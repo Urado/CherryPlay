@@ -39,7 +39,11 @@ const mockProjectState = {
     return collect(items);
   },
 };
-const mockAudioState = { currentTrack: null, play: jest.fn(), loadTrack: jest.fn() };
+const mockAudioState: {
+  currentTrack: { id: string } | null;
+  play: jest.Mock;
+  loadTrack: jest.Mock;
+} = { currentTrack: null, play: jest.fn(), loadTrack: jest.fn() };
 
 jest.mock('../../../src/workspaces/player/addPlayedTrackNext', () => ({
   addPlayedTrackNext: (...args: unknown[]) => mockAddPlayedTrackNext(...args) as void,

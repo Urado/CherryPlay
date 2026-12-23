@@ -9,7 +9,7 @@ vi.mock('../services/partyApiService', () => ({
 }));
 
 describe('party display settings', () => {
-  it('uses the party depth instead of a key in theme settings', async () => {
+  it('keeps theme settings without exposing a party depth setting', async () => {
     getPartyPlaylist.mockResolvedValue({ items: [], totalDuration: 0, totalTracks: 0 });
     getPublicParty.mockResolvedValue({
       id: 'party',
@@ -22,6 +22,6 @@ describe('party display settings', () => {
     const { usePartyState } = await import('./usePartyState');
     const { result } = renderHook(() => usePartyState({ shortCode: 'test' }));
     await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(result.current.groupDisplayDepth).toBe(0);
+    expect(result.current).not.toHaveProperty('groupDisplayDepth');
   });
 });

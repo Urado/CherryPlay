@@ -1,3 +1,4 @@
+
 import { usePartyPublicUrl } from '@shared/hooks/usePartyPublicUrl';
 import { useProjectStore } from '@shared/stores/projectStore';
 import React from 'react';
@@ -162,9 +163,6 @@ export const PartyEditor: React.FC<PartyEditorProps> = ({
               partyTitle={partyTitle}
               partySubtitle={partySubtitle}
               projectName={projectName}
-              readOnly={isReadOnly}
-              defaultExpanded={defaultExpanded}
-              designPreviewHint={designPreviewHint}
               onPartyTitleChange={onPartyTitleChange}
               onPartySubtitleChange={onPartySubtitleChange}
               {...designSectionProps}

@@ -8,16 +8,15 @@ namespace CherryPlayServer.Tests;
 public class PartyGroupDisplayDepthEfConfigurationTests
 {
     [Test]
-    public void GroupDisplayDepthUsesNegativeSentinelAndDatabaseDefault()
+    public void PartyDoesNotPersistGroupDisplayDepth()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseNpgsql("Host=localhost;Database=metadata;Username=test;Password=test")
             .Options;
         using var context = new AppDbContext(options);
         var property = context.Model.FindEntityType(typeof(PartyEf))!
-            .FindProperty(nameof(PartyEf.GroupDisplayDepth))!;
+            .FindProperty("GroupDisplayDepth");
 
-        Assert.That(property.Sentinel, Is.EqualTo(-1));
-        Assert.That(property.GetDefaultValue(), Is.EqualTo(3));
+        Assert.That(property, Is.Null);
     }
 }

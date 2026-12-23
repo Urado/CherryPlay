@@ -64,7 +64,6 @@ describe('partyService.getPartyState', () => {
     const result = await partyService.getPartyState(SHORT_CODE);
 
     expect(result).toEqual(stateBody);
-    expect((result as Record<string, unknown>).partyDisplayStatus).toBe('broadcasting');
     const fetchCall = (global.fetch as jest.Mock).mock.calls[0] as
       | [string, RequestInit]
       | undefined;

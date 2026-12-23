@@ -17,6 +17,7 @@ import {
   countTotalTracks,
   createAimpPlaybackStateDto,
 } from '@shared/utils';
+import { expandDisabledGroupTracks } from '@shared/utils/partyGroupDisplay';
 import { useMemo } from 'react';
 
 import { resolvePlaylistSource } from './partyWorkspacePlaylistSource';
@@ -133,7 +134,7 @@ export const usePartyPlaylistState = () => {
       volume: audioVolume,
       mode: 'session',
       playedTrackIds,
-      disabledTrackIds,
+      disabledTrackIds: expandDisabledGroupTracks(items, disabledTrackIds, disabledGroupIds),
       disabledGroupIds,
       lastUpdatedAt: new Date().toISOString(),
     } as PlaybackState;
@@ -149,6 +150,7 @@ export const usePartyPlaylistState = () => {
     playedTrackIds,
     disabledTrackIds,
     disabledGroupIds,
+    items,
   ]);
 
   return {
@@ -166,4 +168,6 @@ export type PartyPlaylistBuildParams = {
   aimpPlaylistSnapshot: AimpPlaylistSnapshotDto | null;
   items: ProjectItem[];
   partyTrackDisplay: PartyTrackDisplaySettings;
+  groupDisplayDepth?: number;
+  partyThemeId?: string;
 };

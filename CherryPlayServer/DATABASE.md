@@ -249,7 +249,6 @@ _Связь с учётной записью: email+пароль (таблица
 | `Schedule`              | text/JSON | NULL                           | Расписание (текст или структурированный JSON).                                            |
 | `PartyThemeId`          | string    | NOT NULL                       | PartyTheme идентификатор. Продуктовый дефолт сущности — `PartyThemeDefaults.Id` (`basic`); также cyberpunk, sakura, art-deco, spring-cross-step. |
 | `CustomizationSettings` | JSON      | NULL                           | Настройки оформления выбранной темы. |
-| `GroupDisplayDepth` | integer | 3 | Общая настройка глубины групп, от 0 до 10. |
 | `IsListedInCatalog`     | boolean   | NOT NULL                       | App-default `false` (C# / маппер); **DB DEFAULT у колонки нет**. true — вечеринка в общем каталоге. Флаг ортогонален lifecycle; организатор управляет им при Ready и Completed. |
 | `CreatedAt`             | datetime  | NOT NULL                       | Дата создания.                                                                            |
 | `UpdatedAt`             | datetime  | NULL                           | Дата последнего обновления.                                                               |

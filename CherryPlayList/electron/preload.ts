@@ -11,13 +11,13 @@ import {
   type AimpSourceSelection,
 } from '../src/shared/contracts/aimp';
 
-const assertBoolean = (value: unknown, fieldName: string): asserts value is boolean => {
+const assertBoolean: (value: unknown, fieldName: string) => asserts value is boolean = (value, fieldName) => {
   if (typeof value !== 'boolean') {
     throw new Error(`${fieldName} must be a boolean`);
   }
 };
 
-const assertAimpSourceSelection = (value: unknown): asserts value is AimpSourceSelection => {
+const assertAimpSourceSelection: (value: unknown) => asserts value is AimpSourceSelection = (value) => {
   if (!isAimpSourceSelection(value)) {
     throw new Error('sourceSelection must be "cherryPlayPlayer" or "aimp"');
   }
@@ -109,7 +109,7 @@ contextBridge.exposeInMainWorld('api', {
     return webUtils.getPathForFile(file);
   },
 
-  invoke: (channel: string, payload?: object) => {
+  invoke: (channel: string, payload?: unknown) => {
     assertValidInvokeChannel(channel);
     return ipcRenderer.invoke(channel, payload);
   },
@@ -164,26 +164,3 @@ contextBridge.exposeInMainWorld('api', {
     },
   },
 });
-
-export {};
-
-declare global {
-  interface Window {
-    api: {
-      getPathForFile: (file: File) => string;
-      invoke: (channel: string, payload?: object) => ReturnType<typeof ipcRenderer.invoke>;
-      on: (channel: string, listener: (event: unknown, ...args: unknown[]) => void) => () => void;
-      aimp: {
-        getState: () => Promise<{ success: boolean; data?: AimpBridgeState; error?: string }>;
-        setSourceSelection: (
-          sourceSelection: AimpSourceSelection,
-        ) => Promise<{ success: boolean; data?: AimpBridgeState; error?: string }>;
-        setLiveStreamStarted: (
-          liveStreamStarted: boolean,
-        ) => Promise<{ success: boolean; data?: AimpBridgeState; error?: string }>;
-        onStateChanged: (listener: (state: AimpBridgeState) => void) => () => void;
-        onLog: (listener: (entry: AimpLogEntry) => void) => () => void;
-      };
-    };
-  }
-}

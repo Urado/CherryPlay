@@ -568,12 +568,6 @@ namespace CherryPlayServer.Migrations
                         .HasColumnType("character varying(2048)")
                         .HasColumnName("external_link_url");
 
-                    b.Property<int>("GroupDisplayDepth")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer")
-                        .HasDefaultValue(3)
-                        .HasColumnName("group_display_depth");
-
                     b.Property<bool>("IsDeleted")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")

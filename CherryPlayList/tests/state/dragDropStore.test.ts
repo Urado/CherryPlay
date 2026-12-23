@@ -37,10 +37,16 @@ describe('dragDropStore', () => {
       store.setDragging(true);
       expect(useDragDropStore.getState().dragging).toBe(true);
 
-      store.setDraggedItems({ type: 'items', ids: new Set(['1', '2']), sourceWorkspaceId: SOURCE });
+      store.setDraggedItems({
+        type: 'items',
+        rootIds: ['1', '2'],
+        allFlatIndices: new Set([0, 1]),
+        sourceWorkspaceId: SOURCE,
+      });
       expect(useDragDropStore.getState().draggedItems).toEqual({
         type: 'items',
-        ids: new Set(['1', '2']),
+        rootIds: ['1', '2'],
+        allFlatIndices: new Set([0, 1]),
         sourceWorkspaceId: SOURCE,
       });
 
@@ -52,7 +58,12 @@ describe('dragDropStore', () => {
     it('updates draggedItems with function updater', () => {
       const store = useDragDropStore.getState();
 
-      store.setDraggedItems({ type: 'items', ids: new Set(['1']), sourceWorkspaceId: SOURCE });
+      store.setDraggedItems({
+        type: 'items',
+        rootIds: ['1'],
+        allFlatIndices: new Set([0]),
+        sourceWorkspaceId: SOURCE,
+      });
       store.setDraggedItems((current) => {
         if (current?.type === 'items') {
           return { ...current, isCopyMode: true };

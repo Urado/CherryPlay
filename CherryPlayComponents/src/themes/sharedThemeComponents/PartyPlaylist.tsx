@@ -14,7 +14,7 @@ export const PartyPlaylist: React.FC<{ data: PartyDisplayData }> = ({ data }) =>
         playedTrackIds={data.playbackState?.playedTrackIds || []}
         disabledTrackIds={data.playbackState?.disabledTrackIds || []}
         disabledGroupIds={data.playbackState?.disabledGroupIds || []}
-        groupDisplayDepth={resolveGroupDisplayDepth({ groupDisplayDepth: data.groupDisplayDepth })}
+        groupDisplayDepth={data.groupDisplayDepth === undefined ? Number.POSITIVE_INFINITY : resolveGroupDisplayDepth({ groupDisplayDepth: data.groupDisplayDepth })}
         isSessionActive={data.isSessionActive}
         themeId={data.themeId}
       />

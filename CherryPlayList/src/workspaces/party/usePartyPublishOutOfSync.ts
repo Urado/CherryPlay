@@ -2,6 +2,7 @@ import { useAimpStore, useProjectStore, useSettingsStore } from '@shared/stores'
 import { useMemo } from 'react';
 import { shallow } from 'zustand/shallow';
 
+
 import { buildPartyPublishSyncParts, resolveHeaderPartyPublishHighlight } from './partyPublishSync';
 import { usePartyWorkspaceStore } from './partyWorkspaceStore';
 
@@ -32,6 +33,7 @@ export const usePartyPublishOutOfSync = (hasLinkedParty: boolean): boolean => {
   );
   const items = useProjectStore((state) => state.items);
   const partyTrackDisplay = useProjectStore((state) => state.meta.partyTrackDisplay);
+  const groupDisplayDepth = useProjectStore((state) => state.meta.groupDisplayDepth);
   const streamingSource = useSettingsStore((state) => state.streamingSource);
   const aimpPlaylistSnapshot = useAimpStore((state) => state.bridgeState.playlistSnapshot);
 
@@ -42,6 +44,8 @@ export const usePartyPublishOutOfSync = (hasLinkedParty: boolean): boolean => {
       aimpPlaylistSnapshot,
       items,
       partyTrackDisplay,
+      groupDisplayDepth,
+      partyThemeId: metadataSlice.themeId,
     });
     return resolveHeaderPartyPublishHighlight({
       hasLinkedParty,
@@ -57,6 +61,7 @@ export const usePartyPublishOutOfSync = (hasLinkedParty: boolean): boolean => {
     metadataSlice,
     partyLifecycleState,
     partyTrackDisplay,
+    groupDisplayDepth,
     streamingSource,
   ]);
 };
