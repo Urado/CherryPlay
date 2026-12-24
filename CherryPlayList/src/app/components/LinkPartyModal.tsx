@@ -14,12 +14,14 @@ import type { PartyDto } from '@shared/services/partyService';
 import { useClientOutdatedStore, useProjectStore, useUIStore } from '@shared/stores';
 import { applySyncedPlaylistTrackIds } from '@shared/streaming';
 import { convertPlaylistForApi } from '@shared/utils';
+import { applyPartyGroupDisplayDepth } from '@shared/utils/partyGroupDisplay';
 import React, { useState, useEffect, useCallback } from 'react';
 
 export const LinkPartyModal: React.FC = () => {
   const { modal, closeModal, addNotification } = useUIStore();
   const items = useProjectStore((state) => state.items);
   const partyTrackDisplay = useProjectStore((state) => state.meta.partyTrackDisplay);
+  const groupDisplayDepth = useProjectStore((state) => state.meta.groupDisplayDepth);
   const setLinkedParty = useProjectStore((state) => state.setLinkedParty);
   const markAsDirty = useProjectStore((state) => state.markAsDirty);
 
@@ -70,6 +72,9 @@ export const LinkPartyModal: React.FC = () => {
 
         if (uploadPlaylist && items.length > 0) {
           const playlistForApi = convertPlaylistForApi(items, partyTrackDisplay);
+          if (party.partyThemeId !== 'spring-cross-step') {
+            playlistForApi.items = applyPartyGroupDisplayDepth(playlistForApi.items, groupDisplayDepth);
+          }
           await partyService.updatePartyPlaylist(party.id, playlistForApi);
           applySyncedPlaylistTrackIds(playlistForApi);
         }
@@ -89,6 +94,7 @@ export const LinkPartyModal: React.FC = () => {
       items,
       markAsDirty,
       partyTrackDisplay,
+      groupDisplayDepth,
       setLinkedParty,
       uploadPlaylist,
     ],
@@ -168,7 +174,7 @@ export const LinkPartyModal: React.FC = () => {
                             <span className="link-party-modal-item-date">
                               {formatDateInTimeZone(
                                 party.eventDateTime,
-                                party.timeZone ?? getDefaultTimeZone(),
+                                { timeZone: party.timeZone ?? getDefaultTimeZone() },
                               )}
                             </span>
                           ) : null}

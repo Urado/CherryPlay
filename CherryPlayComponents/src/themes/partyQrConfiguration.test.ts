@@ -4,9 +4,8 @@
 import QRCodeStyling from 'qr-code-styling';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { resolveQrLogo } from '../components/PartyQrCode/createQrDisplay';
 import { ensureQrContrast } from '../components/PartyQrCode/ensureQrContrast';
-
-import { resolvePartyQrImage } from '.';
 
 describe('party QR theme configuration', () => {
   afterEach(() => {
@@ -14,11 +13,16 @@ describe('party QR theme configuration', () => {
   });
 
   it('keeps a theme asset in the theme descriptor and prioritizes an uploaded logo', () => {
-    expect(resolvePartyQrImage('spring-cross-step')).toBe('/images/spring-cross-step-poster.jpg');
+    expect(resolveQrLogo(undefined, '/images/spring-cross-step-poster.jpg')).toBe(
+      '/images/spring-cross-step-poster.jpg',
+    );
     expect(
-      resolvePartyQrImage('spring-cross-step', { qrLogoUrl: ' https://example.test/logo.png ' }),
+      resolveQrLogo(
+        { qrLogoUrl: ' https://example.test/logo.png ' },
+        '/images/spring-cross-step-poster.jpg',
+      ),
     ).toBe('https://example.test/logo.png');
-    expect(resolvePartyQrImage('basic')).toBeUndefined();
+    expect(resolveQrLogo()).toBeUndefined();
   });
 
   it('uses a black and white pair when neither corrected foreground can reach 7:1 contrast', () => {

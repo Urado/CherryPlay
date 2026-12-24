@@ -1,14 +1,8 @@
-/**
- * Global type declarations for the renderer process
- */
-
 import type { AimpBridgeState, AimpLogEntry, AimpSourceSelection } from './shared/contracts/aimp';
 
-/** App version injected at build time from package.json */
-declare const __APP_VERSION__: string;
-
-// Window API exposed by electron preload
 declare global {
+  const __APP_VERSION__: string;
+
   interface Window {
     api: {
       invoke: <T = unknown>(channel: string, payload?: unknown) => Promise<T>;

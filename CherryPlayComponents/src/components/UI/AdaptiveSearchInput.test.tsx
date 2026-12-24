@@ -24,9 +24,13 @@ describe('AdaptiveSearchInput', () => {
       target: { value: 'ab' },
     });
 
-    void act(() => { vi.advanceTimersByTime(1499); });
+    void act(() => {
+      vi.advanceTimersByTime(1499);
+    });
     expect(onValueChange).not.toHaveBeenCalled();
-    void act(() => { vi.advanceTimersByTime(1); });
+    void act(() => {
+      vi.advanceTimersByTime(1);
+    });
     expect(onValueChange).toHaveBeenCalledWith('ab');
   });
 
@@ -36,9 +40,13 @@ describe('AdaptiveSearchInput', () => {
       target: { value: 'party' },
     });
 
-    void act(() => { vi.advanceTimersByTime(349); });
+    void act(() => {
+      vi.advanceTimersByTime(349);
+    });
     expect(onValueChange).not.toHaveBeenCalled();
-    void act(() => { vi.advanceTimersByTime(1); });
+    void act(() => {
+      vi.advanceTimersByTime(1);
+    });
     expect(onValueChange).toHaveBeenCalledWith('party');
   });
 
@@ -46,11 +54,17 @@ describe('AdaptiveSearchInput', () => {
     render(<AdaptiveSearchInput label="Поиск" value="" onValueChange={onValueChange} />);
     const input = screen.getByRole('textbox', { name: 'Поиск' });
     fireEvent.change(input, { target: { value: 'ab' } });
-    void act(() => { vi.advanceTimersByTime(500); });
+    void act(() => {
+      vi.advanceTimersByTime(500);
+    });
     fireEvent.change(input, { target: { value: 'abc' } });
-    void act(() => { vi.advanceTimersByTime(349); });
+    void act(() => {
+      vi.advanceTimersByTime(349);
+    });
     expect(onValueChange).not.toHaveBeenCalled();
-    void act(() => { vi.advanceTimersByTime(1); });
+    void act(() => {
+      vi.advanceTimersByTime(1);
+    });
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueChange).toHaveBeenCalledWith('abc');
   });
@@ -63,7 +77,9 @@ describe('AdaptiveSearchInput', () => {
 
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(onValueChange).toHaveBeenCalledWith('');
-    void act(() => { vi.runOnlyPendingTimers(); });
+    void act(() => {
+      vi.runOnlyPendingTimers();
+    });
     expect(onValueChange).toHaveBeenCalledTimes(1);
   });
 
@@ -72,12 +88,18 @@ describe('AdaptiveSearchInput', () => {
     const input = screen.getByRole('textbox', { name: 'Поиск' });
     fireEvent.compositionStart(input);
     fireEvent.change(input, { target: { value: '東京音' } });
-    void act(() => { vi.runOnlyPendingTimers(); });
+    void act(() => {
+      vi.runOnlyPendingTimers();
+    });
     expect(onValueChange).not.toHaveBeenCalled();
     fireEvent.compositionEnd(input, { data: '東京音' });
-    void act(() => { vi.advanceTimersByTime(349); });
+    void act(() => {
+      vi.advanceTimersByTime(349);
+    });
     expect(onValueChange).not.toHaveBeenCalled();
-    void act(() => { vi.advanceTimersByTime(1); });
+    void act(() => {
+      vi.advanceTimersByTime(1);
+    });
     expect(onValueChange).toHaveBeenCalledWith('東京音');
   });
 
@@ -85,22 +107,28 @@ describe('AdaptiveSearchInput', () => {
     const view = render(
       <AdaptiveSearchInput label="Поиск" value="old" onValueChange={onValueChange} />,
     );
-    view.rerender(<AdaptiveSearchInput label="Поиск" value="restored" onValueChange={onValueChange} />);
-
-    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Поиск' }).value).toBe(
-      'restored',
+    view.rerender(
+      <AdaptiveSearchInput label="Поиск" value="restored" onValueChange={onValueChange} />,
     );
-    void act(() => { vi.runOnlyPendingTimers(); });
+
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Поиск' }).value).toBe('restored');
+    void act(() => {
+      vi.runOnlyPendingTimers();
+    });
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it('cancels pending search on unmount', () => {
-    const view = render(<AdaptiveSearchInput label="Поиск" value="" onValueChange={onValueChange} />);
+    const view = render(
+      <AdaptiveSearchInput label="Поиск" value="" onValueChange={onValueChange} />,
+    );
     fireEvent.change(screen.getByRole('textbox', { name: 'Поиск' }), {
       target: { value: 'query' },
     });
     view.unmount();
-    void act(() => { vi.runOnlyPendingTimers(); });
+    void act(() => {
+      vi.runOnlyPendingTimers();
+    });
     expect(onValueChange).not.toHaveBeenCalled();
   });
 });

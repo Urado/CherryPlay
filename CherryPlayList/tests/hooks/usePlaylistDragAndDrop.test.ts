@@ -28,6 +28,7 @@ import { ipcService } from '@shared/services/ipcService';
 import { act, renderHook } from '@testing-library/react';
 import type { DragEvent as ReactDragEvent } from 'react';
 
+
 import { usePlaylistDragAndDrop } from '../../src/shared/hooks/useWorkspaceDragAndDrop';
 import { useDragDropStore } from '../../src/shared/stores/dragDropStore';
 import { flattenItemsForDisplay } from '../../src/shared/utils/playerItemsUtils';
@@ -58,7 +59,7 @@ const createDragLeaveEvent = () =>
     relatedTarget: null,
     clientX: 200,
     clientY: 200,
-  }) as ReactDragEvent<Element>;
+  }) as unknown as ReactDragEvent<Element>;
 
 const createOptions = () => {
   return {

@@ -3,7 +3,6 @@ import { resolve } from 'node:path';
 
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import React from 'react';
 
 import { CollectionPicker } from '../../src/workspaces/collection/CollectionPicker';
 

@@ -472,6 +472,7 @@ export const PartyView: React.FC<PartyViewProps> = ({ shortCode, isDemo = false 
       customizationSettings,
       playlist: pl,
       playbackState: playbackStateForDisplay,
+      showPlayer: !isDemo && !!shortCode && showPlayerByStatus,
       isSessionActive,
       viewerStatus,
     };
@@ -487,6 +488,8 @@ export const PartyView: React.FC<PartyViewProps> = ({ shortCode, isDemo = false 
     isSessionActive,
     viewerStatus,
     isDemo,
+    shortCode,
+    showPlayerByStatus,
   ]);
 
   const themeVars = usePartyThemeVars(themeId, customizationSettings);
@@ -547,10 +550,7 @@ export const PartyView: React.FC<PartyViewProps> = ({ shortCode, isDemo = false 
           {isDemo && <div className="party-view-demo-badge">Демо режим</div>}
         </div>
         <div className="party-view-content">
-          <PartyDisplay
-            data={displayData}
-            showPlayer={!isDemo && !!shortCode && showPlayerByStatus}
-          />
+          <PartyDisplay data={displayData} />
         </div>
       </div>
       <SiteFooter />

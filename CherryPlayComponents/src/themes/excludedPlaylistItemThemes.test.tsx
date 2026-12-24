@@ -6,7 +6,7 @@ import '../components/Playlist/PlaylistItem.css';
 import type { PlayerItem } from '../types';
 
 import './art-deco/playlist-item.css';
-import { PlaylistItem as BasePlaylistItem } from './base/PlaylistItem';
+import { PlaylistItem as BasePlaylistItem } from './sharedThemeComponents/PlaylistItem';
 import { PlaylistItem as SpringPlaylistItem } from './spring-cross-step/PlaylistItem';
 import './spring-cross-step/playlist-item.css';
 import './basic/playlist-item.css';

@@ -60,7 +60,7 @@ export const registerSystemHandlers = (): void => {
     }
   });
 
-  ipcMain.handle('system:openExternal', async (event, payload: { url: string }) => {
+  ipcMain.handle('system:openExternal', async (_event, payload: { url: string }) => {
     try {
       await shell.openExternal(payload.url);
       return {
@@ -104,7 +104,7 @@ export const registerSystemHandlers = (): void => {
     },
   );
 
-  ipcMain.handle('system:openPath', async (event, payload: { path: string }) => {
+  ipcMain.handle('system:openPath', async (_event, payload: { path: string }) => {
     try {
       if (!validatePath(payload.path)) {
         return {

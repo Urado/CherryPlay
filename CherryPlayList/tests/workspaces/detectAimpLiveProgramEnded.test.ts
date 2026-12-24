@@ -40,6 +40,7 @@ describe('detectAimpLiveProgramEnded', () => {
       ],
     };
     state.playbackSnapshot = {
+      revision: 1,
       status: 'stopped',
       currentTrackKey: 'native:track-2',
       positionMs: 89_500,

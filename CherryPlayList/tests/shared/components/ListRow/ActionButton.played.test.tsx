@@ -1,6 +1,5 @@
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
-import React from 'react';
 
 import { ActionButton } from '../../../../src/shared/components/ListRow/actions/ActionButton';
 import { ListRow } from '../../../../src/shared/components/ListRow/ListRow';

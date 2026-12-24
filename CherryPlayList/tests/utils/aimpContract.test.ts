@@ -39,7 +39,7 @@ describe('AIMP contract validation', () => {
     }
 
     expect(result.value.type).toBe('hello');
-    expect(result.value.payload.instanceId).toBe('instance-1');
+    expect(result.value.payload).toHaveProperty('instanceId', 'instance-1');
   });
 
   test('accepts both success and rejection helloAck server messages with explicit semantics', () => {
@@ -150,6 +150,10 @@ describe('AIMP contract validation', () => {
       throw new Error(playlistResult.error.message);
     }
 
+    if (playlistResult.value.type !== 'playlistSnapshot') {
+      throw new Error('Expected playlist snapshot message');
+    }
+
     const playlistDto = normalizeAimpPlaylistSnapshot(
       playlistResult.value,
       '2026-03-13T10:00:01.100Z',
@@ -181,6 +185,10 @@ describe('AIMP contract validation', () => {
     expect(playbackResult.success).toBe(true);
     if (!playbackResult.success) {
       throw new Error(playbackResult.error.message);
+    }
+
+    if (playbackResult.value.type !== 'playbackSnapshot') {
+      throw new Error('Expected playback snapshot message');
     }
 
     const playbackDto = normalizeAimpPlaybackSnapshot(
@@ -225,6 +233,10 @@ describe('AIMP contract validation', () => {
     expect(helloResult.success).toBe(true);
     if (!helloResult.success) {
       throw new Error(helloResult.error.message);
+    }
+
+    if (helloResult.value.type !== 'hello') {
+      throw new Error('Expected hello message');
     }
 
     const pluginMetadata = normalizeAimpPluginMetadata(
@@ -447,6 +459,10 @@ describe('AIMP contract validation', () => {
       throw new Error(playbackResult.error.message);
     }
 
+    if (playbackResult.value.type !== 'playbackSnapshot') {
+      throw new Error('Expected playback snapshot message');
+    }
+
     const playbackDto = normalizeAimpPlaybackSnapshot(
       playbackResult.value,
       '2026-03-13T10:00:02.100Z',
@@ -545,6 +561,10 @@ describe('AIMP contract validation', () => {
     expect(helloResult.success).toBe(true);
     if (!helloResult.success) {
       throw new Error(helloResult.error.message);
+    }
+
+    if (helloResult.value.type !== 'hello') {
+      throw new Error('Expected hello message');
     }
 
     const state = {
@@ -654,6 +674,16 @@ describe('AIMP contract validation', () => {
     expect(playbackResult.success).toBe(true);
     if (!playbackResult.success) {
       throw new Error(playbackResult.error.message);
+    }
+
+    if (helloResult.value.type !== 'hello') {
+      throw new Error('Expected hello message');
+    }
+    if (playlistResult.value.type !== 'playlistSnapshot') {
+      throw new Error('Expected playlist snapshot message');
+    }
+    if (playbackResult.value.type !== 'playbackSnapshot') {
+      throw new Error('Expected playback snapshot message');
     }
 
     const state = {

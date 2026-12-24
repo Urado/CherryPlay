@@ -19,6 +19,7 @@ interface PartyPreviewProps {
   playlist: PartyPlaylistData;
   themeId: PartyThemeId;
   customizationSettings?: CustomizationSettings<PartyThemeId>;
+  groupDisplayDepth?: number;
   playbackState?: PlaybackState | null;
   partyName?: string;
   subtitle?: string;
@@ -31,6 +32,7 @@ export const PartyPreview: React.FC<PartyPreviewProps> = ({
   playlist,
   themeId,
   customizationSettings = {},
+  groupDisplayDepth,
   playbackState = null,
   partyName = 'Как видят гости',
   subtitle,
@@ -49,8 +51,10 @@ export const PartyPreview: React.FC<PartyPreviewProps> = ({
       subtitle: subtitle ?? undefined,
       themeId,
       customizationSettings: customizationSettings,
+      groupDisplayDepth,
       playlist,
       playbackState: playbackState || null,
+      showPlayer: isPlaybackLiveActive(playbackState),
       isSessionActive: isPlaybackLiveActive(playbackState),
       viewerStatus: partyViewerStatusFromId(viewerStatusId),
     }),
@@ -60,6 +64,7 @@ export const PartyPreview: React.FC<PartyPreviewProps> = ({
       subtitle,
       themeId,
       customizationSettings,
+      groupDisplayDepth,
       playlist,
       playbackState,
       viewerStatusId,
@@ -68,7 +73,7 @@ export const PartyPreview: React.FC<PartyPreviewProps> = ({
 
   return (
     <div className="party-preview">
-      <PartyDisplay data={displayData} showPlayer={isPlaybackLiveActive(playbackState)} />
+      <PartyDisplay data={displayData} />
     </div>
   );
 };

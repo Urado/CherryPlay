@@ -71,6 +71,8 @@ export const buildPlaylistForApi = (params: {
   aimpPlaylistSnapshot: AimpPlaylistSnapshotDto | null;
   items: ProjectItem[];
   partyTrackDisplay: PartyTrackDisplaySettings;
+  groupDisplayDepth?: number;
+  partyThemeId?: string;
 }) => {
   return buildPlaylistForApiPayload(params);
 };

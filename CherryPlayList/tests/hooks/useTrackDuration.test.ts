@@ -88,11 +88,11 @@ describe('useTrackDuration', () => {
 
   it('cancels pending loads on unmount', async () => {
     const tracks = createTracks();
-    let resolvePromise: ((value: number) => void) | null = null;
+    const pending: { resolve?: (value: number) => void } = {};
     const requestDuration = jest.fn(
       () =>
         new Promise<number>((resolve) => {
-          resolvePromise = resolve;
+          pending.resolve = resolve;
         }),
     );
     const onDurationResolved = jest.fn();
@@ -108,7 +108,7 @@ describe('useTrackDuration', () => {
     );
 
     unmount();
-    resolvePromise?.(42);
+    pending.resolve?.(42);
     await flushPromises();
 
     expect(onDurationResolved).not.toHaveBeenCalled();
@@ -203,11 +203,11 @@ describe('useTrackDuration', () => {
   it('does not resolve durations for tracks removed before completion', async () => {
     const only = { ...createTrack('1', '/only.mp3') };
     let currentTracks: Track[] = [only];
-    let resolveDuration: ((value: number) => void) | null = null;
+    const pending: { resolve?: (value: number) => void } = {};
     const requestDuration = jest.fn(
       () =>
         new Promise<number>((resolve) => {
-          resolveDuration = resolve;
+          pending.resolve = resolve;
         }),
     );
     const onDurationResolved = jest.fn();
@@ -229,7 +229,7 @@ describe('useTrackDuration', () => {
     currentTracks = [];
     rerender(currentTracks);
 
-    resolveDuration?.(42);
+    pending.resolve?.(42);
     await flushPromises();
 
     expect(onDurationResolved).not.toHaveBeenCalled();

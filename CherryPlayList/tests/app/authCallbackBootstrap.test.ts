@@ -9,14 +9,14 @@ import {
 } from '@shared/auth/browserLoginFlow';
 import { CapacitorPlatform } from '@shared/platform/capacitorPlatform';
 import { resetPlatformForTests, setPlatform } from '@shared/platform/platformContext';
-import type { PlatformAPI } from '@shared/platform/types';
+import type { IPCResponse, PlatformAPI } from '@shared/platform/types';
 import { WebDemoPlatform } from '@shared/platform/webDemoPlatform';
 import { useAuthStore } from '@shared/stores/authStore';
 import { useUIStore } from '@shared/stores/uiStore';
 
 const exchangeDesktopCodeMock = jest.fn<Promise<string>, unknown[]>();
 const getCurrentOrganizerMock = jest.fn<Promise<{ id: string; name: string } | null>, unknown[]>();
-const invokeMock = jest.fn<Promise<unknown>, unknown[]>();
+const invokeMock = jest.fn<Promise<IPCResponse<unknown>>, [string, object?]>();
 
 jest.mock('@shared/services/authService', () => ({
   authService: {
@@ -38,7 +38,7 @@ const createDeferred = <T>() => {
 const createPlatform = (): PlatformAPI => {
   return {
     getPathForFile: () => '',
-    invoke: invokeMock,
+    invoke: (channel, payload) => invokeMock(channel, payload),
     on: () => () => undefined,
     aimp: {
       getState: jest.fn(),

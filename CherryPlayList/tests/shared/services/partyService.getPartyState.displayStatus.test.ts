@@ -71,7 +71,6 @@ describe('partyService.getPartyState — partyDisplayStatus wire values', () => 
     const result = await partyService.getPartyState(SHORT_CODE);
 
     expect(result).toEqual(stateBody);
-    expect((result as Record<string, unknown>).partyDisplayStatus).toBe('live');
     const [requestUrl, request] = fetchMock.mock.calls[0];
     expect(requestUrl).toBe(`${API_URL}/parties/public/${SHORT_CODE}/state`);
     expect(request).toMatchObject({
@@ -87,7 +86,6 @@ describe('partyService.getPartyState — partyDisplayStatus wire values', () => 
     const result = await partyService.getPartyState(SHORT_CODE);
 
     expect(result).toEqual(stateBody);
-    expect((result as Record<string, unknown>).partyDisplayStatus).toBe('scheduled');
   });
 
   it('passes through unknown partyDisplayStatus without client validation', async () => {
@@ -96,6 +94,5 @@ describe('partyService.getPartyState — partyDisplayStatus wire values', () => 
     const result = await partyService.getPartyState(SHORT_CODE);
 
     expect(result).toEqual(stateBody);
-    expect((result as Record<string, unknown>).partyDisplayStatus).toBe('broadcasting');
   });
 });

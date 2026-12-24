@@ -1,8 +1,9 @@
-import type { PartyThemeId, PartyViewerStatusId, PlaybackState } from '@cherryplay/components';
+import type { PartyThemeId, PartyViewerStatusId, PlaybackState, PlayerItem } from '@cherryplay/components';
 import type { PartyLifecycleState } from '@shared/services/partyService';
 import { collectComponentPlaylistTrackIds } from '@shared/utils';
 import { useMemo } from 'react';
 import { shallow } from 'zustand/shallow';
+
 
 import { DEMO_MOCK_LIVE_PLAYBACK } from './partyPreviewMockPlayback';
 import type { PartyPreviewScenarioState } from './partyPreviewScenarioStore';
@@ -27,7 +28,7 @@ export interface PartyPreviewEffectiveState {
 }
 
 export interface PartyPreviewPlaylistData {
-  items: readonly unknown[];
+  items: PlayerItem[];
 }
 
 export interface PartyPreviewEffectiveStateInput {

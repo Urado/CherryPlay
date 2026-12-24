@@ -5,17 +5,12 @@ import { PartyDisplayData } from '../../types';
 
 export interface PartyDisplayProps {
   data: PartyDisplayData;
-  className?: string;
   showPlayer?: boolean;
 }
 
-export const PartyDisplay: React.FC<PartyDisplayProps> = ({
-  data,
-  className = '',
-  showPlayer = true,
-}) => {
+export const PartyDisplay: React.FC<PartyDisplayProps> = ({ data, showPlayer }) => {
   const theme = getPartyThemeOrDefault(data.themeId);
   const ThemePartyDisplay = theme.components.PartyDisplay;
 
-  return <ThemePartyDisplay data={data} className={className} showPlayer={showPlayer} />;
+  return <ThemePartyDisplay data={showPlayer === undefined ? data : { ...data, showPlayer }} />;
 };

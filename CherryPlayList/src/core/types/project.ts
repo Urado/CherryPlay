@@ -78,6 +78,7 @@ export interface ProjectMeta {
   partyTrackDisplay: PartyTrackDisplaySettings;
   partyThemeId?: string;
   partyCustomizationSettings?: Record<string, unknown>;
+  groupDisplayDepth?: number;
 }
 
 export interface SavedProjectTrack {
@@ -128,6 +129,7 @@ export interface ProjectFile {
   partyTrackDisplay?: PartyTrackDisplaySettings;
   partyThemeId?: string;
   partyCustomizationSettings?: Record<string, unknown>;
+  groupDisplayDepth?: number;
   collections?: SavedProjectCollection[];
   collectionViewState?: CollectionViewState;
 }

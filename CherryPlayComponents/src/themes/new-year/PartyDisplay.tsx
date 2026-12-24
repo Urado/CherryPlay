@@ -17,7 +17,7 @@ export interface NewYearPartyDisplayProps {
 export const PartyDisplay: React.FC<NewYearPartyDisplayProps> = ({
   data,
   className = '',
-  showPlayer = true,
+  showPlayer = data.showPlayer ?? true,
 }) => {
   const themeVars = usePartyThemeVars(data.themeId, data.customizationSettings);
 

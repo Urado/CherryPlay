@@ -283,7 +283,9 @@ const validateSavedItemGraph = (
     }
     for (const childId of item.items) {
       if (!itemsById.has(childId)) {
-        errors.push(`Collection ${collectionId} group ${item.id} references missing item ${childId}`);
+        errors.push(
+          `Collection ${collectionId} group ${item.id} references missing item ${childId}`,
+        );
         return;
       }
       const count = (parentCounts.get(childId) ?? 0) + 1;
@@ -535,7 +537,11 @@ export const validateProjectFile = (data: unknown): ValidationResult => {
         errors.push(`Duplicate collection id ${rawCollection.id}`);
         return;
       }
-      if (!isString(rawCollection.name) || !isArray(rawCollection.items) || !isArray(rawCollection.rootItems)) {
+      if (
+        !isString(rawCollection.name) ||
+        !isArray(rawCollection.items) ||
+        !isArray(rawCollection.rootItems)
+      ) {
         errors.push(`Collection ${rawCollection.id} has invalid structure`);
         return;
       }
@@ -548,7 +554,12 @@ export const validateProjectFile = (data: unknown): ValidationResult => {
         errors.push(`Collection ${rawCollection.id} has invalid rootItems`);
         return;
       }
-      validateSavedItemGraph(savedCollectionItems, rawCollection.rootItems, rawCollection.id, errors);
+      validateSavedItemGraph(
+        savedCollectionItems,
+        rawCollection.rootItems,
+        rawCollection.id,
+        errors,
+      );
       collectionIds.add(rawCollection.id);
       collections.push({
         id: rawCollection.id,
@@ -561,9 +572,10 @@ export const validateProjectFile = (data: unknown): ValidationResult => {
 
   let collectionViewState: ProjectFile['collectionViewState'];
   if (data.collectionViewState !== undefined) {
-    const rawBindings = isObject(data.collectionViewState) && isObject(data.collectionViewState.bindings)
-      ? data.collectionViewState.bindings
-      : null;
+    const rawBindings =
+      isObject(data.collectionViewState) && isObject(data.collectionViewState.bindings)
+        ? data.collectionViewState.bindings
+        : null;
     if (!rawBindings) {
       warnings.push('Invalid collectionViewState, omitting');
     } else {
@@ -598,6 +610,13 @@ export const validateProjectFile = (data: unknown): ValidationResult => {
   const partyCustomizationSettings =
     data.partyCustomizationSettings !== undefined
       ? validatePartyCustomizationSettings(data.partyCustomizationSettings, warnings)
+      : undefined;
+  const groupDisplayDepth =
+    typeof data.groupDisplayDepth === 'number' &&
+    Number.isInteger(data.groupDisplayDepth) &&
+    data.groupDisplayDepth >= 0 &&
+    data.groupDisplayDepth <= 10
+      ? data.groupDisplayDepth
       : undefined;
 
   let linkedParty: ProjectFile['linkedParty'];
@@ -635,6 +654,7 @@ export const validateProjectFile = (data: unknown): ValidationResult => {
     partyTrackDisplay,
     ...(partyThemeId !== undefined ? { partyThemeId } : {}),
     ...(partyCustomizationSettings !== undefined ? { partyCustomizationSettings } : {}),
+    ...(groupDisplayDepth !== undefined ? { groupDisplayDepth } : {}),
     ...(data.collections !== undefined || collections.length > 0 ? { collections } : {}),
     ...(collectionViewState !== undefined ? { collectionViewState } : {}),
   };
@@ -657,7 +677,8 @@ export const validateProjectIntegrity = (projectFile: ProjectFile): string[] => 
     for (const item of items) {
       if (item.type === 'group') {
         for (const childId of item.items) {
-          if (!itemIds.has(childId)) warnings.push(`${label} group ${item.id} references missing item ${childId}`);
+          if (!itemIds.has(childId))
+            warnings.push(`${label} group ${item.id} references missing item ${childId}`);
         }
       }
     }

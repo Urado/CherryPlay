@@ -379,7 +379,7 @@ export const MyPartiesList: React.FC = () => {
                               <span className="my-parties-panel-item-date">
                                 {formatDateInTimeZone(
                                   party.eventDateTime,
-                                  party.timeZone ?? getDefaultTimeZone(),
+                                  { timeZone: party.timeZone ?? getDefaultTimeZone() },
                                 )}
                               </span>
                             ) : null}

@@ -3,8 +3,6 @@ import React from 'react';
 import { formatDuration } from '../../core/utils/time';
 import { PlayerItem } from '../../types';
 
-import './PlaylistItem.css';
-
 export interface PlaylistItemProps {
   item: PlayerItem;
   index: number;

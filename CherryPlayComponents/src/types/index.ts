@@ -59,6 +59,8 @@ export interface PartyDisplayData<T extends PartyThemeId = PartyThemeId> {
   customizationSettings?: CustomizationSettings<T>;
   playlist: PartyPlaylistData;
   playbackState?: PlaybackState | null;
+  showPlayer?: boolean;
+  groupDisplayDepth?: number;
   isSessionActive: boolean;
   viewerStatus: PartyViewerStatus;
 }

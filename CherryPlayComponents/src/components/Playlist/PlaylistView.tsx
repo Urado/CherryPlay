@@ -1,8 +1,3 @@
-/**
- * @deprecated Для фронта рекомендуется использовать единый компонент PartyDisplay.
- * Этот компонент оставлен для обратной совместимости и кастомных композиций.
- * Для темизации используйте компоненты из themes/<themeId>/PlaylistView.
- */
 import React from 'react';
 
 import { sortItemsByDisplayOrder } from '../../core/utils/playlist';
@@ -11,7 +6,6 @@ import { PartyThemeId } from '../../themes';
 import { PartyPlaylistData, PlayerItem } from '../../types';
 
 import { PlaylistItem } from './PlaylistItem';
-import './PlaylistView.css';
 
 export interface PlaylistViewProps {
   playlist: PartyPlaylistData;
@@ -40,7 +34,6 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({
         ? disabledTrackIds.includes(item.id)
         : disabledGroupIds.includes(item.id);
 
-    // Сортируем дочерние элементы группы по displayOrder
     const sortedItems =
       item.type === 'group' && item.items ? sortItemsByDisplayOrder(item.items) : null;
 

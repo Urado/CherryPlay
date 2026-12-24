@@ -29,7 +29,6 @@ export interface UsePartyStateReturn {
   partySubtitle: string | null;
   partyId: string | null;
   themeId: PartyThemeId;
-  groupDisplayDepth: number;
   customizationSettings: CustomizationSettings<PartyThemeId>;
   playbackState: PlaybackState | null;
   isSessionActive: boolean;
@@ -167,13 +166,6 @@ export const usePartyState = (options: UsePartyStateOptions = {}): UsePartyState
     void loadPlaylist();
   }, [loadPlaylist]);
 
-  const groupDisplayDepth = (() => {
-    const value = (customizationSettings as Record<string, unknown>).groupDisplayDepth;
-    return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 10
-      ? value
-      : 3;
-  })();
-
   return {
     playlist,
     loading,
@@ -183,7 +175,6 @@ export const usePartyState = (options: UsePartyStateOptions = {}): UsePartyState
     partySubtitle,
     partyId,
     themeId,
-    groupDisplayDepth,
     customizationSettings,
     playbackState,
     isSessionActive,
