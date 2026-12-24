@@ -104,10 +104,7 @@
 }
 
 @media (max-width: 768px) {
-  [data-theme='art-deco'] [data-theme='basic'] .party-display-main,
-  [data-theme='art-deco'] [data-theme='cyberpunk'] .party-display-main,
-  [data-theme='art-deco'] [data-theme='sakura'] .party-display-main,
-  [data-theme='art-deco'] [data-theme='art-deco'] .party-display-main {
+  [data-theme='art-deco'] .party-display-main {
     padding-top: calc(env(safe-area-inset-top, 0px) + 3.75rem);
   }
 }

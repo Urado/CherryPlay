@@ -104,10 +104,7 @@
 }
 
 @media (max-width: 768px) {
-  [data-theme='cyberpunk'] [data-theme='basic'] .party-display-main,
-  [data-theme='cyberpunk'] [data-theme='cyberpunk'] .party-display-main,
-  [data-theme='cyberpunk'] [data-theme='sakura'] .party-display-main,
-  [data-theme='cyberpunk'] [data-theme='art-deco'] .party-display-main {
+  [data-theme='cyberpunk'] .party-display-main {
     padding-top: calc(env(safe-area-inset-top, 0px) + 3.75rem);
   }
 }
