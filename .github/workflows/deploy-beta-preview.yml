@@ -103,27 +103,28 @@ jobs:
       - name: Configure SSH
         uses: webfactory/ssh-agent@v0.9.0
         with:
-          ssh-private-key: ${{ secrets.BETA_SSH_PRIVATE_KEY }}
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
       - name: Configure host key
         env:
-          BETA_KNOWN_HOSTS: ${{ secrets.BETA_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          printf '%s\n' "$BETA_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          ssh-keyscan -H "$DEPLOY_HOST" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
       - name: Publish beta site
         env:
-          BETA_HOST: ${{ secrets.BETA_HOST }}
-          BETA_USER: ${{ secrets.BETA_USER }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
           RELEASE: ${{ github.run_id }}-${{ github.run_attempt }}
           PR_NUMBER: ${{ needs.resolve.outputs.pr_number }}
           COMMIT_SHA: ${{ needs.resolve.outputs.sha }}
         run: |
           set -euo pipefail
-          [[ "$BETA_HOST" =~ ^[a-zA-Z0-9.-]+$ && "$BETA_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
+          [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9.-]+$ && "$DEPLOY_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
           [[ "$RELEASE" =~ ^[0-9]+-[0-9]+$ ]]
-          ssh "$BETA_USER@$BETA_HOST" "mkdir -p ~/cherryplay-beta/releases/$RELEASE"
-          rsync -r --safe-links --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r site/ "$BETA_USER@$BETA_HOST:cherryplay-beta/releases/$RELEASE/"
-          ssh "$BETA_USER@$BETA_HOST" "cd ~/cherryplay-beta && ln -s releases/$RELEASE current-$RELEASE && mv -Tf current-$RELEASE current"
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p ~/cherryplay-beta/releases/$RELEASE"
+          rsync -r --safe-links --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r site/ "$DEPLOY_USER@$DEPLOY_HOST:cherryplay-beta/releases/$RELEASE/"
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" "cd ~/cherryplay-beta && ln -s releases/$RELEASE current-$RELEASE && mv -Tf current-$RELEASE current"
           printf 'Published PR #%s at commit %s\n\nhttps://beta.cherrypashkaparty.ru/beta-build.txt\n' "$PR_NUMBER" "$COMMIT_SHA" >> "$GITHUB_STEP_SUMMARY"
