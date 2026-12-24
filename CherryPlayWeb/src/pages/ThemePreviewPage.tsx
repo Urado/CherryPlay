@@ -223,7 +223,6 @@ export const ThemePreviewPage = () => {
 
   return (
     <main>
-      <p>Демонстрация</p>
       <PartyDisplay data={{ ...demoData, themeId: theme.id }} />
     </main>
   );

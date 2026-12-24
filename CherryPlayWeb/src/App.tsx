@@ -35,6 +35,7 @@ import { PartyView } from './pages/PartyView';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
 import { ThemePreviewPage } from './pages/ThemePreviewPage';
+import { ThemeQrPreviewPage } from './pages/ThemeQrPreviewPage';
 import '@cherryplay/components/themes/index.css';
 import './App.css';
 
@@ -153,6 +154,7 @@ const App = () => {
     <BrowserRouter>
       <Routes>
         <Route path="/themes/:themeId" element={<ThemePreviewPage />} />
+        <Route path="/themes/:themeId/qr" element={<ThemeQrPreviewPage />} />
         <Route
           path="*"
           element={
