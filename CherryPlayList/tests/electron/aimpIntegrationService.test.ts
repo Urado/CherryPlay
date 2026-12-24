@@ -221,11 +221,17 @@ describe('AimpIntegrationService lifecycle', () => {
     readFileSyncSpy = jest.spyOn(fs, 'readFileSync');
     createServerSpy = jest.spyOn(net, 'createServer');
     createdServers = [];
-    createServerSpy.mockImplementation((connectionListener?: (socket: net.Socket) => void) => {
-      const server = new FakeServer(connectionListener ?? (() => undefined));
+    createServerSpy.mockImplementation(
+      (
+        options?: net.ServerOpts | ((socket: net.Socket) => void),
+        connectionListener?: (socket: net.Socket) => void,
+      ) => {
+      const handleConnection = typeof options === 'function' ? options : connectionListener;
+      const server = new FakeServer(handleConnection ?? (() => undefined));
       createdServers.push(server);
       return server as unknown as net.Server;
-    });
+      },
+    );
     setProcessRuntime('win32', 'x64');
     configureManifest('valid');
     service = new AimpIntegrationService();

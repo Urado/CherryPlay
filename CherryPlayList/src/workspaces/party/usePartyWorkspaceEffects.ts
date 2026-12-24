@@ -31,7 +31,6 @@ import {
   REVOKED_THEME_PACKAGE_CODE,
   REVOKED_THEME_PACKAGE_NAME,
   THEME_ACCESS_POLL_INTERVAL_MS,
-  withGroupDisplayDepth,
 } from './partyWorkspaceUtils';
 import { resetPartyWorkspaceForFreshProject } from './resetPartyWorkspaceForFreshProject';
 
@@ -53,10 +52,7 @@ export const usePartyWorkspaceEffects = (isAuth: boolean, networkEnabled: boolea
     (newThemeId: PartyThemeId) => {
       const store = getPartyStore();
       store.setThemeId(newThemeId);
-      const next = withGroupDisplayDepth(
-        getDefaultCustomizationSettings(newThemeId),
-        store.groupDisplayDepth,
-      );
+      const next = getDefaultCustomizationSettings(newThemeId);
       store.setCustomizationSettings(next);
       setPartyThemeIdInMeta(newThemeId);
       setPartyCustomizationSettingsInMeta(next);
@@ -153,7 +149,11 @@ export const usePartyWorkspaceEffects = (isAuth: boolean, networkEnabled: boolea
         return false;
       }
     },
-    [networkEnabled, setPartyCustomizationSettingsInMeta, setPartyThemeIdInMeta],
+    [
+      networkEnabled,
+      setPartyCustomizationSettingsInMeta,
+      setPartyThemeIdInMeta,
+    ],
   );
 
   const restoreAfterReconnect = useCallback(
@@ -397,10 +397,16 @@ export const usePartyWorkspaceEffects = (isAuth: boolean, networkEnabled: boolea
         ? meta.partyThemeId
         : DEFAULT_PARTY_THEME_ID;
     store.setThemeId(resolvedThemeId);
+    store.setGroupDisplayDepth(meta.groupDisplayDepth ?? 3);
     store.setCustomizationSettings(
       resolveLoadedCustomizationSettings(resolvedThemeId, meta.partyCustomizationSettings),
     );
-  }, [meta.partyThemeId, meta.partyCustomizationSettings, projectIdentityKey]);
+  }, [
+    meta.partyThemeId,
+    meta.partyCustomizationSettings,
+    meta.groupDisplayDepth,
+    projectIdentityKey,
+  ]);
 
   useEffect(() => {
     if (networkEnabled) {

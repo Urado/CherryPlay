@@ -41,6 +41,7 @@ export const PartyPreviewView: React.FC<PartyPreviewViewProps> = ({
     partySubtitle,
     themeId,
     customizationSettings,
+    groupDisplayDepth,
     playbackState,
     partyLifecycleState,
     visibleThemeIds,
@@ -281,6 +282,7 @@ export const PartyPreviewView: React.FC<PartyPreviewViewProps> = ({
               <PartyPreview
                 playlist={previewPlaylistData}
                 themeId={effectiveThemeId}
+                groupDisplayDepth={groupDisplayDepth}
                 customizationSettings={
                   effectiveCustomizationSettings as CustomizationSettings<PartyThemeId>
                 }

@@ -68,7 +68,7 @@ describe('resolvePartyPreviewEffectiveState', () => {
         ...initialPartyPreviewScenarioState,
         isSynchronized: true,
         lifecycleOverride: 'completed',
-        themeOverride: 'retro',
+        themeOverride: 'sakura',
         customizationSettingsOverride: { accent: 'gold' },
         mockLiveEnabled: true,
         viewerStatusOverride: 'server_unreachable',
@@ -187,21 +187,21 @@ describe('resolvePartyPreviewEffectiveState', () => {
       {
         ...initialPartyPreviewScenarioState,
         isSynchronized: false,
-        themeOverride: 'retro',
+        themeOverride: 'sakura',
         customizationSettingsOverride: { accent: 'gold' },
       },
       [],
       null,
     );
 
-    expect(result.effectiveThemeId).toBe('retro');
+    expect(result.effectiveThemeId).toBe('sakura');
     expect(result.effectiveCustomizationSettings).toEqual({ accent: 'gold' });
     expect(result.isEffectiveThemeUnavailable).toBe(false);
   });
 
   it('falls back to production theme when detached without theme override', () => {
     const result = resolvePartyPreviewEffectiveState(
-      { ...productionBase, themeId: 'minimal' },
+      { ...productionBase, themeId: 'basic' },
       {
         ...initialPartyPreviewScenarioState,
         isSynchronized: false,
@@ -211,7 +211,7 @@ describe('resolvePartyPreviewEffectiveState', () => {
       null,
     );
 
-    expect(result.effectiveThemeId).toBe('minimal');
+    expect(result.effectiveThemeId).toBe('basic');
     expect(result.effectiveCustomizationSettings).toEqual(productionBase.customizationSettings);
   });
 
@@ -221,13 +221,13 @@ describe('resolvePartyPreviewEffectiveState', () => {
       {
         ...initialPartyPreviewScenarioState,
         isSynchronized: false,
-        themeOverride: 'retro',
+        themeOverride: 'sakura',
       },
       [],
-      ['cyberpunk', 'minimal'],
+      ['cyberpunk', 'basic'],
     );
 
-    expect(result.effectiveThemeId).toBe('retro');
+    expect(result.effectiveThemeId).toBe('sakura');
     expect(result.isEffectiveThemeUnavailable).toBe(true);
   });
 
@@ -237,7 +237,7 @@ describe('resolvePartyPreviewEffectiveState', () => {
       {
         ...initialPartyPreviewScenarioState,
         isSynchronized: false,
-        themeOverride: 'retro',
+        themeOverride: 'sakura',
       },
       [],
       null,

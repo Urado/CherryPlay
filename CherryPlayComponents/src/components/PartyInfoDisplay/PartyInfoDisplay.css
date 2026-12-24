@@ -1,4 +1,4 @@
-.party-info-display {
+[data-theme='spring-cross-step'].party-info-display {
   min-height: 100vh;
   padding: 0;
   background: var(--bg-primary, #1a1a1a);
@@ -9,7 +9,7 @@
   box-sizing: border-box;
 }
 
-.party-info-display-container {
+[data-theme='spring-cross-step'] .party-info-display-container {
   width: 100%;
   box-sizing: border-box;
   background: var(--bg-secondary, #2a2a2a);
@@ -19,19 +19,19 @@
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
 }
 
-.party-info-display-inner {
+[data-theme='spring-cross-step'] .party-info-display-inner {
   padding: 24px 24px 32px;
   box-sizing: border-box;
 }
 
-.party-info-display-meta--top {
+[data-theme='spring-cross-step'] .party-info-display-meta--top {
   margin-top: 0;
   padding-top: 0;
   border-top: none;
   margin-bottom: 20px;
 }
 
-.party-info-display-title {
+[data-theme='spring-cross-step'] .party-info-display-title {
   margin: 0 0 24px;
   font-size: 28px;
   font-weight: 700;
@@ -40,11 +40,11 @@
   line-height: 1.2;
 }
 
-.party-info-display-section {
+[data-theme='spring-cross-step'] .party-info-display-section {
   margin-bottom: 24px;
 }
 
-.party-info-display-description {
+[data-theme='spring-cross-step'] .party-info-display-description {
   margin: 0;
   font-size: 16px;
   line-height: 1.6;
@@ -52,31 +52,31 @@
   white-space: pre-wrap;
 }
 
-.party-info-display-meta {
+[data-theme='spring-cross-step'] .party-info-display-meta {
   margin-bottom: 24px;
   padding-top: 16px;
   border-top: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
 }
 
-.party-info-display-meta p {
+[data-theme='spring-cross-step'] .party-info-display-meta p {
   margin: 8px 0;
   font-size: 15px;
   color: var(--text-secondary, rgba(255, 255, 255, 0.8));
 }
 
-.party-info-display-meta strong {
+[data-theme='spring-cross-step'] .party-info-display-meta strong {
   color: var(--text-primary, #ffffff);
   font-weight: 600;
 }
 
-.party-info-display-actions {
+[data-theme='spring-cross-step'] .party-info-display-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   align-items: center;
 }
 
-.party-info-display-link-btn {
+[data-theme='spring-cross-step'] .party-info-display-link-btn {
   display: inline-block;
   padding: 12px 24px;
   background: var(--accent-primary, #4a9eff);
@@ -92,12 +92,12 @@
   font-size: 14px;
 }
 
-.party-info-display-link-btn:hover {
+[data-theme='spring-cross-step'] .party-info-display-link-btn:hover {
   background: var(--accent-primary-light, rgba(74, 158, 255, 0.9));
   transform: translateY(-1px);
 }
 
-.party-info-display-link-back {
+[data-theme='spring-cross-step'] .party-info-display-link-back {
   color: var(--text-secondary, rgba(255, 255, 255, 0.7));
   text-decoration: none;
   font-size: 14px;
@@ -108,6 +108,6 @@
   padding: 0;
 }
 
-.party-info-display-link-back:hover {
+[data-theme='spring-cross-step'] .party-info-display-link-back:hover {
   color: var(--accent-primary, #4a9eff);
 }

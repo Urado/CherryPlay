@@ -179,7 +179,7 @@ export const registerExportHandlers = (): void => {
   ipcMain.handle(
     'export:execute',
     async (
-      event,
+      _event,
       payload: {
         tracks: Track[];
         targetPath: string;
@@ -227,7 +227,7 @@ export const registerExportHandlers = (): void => {
   ipcMain.handle(
     'export:aimp',
     async (
-      event,
+      _event,
       payload: {
         tracks: Track[];
         targetPath: string;
@@ -273,7 +273,7 @@ export const registerExportHandlers = (): void => {
   ipcMain.handle(
     'export:copyTracksToFolder',
     async (
-      event,
+      _event,
       payload: {
         tracks: Track[];
         targetPath: string;

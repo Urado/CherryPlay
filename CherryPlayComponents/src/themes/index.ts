@@ -1,59 +1,42 @@
 import React from 'react';
 
-import type { PartyDisplayData, PartyPlaylistData, PlaybackState, PlayerItem } from '../types';
+import { createQrDisplay } from '../components/PartyQrCode/createQrDisplay';
+import type { PartyDisplayData } from '../types';
 
-import { ArtDecoThemeCustomizationEditor } from './art-deco/CustomizationEditor';
-import {
-  PartyDisplay as BasePartyDisplay,
-  PlaylistView as BasePlaylistView,
-  CurrentTrackDisplay as BaseCurrentTrackDisplay,
-  PartyInfoDisplay as BasePartyInfoDisplay,
-} from './base';
-import { BasicThemeCustomizationEditor } from './basic';
-import { BASIC_THEME_CUSTOMIZATION_OPTION_KEYS, resolveBasicThemePalette } from './basic/palette';
-import { CyberpunkThemeCustomizationEditor } from './cyberpunk/CustomizationEditor';
+import { ArtDecoTheme } from './art-deco';
+import { BasicTheme } from './basic';
+import { CyberpunkTheme } from './cyberpunk';
 import {
   DEFAULT_PARTY_THEME_ID,
   type PartyThemeId,
   type ThemeCustomizationEditorProps,
 } from './partyThemeTypes';
-import { SakuraThemeCustomizationEditor } from './sakura/CustomizationEditor';
+import { SakuraTheme } from './sakura';
 import {
-  PartyDisplay as SpringCrossStepPartyDisplay,
-  PlaylistView as SpringCrossStepPlaylistView,
-  CurrentTrackDisplay as SpringCrossStepCurrentTrackDisplay,
-  PartyInfoDisplay as SpringCrossStepPartyInfoDisplay,
-} from './spring-cross-step';
+  PartyDisplay as BasePartyDisplay,
+  PartyInfoDisplay as BasePartyInfoDisplay,
+} from './sharedThemeComponents';
+import { PartyInfoDisplay as SpringCrossStepPartyInfoDisplay } from './spring-cross-step';
 import { SpringCrossStepThemeCustomizationEditor } from './spring-cross-step/CustomizationEditor';
+import { SpringQrDisplay } from './spring-cross-step/QrDisplay';
+import { SpringPartyDisplay } from './spring-cross-step/SpringPartyDisplay';
 
 export interface PartyThemeComponents {
+  QrDisplay: React.ComponentType<PartyQrDisplayProps>;
   PartyDisplay: React.ComponentType<{
     data: PartyDisplayData<PartyThemeId>;
-    className?: string;
-    showPlayer?: boolean;
-  }>;
-  PlaylistView: React.ComponentType<{
-    playlist: PartyPlaylistData;
-    currentTrackId?: string | null;
-    playedTrackIds?: string[];
-    disabledTrackIds?: string[];
-    disabledGroupIds?: string[];
-    groupDisplayDepth?: number;
-    isSessionActive?: boolean;
-    className?: string;
-    themeId?: string;
-  }>;
-  CurrentTrackDisplay: React.ComponentType<{
-    playbackState: PlaybackState | null;
-    playlist: PartyPlaylistData | { items: PlayerItem[] };
-    className?: string;
-    themeId?: string;
   }>;
   PartyInfoDisplay: React.ComponentType<{
-    data: import('./base').PartyInfoDisplayData;
+    data: import('./sharedThemeComponents').PartyInfoDisplayData;
     className?: string;
   }>;
   CustomizationEditor?: React.ComponentType<ThemeCustomizationEditorProps>;
+}
+
+export interface PartyQrDisplayProps {
+  value: string;
+  title: string;
+  settings?: Record<string, unknown>;
 }
 
 export { DEFAULT_PARTY_THEME_ID };
@@ -64,9 +47,6 @@ export interface PartyTheme {
   name: string;
   description: string;
   cssPath: string;
-  qrStyle: PartyQrStyle;
-  qrImage?: string;
-  resolveQrStyle?: (settings?: Partial<Record<string, unknown>>) => PartyQrStyle;
   customizationOptions?: string[];
   components: PartyThemeComponents;
 }
@@ -83,9 +63,13 @@ export interface PartyThemeRegistry {
 }
 
 export const BASE_COMPONENTS: PartyThemeComponents = {
+  QrDisplay: createQrDisplay(() => ({
+    foreground: '#263143',
+    background: '#f8fbff',
+    accent: '#6179c8',
+    frame: 'simple',
+  })),
   PartyDisplay: BasePartyDisplay,
-  PlaylistView: BasePlaylistView,
-  CurrentTrackDisplay: BaseCurrentTrackDisplay,
   PartyInfoDisplay: BasePartyInfoDisplay,
 };
 
@@ -94,9 +78,6 @@ export interface CreatePartyThemeConfig {
   name: string;
   description: string;
   cssPath: string;
-  qrStyle: PartyQrStyle;
-  qrImage?: string;
-  resolveQrStyle?: (settings?: Partial<Record<string, unknown>>) => PartyQrStyle;
   customizationOptions?: string[];
   overrides?: Partial<PartyThemeComponents>;
 }
@@ -107,9 +88,6 @@ export const createPartyTheme = (config: CreatePartyThemeConfig): PartyTheme => 
     name: config.name,
     description: config.description,
     cssPath: config.cssPath,
-    qrStyle: config.qrStyle,
-    qrImage: config.qrImage,
-    resolveQrStyle: config.resolveQrStyle,
     customizationOptions: config.customizationOptions,
     components: {
       ...BASE_COMPONENTS,
@@ -119,72 +97,20 @@ export const createPartyTheme = (config: CreatePartyThemeConfig): PartyTheme => 
 };
 
 export const PARTY_THEME_REGISTRY: PartyThemeRegistry = {
-  cyberpunk: createPartyTheme({
-    id: 'cyberpunk',
-    name: 'Cyberpunk',
-    description: 'Футуристический стиль с неоновыми зелёными акцентами и свечением.',
-    cssPath: './cyberpunk/index.css',
-    qrStyle: { foreground: '#00ff00', background: '#0a0a0a', accent: '#00ff88', frame: 'neon' },
-    customizationOptions: [],
-    overrides: {
-      CustomizationEditor: CyberpunkThemeCustomizationEditor,
-    },
-  }),
-  sakura: createPartyTheme({
-    id: 'sakura',
-    name: 'Sakura',
-    description: 'Пастельный стиль с мягкими розовыми оттенками.',
-    cssPath: './sakura/index.css',
-    qrStyle: { foreground: '#51213c', background: '#fff8fb', accent: '#df7fa5', frame: 'petal' },
-    customizationOptions: [],
-    overrides: {
-      CustomizationEditor: SakuraThemeCustomizationEditor,
-    },
-  }),
-  'art-deco': createPartyTheme({
-    id: 'art-deco',
-    name: 'Art Deco',
-    description: 'Геометрический стиль ар-деко с золотистыми акцентами.',
-    cssPath: './art-deco/index.css',
-    qrStyle: { foreground: '#292015', background: '#fffaf0', accent: '#b58a3a', frame: 'deco' },
-    customizationOptions: [],
-    overrides: {
-      CustomizationEditor: ArtDecoThemeCustomizationEditor,
-    },
-  }),
-  basic: createPartyTheme({
-    id: 'basic',
-    name: 'Базовый',
-    description: 'Лаконичный стиль с настраиваемой цветовой палитрой.',
-    cssPath: './basic/index.css',
-    qrStyle: { foreground: '#263143', background: '#f8fbff', accent: '#6179c8', frame: 'simple' },
-    resolveQrStyle: (settings) => {
-      const palette = resolveBasicThemePalette(settings).palette;
-      return {
-        foreground: palette.textPrimary,
-        background: palette.backgroundPrimary,
-        accent: palette.accentPrimary,
-        frame: 'simple',
-      };
-    },
-    customizationOptions: [...BASIC_THEME_CUSTOMIZATION_OPTION_KEYS],
-    overrides: {
-      CustomizationEditor: BasicThemeCustomizationEditor,
-    },
-  }),
+  cyberpunk: CyberpunkTheme,
+  sakura: SakuraTheme,
+  'art-deco': ArtDecoTheme,
+  basic: BasicTheme,
   'spring-cross-step': createPartyTheme({
     id: 'spring-cross-step',
     name: 'Весенний кросс-степ',
     description:
       'Специальная тема фестиваля «Весенний кросс-степ»: светлое оформление с весенними зелёными акцентами.',
     cssPath: './spring-cross-step/index.css',
-    qrStyle: { foreground: '#173b2b', background: '#f5fff6', accent: '#4a9a63', frame: 'spring' },
-    qrImage: '/images/spring-cross-step-poster.jpg',
     customizationOptions: [],
     overrides: {
-      PartyDisplay: SpringCrossStepPartyDisplay,
-      PlaylistView: SpringCrossStepPlaylistView,
-      CurrentTrackDisplay: SpringCrossStepCurrentTrackDisplay,
+      QrDisplay: SpringQrDisplay,
+      PartyDisplay: SpringPartyDisplay,
       PartyInfoDisplay: SpringCrossStepPartyInfoDisplay,
       CustomizationEditor: SpringCrossStepThemeCustomizationEditor,
     },
@@ -210,24 +136,6 @@ export const getPartyThemeOrDefault = (partyThemeId: string | undefined | null):
     return PARTY_THEME_REGISTRY[partyThemeId];
   }
   return PARTY_THEME_REGISTRY[DEFAULT_PARTY_THEME_ID];
-};
-
-export const resolvePartyQrStyle = (
-  partyThemeId: string | undefined | null,
-  settings?: Partial<Record<string, unknown>>,
-): PartyQrStyle => {
-  const theme = getPartyThemeOrDefault(partyThemeId);
-  return theme.resolveQrStyle?.(settings) ?? theme.qrStyle;
-};
-
-export const resolvePartyQrImage = (
-  partyThemeId: string,
-  settings?: Partial<Record<string, unknown>>,
-): string | undefined => {
-  const uploadedImage = settings?.qrLogoUrl;
-  return typeof uploadedImage === 'string' && uploadedImage.trim()
-    ? uploadedImage.trim()
-    : getPartyThemeOrDefault(partyThemeId).qrImage;
 };
 
 export {

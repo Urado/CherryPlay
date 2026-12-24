@@ -98,7 +98,7 @@ const findAudioFilesRecursive = async (dirPath: string): Promise<string[]> => {
 };
 
 export const registerFileBrowserHandlers = (): void => {
-  ipcMain.handle('fileBrowser:listDirectory', async (event, payload: { path: string }) => {
+  ipcMain.handle('fileBrowser:listDirectory', async (_event, payload: { path: string }) => {
     try {
       if (!validatePath(payload.path)) {
         return {
@@ -120,7 +120,7 @@ export const registerFileBrowserHandlers = (): void => {
     }
   });
 
-  ipcMain.handle('fileBrowser:statFile', async (event, payload: { path: string }) => {
+  ipcMain.handle('fileBrowser:statFile', async (_event, payload: { path: string }) => {
     try {
       if (!validatePath(payload.path)) {
         return {
@@ -144,7 +144,7 @@ export const registerFileBrowserHandlers = (): void => {
 
   ipcMain.handle(
     'fileBrowser:findAudioFilesRecursive',
-    async (event, payload: { path: string }) => {
+    async (_event, payload: { path: string }) => {
       try {
         if (!validatePath(payload.path)) {
           return {

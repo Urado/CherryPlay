@@ -27,16 +27,21 @@ import {
   finalizePartyCreation,
   handlePartyCreationFailure,
 } from '../../src/workspaces/party/partyWorkspaceCreateFlow';
+import type { PartyWorkspaceState } from '../../src/workspaces/party/partyWorkspaceStore';
 
-const createMockStore = () => {
-  return {
-    setPartyVerified: jest.fn(),
-    setPartyLifecycleState: jest.fn(),
-    setIsListedInCatalog: jest.fn(),
-    setServerUnreachable: jest.fn(),
-    setServerError: jest.fn(),
-  };
-};
+type TestPartyStore = Pick<
+  PartyWorkspaceState,
+  'setPartyVerified' | 'setPartyLifecycleState' | 'setIsListedInCatalog'
+> &
+  Pick<PartyWorkspaceState, 'setServerUnreachable' | 'setServerError'>;
+
+const createMockStore = (): TestPartyStore => ({
+  setPartyVerified: jest.fn(),
+  setPartyLifecycleState: jest.fn(),
+  setIsListedInCatalog: jest.fn(),
+  setServerUnreachable: jest.fn(),
+  setServerError: jest.fn(),
+});
 
 const createFinalizeDeps = () => {
   return {

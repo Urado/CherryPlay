@@ -99,7 +99,7 @@ describe('createHandleError', () => {
     const engine = createMockEngine();
     const stopMock = jest.spyOn(engine, 'stop');
     const calls: string[] = [];
-    let storeStatus = 'playing';
+    let storeStatus: PlaybackSnapshot['status'] = 'playing';
 
     const handleError = createHandleError({
       engine,

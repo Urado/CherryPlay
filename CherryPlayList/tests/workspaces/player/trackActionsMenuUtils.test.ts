@@ -7,7 +7,6 @@ import {
 
 const createTrack = (id: string): Track => ({
   id,
-  type: 'track',
   path: `/${id}.mp3`,
   name: id,
 });

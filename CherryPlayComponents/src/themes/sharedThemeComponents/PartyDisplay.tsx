@@ -6,12 +6,9 @@ import { PartyDisplayData } from '../../types';
 
 import { CurrentTrackDisplay } from './CurrentTrackDisplay';
 import { PlaylistView } from './PlaylistView';
-import '../../components/PartyDisplay/PartyDisplay.css';
 
 export interface BasePartyDisplayProps {
   data: PartyDisplayData;
-  className?: string;
-  showPlayer?: boolean;
 }
 
 export const resolveGroupDisplayDepth = (settings: Record<string, unknown> | undefined): number => {
@@ -21,16 +18,14 @@ export const resolveGroupDisplayDepth = (settings: Record<string, unknown> | und
     : 3;
 };
 
-export const PartyDisplay: React.FC<BasePartyDisplayProps> = ({
-  data,
-  className = '',
-  showPlayer = true,
-}) => {
+export const PartyDisplay: React.FC<BasePartyDisplayProps> = ({ data }) => {
   const themeVars = usePartyThemeVars(data.themeId, data.customizationSettings);
-  const groupDisplayDepth = resolveGroupDisplayDepth(data.customizationSettings);
+  const groupDisplayDepth = data.groupDisplayDepth === undefined
+    ? Number.POSITIVE_INFINITY
+    : resolveGroupDisplayDepth({ groupDisplayDepth: data.groupDisplayDepth });
 
   return (
-    <div className={`party-display ${className}`} data-theme={data.themeId} style={themeVars}>
+    <div className="party-display" data-theme={data.themeId} style={themeVars}>
       <main className="party-display-main">
         <div className="party-display-header">
           <div className="party-display-header-text">
@@ -40,7 +35,7 @@ export const PartyDisplay: React.FC<BasePartyDisplayProps> = ({
           </div>
         </div>
         <div className="party-display-container">
-          {showPlayer && (
+          {data.showPlayer !== false && (
             <div className="party-display-player">
               <CurrentTrackDisplay
                 playbackState={data.playbackState || null}

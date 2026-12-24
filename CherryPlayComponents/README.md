@@ -33,19 +33,20 @@ const data: PartyDisplayData = {
   customizationSettings: { accentColor: '#00ff00' },
   playlist: { ... },
   playbackState: { ... },
+  showPlayer: true,
   isSessionActive: true,
 };
 
-<PartyDisplay data={data} showPlayer={true} />
+<PartyDisplay data={data} />
 ```
 
-Фронт не должен знать о внутренней реализации тем - просто передаёт `PartyDisplayData` с указанием `themeId`.
+Приложение формирует `PartyDisplayData`, включая решение о показе плеера в `showPlayer`. Если поле опущено, плеер отображается.
 
 ## QR-код вечеринки
 
 `PartyQrCode` — общий экспортируемый компонент для отображения и скачивания QR-кода. Рендер QR и PNG выполняет `qr-code-styling`; конфигурацию оформления передают через обязательный `style: PartyQrStyle`, а кодирование не зависит от реализации конкретной PartyTheme.
 
-Каждая PartyTheme задаёт собственный обязательный `qrStyle` с цветами переднего плана, фона и акцента, а также стилем рамки. Для динамической палитры Basic регистрация темы задаёт `resolveQrStyle(settings)`. Контраст foreground/background и функциональных угловых маркеров автоматически корректируется до 7:1, с чёрно-белым запасным вариантом. Уровень коррекции ошибок — H. Тихая зона задаётся как 64 пикселя в опциях `qr-code-styling` (это пиксели изображения, не количество модулей QR). При отсутствии `logoSrc` библиотеке передаётся квадратное SVG с заливкой цвета фона QR для резервирования центра без прозрачного отверстия или иконки; при наличии логотипа библиотека скрывает точки под ним через `imageOptions.hideBackgroundDots`. PNG скачивается из того же экземпляра рендера. Подробнее о контракте темы: [PartyTheme README](src/themes/README.md#оформление-qr-кода).
+Каждая PartyTheme задаёт `QrDisplay`, определяющий оформление QR-кода. Для динамической палитры Basic представление вычисляет цвета из настроек темы. Контраст foreground/background и функциональных угловых маркеров автоматически корректируется до 7:1, с чёрно-белым запасным вариантом. Уровень коррекции ошибок — H. Тихая зона задаётся как 64 пикселя в опциях `qr-code-styling` (это пиксели изображения, не количество модулей QR). При отсутствии `logoSrc` библиотеке передаётся квадратное SVG с заливкой цвета фона QR для резервирования центра без прозрачного отверстия или иконки; при наличии логотипа библиотека скрывает точки под ним через `imageOptions.hideBackgroundDots`. PNG скачивается из того же экземпляра рендера. Подробнее о контракте темы: [PartyTheme README](src/themes/README.md#оформление-qr-кода).
 
 ## Дополнительные компоненты (для кастомных композиций)
 
@@ -95,7 +96,7 @@ const data: PartyDisplayData = {
 | `InfoIcon`              | Компактный help-маркер «i» с круглой обводкой (`Icon` + `shape="circle"`)                                                                    |
 | `IconButton`            | Кнопка только с иконкой (`aria-label` обязателен)                                                                                            |
 | `PlaybackControlButton` | Круглая transport-кнопка play/pause/stop/next/error для плееров                                                                              |
-| `AdaptiveSearchInput`  | Поиск с задержкой 350 мс для 3+ символов и 1500 мс для 1–2 символов; очистка применяется сразу |
+| `AdaptiveSearchInput`   | Поиск с задержкой 350 мс для 3+ символов и 1500 мс для 1–2 символов; очистка применяется сразу                                               |
 
 `AdaptiveSearchInput` обновляет введённый текст сразу, а `onValueChange` вызывает после адаптивной задержки. При очистке значение передаётся немедленно. Изменение внешнего `value` синхронизирует поле без повторного вызова поиска; незавершённый ввод отменяется при размонтировании и во время IME-композиции. Порог и задержки доступны как `SEARCH_DEBOUNCE_THRESHOLD`, `SEARCH_DEBOUNCE_LONG_MS` и `SEARCH_DEBOUNCE_SHORT_MS`.
 
@@ -109,7 +110,7 @@ import { AdaptiveSearchInput } from '@cherryplay/components';
   value={query}
   onValueChange={setQuery}
   placeholder="Введите название"
-/>
+/>;
 ```
 
 ### Legacy wrappers (обратная совместимость)
@@ -346,7 +347,7 @@ CherryPlayList хранит локальные токены отступов, т
 | Admin-страницы Web (`AdminPages.css`)                                            | Отдельная VS Code-подобная тема |
 | Player transport / volume (`PlayerControls`, `HeaderPlaybackPill`, `DemoPlayer`) | Круглые domain-контролы         |
 | `AimpView` `<details>`                                                           | Локальные dropdown-паттерны     |
-| SVG иконки PartyTheme (`base/`, `spring-cross-step/`)                            | Тематические ассеты, не shell   |
+| SVG иконки PartyTheme (`sharedThemeComponents/`, `spring-cross-step/`)           | Тематические ассеты, не shell   |
 | `OAuthButtons`                                                                   | Брендинг провайдеров            |
 
 ## Типы
@@ -432,13 +433,7 @@ CherryPlayComponents/
 
 ## Темы
 
-Каждая тема является полностью изолированным модулем со своими компонентами:
-
-- `PartyDisplay` - главный компонент темы
-- `PlaylistView` - компонент плейлиста
-- `PlaylistItem` - компонент элемента плейлиста
-- `CurrentTrackDisplay` - компонент отображения текущего трека
-- `styles/` - CSS стили темы
+Тема собирает страницу из общих или собственных блоков и регистрирует `PartyDisplay`, `PartyInfoDisplay`, `QrDisplay` и, при необходимости, `CustomizationEditor`. Плейлист и плеер входят в сборку страницы, а не в контракт реестра. Стили хранятся в каталоге темы.
 
 ### Доступные темы
 
@@ -453,9 +448,9 @@ CherryPlayComponents/
 ### Добавление новой темы
 
 1. Создайте директорию `src/themes/<theme-id>/`
-2. Реализуйте компоненты темы (PartyDisplay, PlaylistView, PlaylistItem, CurrentTrackDisplay)
+2. Соберите `PartyDisplay` из общих или собственных блоков и задайте `QrDisplay` и `PartyInfoDisplay`
 3. Добавьте CSS стили в `styles/`
-4. Добавьте идентификатор в `src/themes/partyThemeTypes.ts` и зарегистрируйте PartyTheme в `src/themes/index.ts` в `PARTY_THEME_REGISTRY` через `createPartyTheme()`
+4. Добавьте идентификатор в `src/themes/partyThemeTypes.ts`, экспортируйте конфигурацию из `themes/<id>/index.tsx` и зарегистрируйте её в `PARTY_THEME_REGISTRY`.
 
 ## Стилизация
 

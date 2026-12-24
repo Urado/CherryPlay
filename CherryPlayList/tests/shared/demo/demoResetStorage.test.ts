@@ -1,8 +1,8 @@
-const removeItem = jest.fn(() => Promise.resolve());
+const removeItem = jest.fn<Promise<void>, [key: string]>(() => Promise.resolve());
 
 jest.mock('../../../src/shared/storage/electronStorage', () => ({
   electronStorage: {
-    removeItem: (...args: unknown[]) => removeItem(...args),
+    removeItem: (key: string) => removeItem(key),
   },
 }));
 

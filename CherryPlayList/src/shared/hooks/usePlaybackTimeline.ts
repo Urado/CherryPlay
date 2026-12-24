@@ -26,11 +26,11 @@ export const usePlaybackTimeline = (options: UsePlaybackTimelineOptions) => {
   }, [disabled, safePosition]);
 
   const handleInput = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
+    (event: React.InputEvent<HTMLInputElement>) => {
       if (disabled) {
         return;
       }
-      const value = parseFloat(event.target.value);
+      const value = parseFloat(event.currentTarget.value);
       if (!Number.isFinite(value)) {
         return;
       }

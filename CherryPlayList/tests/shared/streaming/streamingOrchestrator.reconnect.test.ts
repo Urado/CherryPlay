@@ -1,31 +1,40 @@
 import * as signalR from '@microsoft/signalr';
 
-const mockCheckPartyExists = jest.fn<Promise<boolean>, unknown[]>();
-const mockSetPartyReconnectHandler = jest.fn<void, unknown[]>();
-const mockOnReconnectionFailed = jest.fn<void, unknown[]>();
-const mockIsServiceConnected = jest.fn<boolean, unknown[]>();
-const mockConnect = jest.fn<Promise<void>, unknown[]>();
-const mockJoinPartyAsOrganizer = jest.fn<Promise<void>, unknown[]>();
-const mockDisconnect = jest.fn<Promise<void>, unknown[]>();
-const mockEndSession = jest.fn<Promise<void>, unknown[]>();
-const mockResetPlaybackState = jest.fn<Promise<void>, unknown[]>();
+const mockCheckPartyExists = jest.fn<Promise<boolean>, [partyId: string]>();
+const mockSetPartyReconnectHandler = jest.fn<
+  void,
+  [handler: ((partyId: string) => Promise<void>) | null]
+>();
+const mockOnReconnectionFailed = jest.fn<
+  void,
+  [handler: (() => void) | null | undefined]
+>();
+const mockIsServiceConnected = jest.fn<boolean, []>();
+const mockConnect = jest.fn<Promise<void>, [token?: string]>();
+const mockJoinPartyAsOrganizer = jest.fn<Promise<void>, [partyId: string, token?: string]>();
+const mockDisconnect = jest.fn<Promise<void>, []>();
+const mockEndSession = jest.fn<Promise<void>, [partyId: string]>();
+const mockResetPlaybackState = jest.fn<Promise<void>, [partyId: string]>();
 
 jest.mock('../../../src/shared/services/partyService', () => ({
   partyService: {
-    checkPartyExists: (...args: unknown[]) => mockCheckPartyExists(...args),
+    checkPartyExists: (partyId: string) => mockCheckPartyExists(partyId),
   },
 }));
 
 jest.mock('../../../src/shared/services/signalRService', () => ({
   signalRService: {
-    setPartyReconnectHandler: (...args: unknown[]) => mockSetPartyReconnectHandler(...args),
-    onReconnectionFailed: (...args: unknown[]) => mockOnReconnectionFailed(...args),
-    isServiceConnected: (...args: unknown[]) => mockIsServiceConnected(...args),
-    connect: (...args: unknown[]) => mockConnect(...args),
-    joinPartyAsOrganizer: (...args: unknown[]) => mockJoinPartyAsOrganizer(...args),
-    disconnect: (...args: unknown[]) => mockDisconnect(...args),
-    endSession: (...args: unknown[]) => mockEndSession(...args),
-    resetPlaybackState: (...args: unknown[]) => mockResetPlaybackState(...args),
+    setPartyReconnectHandler: (handler: ((partyId: string) => Promise<void>) | null) =>
+      mockSetPartyReconnectHandler(handler),
+    onReconnectionFailed: (handler: (() => void) | null | undefined) =>
+      mockOnReconnectionFailed(handler),
+    isServiceConnected: () => mockIsServiceConnected(),
+    connect: (token?: string) => mockConnect(token),
+    joinPartyAsOrganizer: (partyId: string, token?: string) =>
+      mockJoinPartyAsOrganizer(partyId, token),
+    disconnect: () => mockDisconnect(),
+    endSession: (partyId: string) => mockEndSession(partyId),
+    resetPlaybackState: (partyId: string) => mockResetPlaybackState(partyId),
     notifyStateChangedOrThrow: jest.fn().mockResolvedValue(undefined),
     updateFullStateOrThrow: jest.fn().mockResolvedValue(undefined),
     startSession: jest.fn().mockResolvedValue(undefined),
@@ -79,7 +88,7 @@ const createBroadcastSource = (): PlaybackBroadcastSource => {
         trackId: null,
         position: 0,
         status: 'idle',
-      }) as ReturnType<PlaybackBroadcastSource['getPlaybackStateDto']>,
+      }) as unknown as ReturnType<PlaybackBroadcastSource['getPlaybackStateDto']>,
     shouldSendPositionTicks: () => false,
     getCurrentTrackId: () => null,
     getPosition: () => 0,

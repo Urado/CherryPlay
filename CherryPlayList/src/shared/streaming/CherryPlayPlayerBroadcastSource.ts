@@ -3,6 +3,7 @@ import { useAimpStore } from '../stores/aimpStore';
 import { usePlayerAudioStore } from '../stores/playerAudioStore';
 import { useProjectStore } from '../stores/projectStore';
 import { useSettingsStore } from '../stores/settingsStore';
+import { expandDisabledGroupTracks } from '../utils/partyGroupDisplay';
 
 import { buildPlaylistForApiPayload } from './buildPlaylistForApiPayload';
 import type { PlaybackBroadcastSource, PlaylistForApiPayload } from './PlaybackBroadcastSource';
@@ -72,7 +73,7 @@ export class CherryPlayPlayerBroadcastSource implements PlaybackBroadcastSource 
       volume: audioState.volume,
       mode: projectState.sessionState.mode,
       playedTrackIds: [...projectState.sessionState.playedTrackIds],
-      disabledTrackIds: [...projectState.sessionState.disabledTrackIds],
+      disabledTrackIds: expandDisabledGroupTracks(projectState.items, projectState.sessionState.disabledTrackIds, projectState.sessionState.disabledGroupIds),
       disabledGroupIds: [...projectState.sessionState.disabledGroupIds],
       lastUpdatedAt: new Date().toISOString(),
     };
@@ -93,6 +94,8 @@ export class CherryPlayPlayerBroadcastSource implements PlaybackBroadcastSource 
       aimpPlaylistSnapshot: useAimpStore.getState().bridgeState.playlistSnapshot,
       items: projectState.items,
       partyTrackDisplay: projectState.meta.partyTrackDisplay,
+      groupDisplayDepth: projectState.meta.groupDisplayDepth,
+      partyThemeId: projectState.meta.partyThemeId,
     });
   }
 

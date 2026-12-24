@@ -35,8 +35,9 @@ describe('usePlaybackTimeline', () => {
 
     act(() => {
       result.current.handleInput({
-        target: { value: '55' },
-      } as React.ChangeEvent<HTMLInputElement>);
+        currentTarget: { value: '55' },
+        data: '55',
+      } as unknown as React.InputEvent<HTMLInputElement>);
     });
 
     expect(result.current.displayPosition).toBe(55);
@@ -60,6 +61,7 @@ describe('usePlaybackTimeline', () => {
       result.current.beginScrub();
       result.current.handleChange({
         target: { value: '70' },
+        currentTarget: { value: '70' },
       } as React.ChangeEvent<HTMLInputElement>);
     });
 

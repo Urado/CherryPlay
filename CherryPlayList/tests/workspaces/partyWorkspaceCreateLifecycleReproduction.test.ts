@@ -15,19 +15,28 @@ jest.mock('../../src/workspaces/party/partyPublishSync', () => ({
 import type { CreatePartyDto, PartyLifecycleState } from '../../src/shared/services/partyService';
 import { resolvePartyEditorPhase } from '../../src/workspaces/party/partyEditorPhase';
 import { finalizePartyCreation } from '../../src/workspaces/party/partyWorkspaceCreateFlow';
+import type { PartyWorkspaceState } from '../../src/workspaces/party/partyWorkspaceStore';
+
+type LifecycleTestStore = Pick<
+  PartyWorkspaceState,
+  'setPartyVerified' | 'setPartyLifecycleState' | 'setIsListedInCatalog'
+> & {
+  getLifecycleState: () => PartyLifecycleState | null;
+};
 
 const createStore = () => {
   let lifecycleState: PartyLifecycleState | null = null;
-  const setPartyLifecycleState = jest.fn((value: PartyLifecycleState) => {
+  const setPartyLifecycleState = jest.fn((value: PartyLifecycleState | null) => {
     lifecycleState = value;
   });
 
-  return {
+  const store: LifecycleTestStore = {
     setPartyVerified: jest.fn(),
     setPartyLifecycleState,
     setIsListedInCatalog: jest.fn(),
     getLifecycleState: () => lifecycleState,
   };
+  return store;
 };
 
 const createDeps = () => {

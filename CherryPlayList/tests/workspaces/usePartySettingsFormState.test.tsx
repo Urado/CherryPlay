@@ -1,5 +1,6 @@
 import { renderHook } from '@testing-library/react';
 
+import { DEFAULT_PROJECT_META } from '../../src/core/types/project';
 import type { PartyWorkspaceRuntimeValue } from '../../src/workspaces/party/partyWorkspaceRuntimeContext';
 import { usePartySettingsFormState } from '../../src/workspaces/party/usePartySettingsFormState';
 
@@ -21,7 +22,7 @@ const createRuntime = (overrides: Partial<PartyWorkspaceRuntimeValue> = {}) =>
     isAuth: true,
     isClientOutdated: false,
     isCheckingParty: false,
-    meta: {},
+    meta: { ...DEFAULT_PROJECT_META },
     partyLifecycleState: null,
     serverError: null,
     lockedThemeInfos: [],
@@ -50,7 +51,7 @@ describe('party settings form availability', () => {
         usePartySettingsFormState(
           createRuntime({
             isAuth: false,
-            meta: { linkedParty: { id: 'party-1', shortCode: 'abc123' } },
+            meta: { ...DEFAULT_PROJECT_META, linkedParty: { id: 'party-1', shortCode: 'abc123' } },
             partyLifecycleState,
           }),
         ),
@@ -69,7 +70,7 @@ describe('party settings form availability', () => {
       usePartySettingsFormState(
         createRuntime({
           isCheckingParty: true,
-          meta: { linkedParty: { id: 'party-1', shortCode: 'abc123' } },
+          meta: { ...DEFAULT_PROJECT_META, linkedParty: { id: 'party-1', shortCode: 'abc123' } },
           partyLifecycleState: 'ready',
         }),
       ),

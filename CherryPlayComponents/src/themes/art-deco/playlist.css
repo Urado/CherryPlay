@@ -55,11 +55,6 @@
     margin: 0 6px;
   }
 
-  [data-theme='art-deco'] .party-playlist-stats-remaining-label {
-    max-width: 5.5em;
-    word-break: keep-all;
-  }
-
   [data-theme='art-deco'] .party-playlist-empty {
     padding: 32px 12px;
     font-size: 14px;

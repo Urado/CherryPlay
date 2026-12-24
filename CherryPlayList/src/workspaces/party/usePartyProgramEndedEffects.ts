@@ -1,3 +1,4 @@
+
 import { isProjectTrack, type ProjectItem } from '@core/types/project';
 import {
   useAimpStore,
@@ -50,11 +51,12 @@ export const usePartyProgramEndedEffects = (): void => {
   const playlistSignature = `${items.map((item) => item.id).join('|')}#${disabledTrackIds.join(',')}`;
   const playbackSourceContext = useMemo(
     () => ({
+      streamingSource,
       sessionMode,
       playerPlaybackStatus: playbackStatus,
       aimpBridgeState,
     }),
-    [sessionMode, playbackStatus, aimpBridgeState],
+    [streamingSource, sessionMode, playbackStatus, aimpBridgeState],
   );
   const playbackSourceAdapter = getPartyPlaybackSourceAdapter(streamingSource);
   const playbackSourceState = resolvePartyPlaybackSourceState(
