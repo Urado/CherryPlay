@@ -33,7 +33,6 @@ public class EfThemeRepository : IThemeRepository
             DisplayName = t.DisplayName,
             Description = t.Description,
             Visibility = t.Visibility == ThemeVisibility.Private ? "private" : "public",
-            CreatedAt = DateTime.UtcNow,
         });
         await _context.Themes.AddRangeAsync(efs);
         await _context.SaveChangesAsync();

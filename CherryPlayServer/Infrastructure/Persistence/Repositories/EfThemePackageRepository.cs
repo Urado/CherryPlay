@@ -41,7 +41,7 @@ public class EfThemePackageRepository : IThemePackageRepository
             _context.ThemePackages.Add(ef);
             foreach (var themeId in package.ThemeIds.Distinct(StringComparer.Ordinal))
             {
-                ef.Items.Add(new Persistence.Entities.ThemePackageItemEf { PackageId = ef.Id, ThemeId = themeId, AddedAt = DateTime.UtcNow });
+                ef.Items.Add(new Persistence.Entities.ThemePackageItemEf { PackageId = ef.Id, ThemeId = themeId });
             }
             await _context.SaveChangesAsync();
             return;
@@ -60,7 +60,7 @@ public class EfThemePackageRepository : IThemePackageRepository
 
         foreach (var themeId in missingThemeIds)
         {
-            ef.Items.Add(new Persistence.Entities.ThemePackageItemEf { PackageId = ef.Id, ThemeId = themeId, AddedAt = DateTime.UtcNow });
+            ef.Items.Add(new Persistence.Entities.ThemePackageItemEf { PackageId = ef.Id, ThemeId = themeId });
         }
 
         await _context.SaveChangesAsync();
