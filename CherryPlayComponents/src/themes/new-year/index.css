@@ -139,10 +139,14 @@
   text-align: center;
 }
 
-@media (width > 600px) {
-  [data-theme='new-year'] .party-display-header-text {
-    max-width: calc(100vw - min(52vw, 640px, 84vh));
-  }
+[data-theme='new-year'] .party-display-header-text {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-direction: column;
+  align-items: center;
+  margin-inline: auto;
+  text-align: center;
 }
 
 [data-theme='new-year'] .party-display-title {
@@ -186,9 +190,7 @@
 [data-theme='new-year'] .party-display-playlist-wrapper {
   min-height: min(120px, 40vh);
   flex: 0 1 auto;
-  overflow: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-color) transparent;
+  overflow: visible;
 }
 
 [data-theme='new-year'] .party-display-player {
@@ -241,6 +243,12 @@
   }
 }
 
+@media (width >= 850px) and (height > 810px) {
+  [data-theme='new-year'] .party-display-main--new-year {
+    padding-top: clamp(32px, 4vh, 52px);
+  }
+}
+
 @media (height <= 480px) {
   [data-theme='new-year'] .new-year-backdrop::before,
   [data-theme='new-year'] .new-year-backdrop::after {
@@ -249,9 +257,6 @@
 
   [data-theme='new-year'] .party-display-header-text {
     max-width: calc(100vw - min(30vw, 200px));
-    flex-flow: row wrap;
-    justify-content: center;
-    gap: 4px 14px;
   }
 
   [data-theme='new-year'] .party-display-title {

@@ -36,6 +36,15 @@ export const PartyDisplay: React.FC<NewYearPartyDisplayProps> = ({
             <PartySessionIndicator status={data.viewerStatus} />
           </div>
         </header>
+        {showPlayer && (
+          <div className="party-display-player">
+            <CurrentTrackDisplay
+              playbackState={data.playbackState ?? null}
+              playlist={data.playlist}
+              themeId="new-year"
+            />
+          </div>
+        )}
         <div className="party-display-playlist-wrapper">
           <PlaylistView
             playlist={data.playlist}
@@ -47,15 +56,6 @@ export const PartyDisplay: React.FC<NewYearPartyDisplayProps> = ({
             themeId="new-year"
           />
         </div>
-        {showPlayer && (
-          <div className="party-display-player">
-            <CurrentTrackDisplay
-              playbackState={data.playbackState ?? null}
-              playlist={data.playlist}
-              themeId="new-year"
-            />
-          </div>
-        )}
       </main>
     </div>
   );

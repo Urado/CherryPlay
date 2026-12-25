@@ -1,19 +1,41 @@
 [data-theme='new-year'] .new-year-ornament {
+  display: flex;
+  box-sizing: border-box;
+  width: clamp(44px, 14.5cqi, 64px);
+  height: min(72px, calc(14cqi + 16px));
+  flex: 0 0 clamp(44px, 14.5cqi, 64px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
   position: relative;
   z-index: 2;
   margin-top: calc(var(--drop) * clamp(12px, 4cqi, 20px));
   border: 0;
-  padding: 0;
+  padding: 0 4px 4px;
   background: transparent;
   cursor: pointer;
+}
+
+[data-theme='new-year'] .new-year-ornament::before {
+  position: absolute;
+  z-index: 2;
+  top: calc(-4px - var(--drop) * clamp(12px, 4cqi, 20px));
+  left: 50%;
+  width: 4px;
+  height: calc(4px + var(--drop) * clamp(12px, 4cqi, 20px));
+  border-left: 1.5px solid #ffe79b;
+  border-radius: 45% 45% 0 0;
+  box-shadow: -1px 0 3px #fff3c7a0;
+  content: '';
+  transform: translateX(-50%);
 }
 
 [data-theme='new-year'] .new-year-ornament-hook {
   position: relative;
   z-index: 3;
   display: block;
-  width: 13px;
-  height: 8px;
+  width: 17px;
+  height: 10px;
   margin: 0 auto -2px;
   border: 1px solid #e1be63;
   border-bottom: 0;
@@ -39,7 +61,7 @@
 [data-theme='new-year'] .new-year-ornament-glass {
   display: grid;
   box-sizing: border-box;
-  width: min(40px, 14cqi);
+  width: min(60px, 14cqi, calc(100% - 2px));
   aspect-ratio: 1;
   place-items: center;
   border: 2px solid #f3d996;
@@ -190,11 +212,7 @@
 }
 
 @media (height <= 810px) {
-  [data-theme='new-year'] .new-year-ornament {
-    margin-top: calc(var(--drop) * 13px);
-  }
-
   [data-theme='new-year'] .new-year-ornament-glass {
-    width: min(36px, 14cqi);
+    width: min(54px, 14cqi, calc(100% - 2px));
   }
 }
