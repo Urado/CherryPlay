@@ -1,0 +1,295 @@
+[data-theme='new-year'] .new-year-tree {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 540px);
+  flex: none;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 8px 4px 12px;
+  color: var(--text-primary);
+}
+
+[data-theme='new-year'] .new-year-tree-star {
+  position: relative;
+  z-index: 2;
+  width: max-content;
+  margin: 0 auto;
+  color: #ffdc72;
+  font-size: 40px;
+  line-height: 1;
+  text-shadow:
+    0 0 8px #ffd45a,
+    0 0 22px #ffd45a,
+    0 2px 0 #9e661e;
+  background: linear-gradient(145deg, #fff4ad 8%, #ffd95b 38%, #e8a52a 69%, #fff0a0 92%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+[data-theme='new-year'] .new-year-tree-list {
+  isolation: isolate;
+  position: relative;
+  width: 100%;
+  padding: clamp(48px, 12cqi, 68px) 0 30px;
+}
+
+[data-theme='new-year'] .new-year-tree-list--one-row {
+  padding-top: clamp(48px, 12cqi, 68px);
+  padding-bottom: 70px;
+}
+
+[data-theme='new-year'] .new-year-tree-list--two-rows {
+  padding-bottom: 44px;
+}
+
+[data-theme='new-year'] .new-year-tree-list::after {
+  position: absolute;
+  z-index: -2;
+  bottom: 1px;
+  left: 50%;
+  width: 60px;
+  height: 32px;
+  background:
+    linear-gradient(
+      180deg,
+      #150207 10%,
+      transparent 58%,
+      #26010955 83%,
+      #c78338 85%,
+      #f5ce70 91%,
+      #643710 95%
+    ),
+    repeating-linear-gradient(90deg, #ffffff12 0 1px, transparent 2px 6px),
+    linear-gradient(90deg, #410414, #a32327 38%, #710516 64%, #30020c);
+  clip-path: polygon(0 0, 100% 0, 90% 100%, 10% 100%);
+  content: '';
+  transform: translateX(-50%);
+}
+
+[data-theme='new-year'] .new-year-tier {
+  --ornament-row-height: clamp(72px, 16cqi, 92px);
+
+  position: relative;
+  z-index: 0;
+  margin-bottom: 0;
+  padding: 0;
+}
+
+[data-theme='new-year'] .new-year-tree-branches {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 30px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+[data-theme='new-year'] .new-year-tree-list--one-row .new-year-tree-branches {
+  bottom: 70px;
+}
+
+[data-theme='new-year'] .new-year-tree-list--two-rows .new-year-tree-branches {
+  bottom: 44px;
+}
+
+[data-theme='new-year'] .new-year-tree-branch {
+  position: absolute;
+  z-index: var(--branch-layer);
+  left: 50%;
+  top: var(--branch-position);
+  width: var(--branch-width);
+  aspect-ratio: 3.18 / 1;
+  background: url('./fir.png') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 6px 5px #001b12);
+  transform: translate(-50%, -50%) rotate(var(--branch-angle)) scaleX(var(--branch-flip));
+}
+
+[data-theme='new-year'] .new-year-tree-branch--apex {
+  aspect-ratio: 2 / 1;
+}
+
+[data-theme='new-year'] .new-year-apex-decor {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  width: clamp(72px, 20cqi, 100px);
+  height: clamp(52px, 14cqi, 70px);
+  overflow: visible;
+  fill: none;
+  filter: drop-shadow(0 2px 2px #19020b);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+[data-theme='new-year'] .new-year-apex-decor .new-year-ribbon {
+  stroke-width: 3.5;
+}
+
+[data-theme='new-year'] .new-year-apex-bauble {
+  fill: #b60c22;
+  stroke: #e7c56a;
+  stroke-width: 0.8;
+}
+
+[data-theme='new-year'] .new-year-garland {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  width: calc(var(--tier-width) * 0.88);
+  height: var(--ornament-row-height);
+  fill: none;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+[data-theme='new-year'] .new-year-tier:nth-child(even) .new-year-garland {
+  transform: translateX(-50%) scaleX(-1);
+}
+
+[data-theme='new-year'] .new-year-garland path {
+  vector-effect: non-scaling-stroke;
+}
+
+[data-theme='new-year'] .new-year-ornament-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-height: var(--ornament-row-height);
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(2px, 1.5cqi, 8px);
+  padding-top: 2px;
+}
+
+[data-theme='new-year'] .new-year-ornament-name {
+  display: block;
+  box-sizing: border-box;
+  position: absolute;
+  z-index: 5;
+  left: var(--badge-left, 8px);
+  top: var(--badge-top, 8px);
+  width: max-content;
+  max-width: min(320px, var(--badge-max-width, calc(100% - 16px)));
+  max-height: var(--badge-max-height, 240px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 6px 10px;
+  color: var(--text-primary);
+  background: linear-gradient(145deg, #173b37, #0b2728 58%, #183b35);
+  border: 1px solid #d5b75f;
+  border-radius: 5px;
+  scrollbar-width: thin;
+  box-shadow:
+    0 4px 12px #0009,
+    inset 0 1px #fff2bf55;
+  overflow-wrap: anywhere;
+  font:
+    14px Georgia,
+    serif;
+  line-height: 1.2;
+  text-align: center;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+
+[data-theme='new-year'] .new-year-ornament-name:focus-visible {
+  outline: 2px solid #fff3d4;
+  outline-offset: 2px;
+}
+
+[data-theme='new-year'] .new-year-tree-hint {
+  margin: 0 auto 3px;
+  color: var(--text-secondary);
+  font: 12px system-ui, sans-serif;
+  text-align: center;
+}
+
+[data-theme='new-year'] .new-year-track-overview {
+  box-sizing: border-box;
+  width: min(100% - 32px, 540px);
+  margin: 0 auto 16px;
+  padding: 8px 12px;
+  color: var(--text-primary);
+  background: #31040ecc;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+[data-theme='new-year'] .new-year-track-overview summary {
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: 600 13px system-ui, sans-serif;
+  text-align: center;
+}
+
+[data-theme='new-year'] .new-year-track-overview ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  list-style: none;
+  gap: 5px 20px;
+  margin: 10px 0 2px;
+  padding-left: 25px;
+}
+
+[data-theme='new-year'] .new-year-track-overview li {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding-left: 3px;
+  overflow-wrap: anywhere;
+  font: 13px/1.35 system-ui, sans-serif;
+}
+
+[data-theme='new-year'] .new-year-track-overview-number {
+  width: 1.5em;
+  flex: 0 0 1.5em;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+[data-theme='new-year'] .new-year-track-overview-label {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+[data-theme='new-year'] .new-year-track-overview-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+[data-theme='new-year'] .new-year-track-overview-state {
+  display: inline-block;
+  margin-left: 8px;
+  color: #ffb4a1;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+[data-theme='new-year'] .new-year-tree-empty {
+  text-align: center;
+}
+
+@media (height <= 810px) {
+  [data-theme='new-year'] .new-year-tree {
+    width: min(100%, 470px);
+    padding-block: 4px;
+  }
+
+  [data-theme='new-year'] .new-year-tier {
+    --ornament-row-height: clamp(68px, 15cqi, 84px);
+  }
+
+  [data-theme='new-year'] .new-year-tree-star {
+    font-size: 32px;
+  }
+}

@@ -1,4 +1,10 @@
-export type PartyThemeId = 'cyberpunk' | 'sakura' | 'art-deco' | 'basic' | 'spring-cross-step';
+export type PartyThemeId =
+  | 'cyberpunk'
+  | 'sakura'
+  | 'art-deco'
+  | 'basic'
+  | 'spring-cross-step'
+  | 'new-year';
 
 export const DEFAULT_PARTY_THEME_ID: PartyThemeId = 'basic';
 

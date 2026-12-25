@@ -46,6 +46,7 @@ const PARTY_THEME_PREVIEWS: Record<PartyThemeId, string> = {
   sakura: '🌸 Розовые оттенки, мягкие переходы, элегантный дизайн',
   'art-deco': '✨ Золотые акценты, геометрические паттерны, роскошный вид',
   'spring-cross-step': '🌿 Весенние оттенки, мягкие акценты, свежий ритм',
+  'new-year': '🎄 Ёлка с игрушками вместо списка треков',
   basic: '📋 Простой дизайн, темный фон, синий акцент',
 };
 
@@ -255,7 +256,10 @@ export const PartyDesignSettingsBlock: React.FC<PartyDesignSettingsBlockProps> =
           Стиль оформления
         </label>
       )}
-      <div className="party-editor-dropdown party-editor-dropdown-theme-independent" ref={dropdownRef}>
+      <div
+        className="party-editor-dropdown party-editor-dropdown-theme-independent"
+        ref={dropdownRef}
+      >
         <button
           id="theme-selector"
           ref={buttonRef}

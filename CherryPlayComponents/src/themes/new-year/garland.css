@@ -1,0 +1,86 @@
+[data-theme='new-year'] .new-year-garland {
+  overflow: visible;
+  filter: drop-shadow(0 3px 1.5px #002118a8) drop-shadow(0 2px 2px #19020b);
+}
+
+[data-theme='new-year'] .new-year-ribbon {
+  stroke: #8d1021;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-theme='new-year'] .new-year-ribbon-shadow {
+  stroke: #480918;
+  stroke-width: 5.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+[data-theme='new-year'] .new-year-ribbon-highlight {
+  stroke: #ff6b54;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.94;
+}
+
+[data-theme='new-year'] .new-year-beads {
+  stroke: #d3a847;
+  stroke-width: 1.6;
+  stroke-dasharray: 1 4.5;
+  stroke-linecap: round;
+}
+
+[data-theme='new-year'] .new-year-light-halo {
+  stroke: #e78333;
+  stroke-width: 8;
+  stroke-dasharray: 0.1 14;
+  stroke-linecap: round;
+  opacity: 0.42;
+}
+
+[data-theme='new-year'] .new-year-lights {
+  stroke: #fff7bf;
+  stroke-width: 4.5;
+  stroke-dasharray: 0.1 28.1;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 3px #ffb620);
+  animation: new-year-lamps 2.8s ease-in-out infinite;
+}
+
+[data-theme='new-year'] .new-year-lights--warm {
+  stroke: #ffd080;
+  stroke-dashoffset: -14.1;
+  animation-duration: 3.6s;
+  animation-direction: reverse;
+}
+
+[data-theme='new-year'] .new-year-tier:nth-child(3n) .new-year-lights {
+  animation-delay: -0.8s;
+}
+
+[data-theme='new-year'] .new-year-tier:nth-child(3n + 2) .new-year-lights {
+  animation-delay: -1.4s;
+}
+
+@keyframes new-year-lamps {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  38% {
+    opacity: 1;
+  }
+
+  70% {
+    opacity: 0.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='new-year'] .new-year-lights {
+    animation: none;
+  }
+}

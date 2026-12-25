@@ -6,6 +6,8 @@ import type { PartyDisplayData } from '../types';
 import { ArtDecoTheme } from './art-deco';
 import { BasicTheme } from './basic';
 import { CyberpunkTheme } from './cyberpunk';
+import { NewYearThemeCustomizationEditor } from './new-year/CustomizationEditor';
+import { PartyDisplay as NewYearPartyDisplay } from './new-year/PartyDisplay';
 import {
   DEFAULT_PARTY_THEME_ID,
   type PartyThemeId,
@@ -115,6 +117,23 @@ export const PARTY_THEME_REGISTRY: PartyThemeRegistry = {
       CustomizationEditor: SpringCrossStepThemeCustomizationEditor,
     },
   }),
+  'new-year': createPartyTheme({
+    id: 'new-year',
+    name: 'Новогодняя',
+    description: 'Праздничная ёлка с игрушками вместо списка треков.',
+    cssPath: './new-year/index.css',
+    customizationOptions: [],
+    overrides: {
+      QrDisplay: createQrDisplay(() => ({
+        foreground: '#570719',
+        background: '#fff8e6',
+        accent: '#e9a934',
+        frame: 'winter',
+      })),
+      PartyDisplay: NewYearPartyDisplay,
+      CustomizationEditor: NewYearThemeCustomizationEditor,
+    },
+  }),
 };
 
 export const partyThemes: PartyTheme[] = Object.values(PARTY_THEME_REGISTRY);
@@ -154,6 +173,7 @@ export {
   type BasicCustomizationSettings,
   type BasicCustomizationOptionSettings,
   type SpringCrossStepCustomizationSettings,
+  type NewYearCustomizationSettings,
 } from './themeMetadata';
 
 export {
