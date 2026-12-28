@@ -19,8 +19,8 @@ import {
 
 const WINTER_CROSS_STEP_QR_STYLE = {
   foreground: '#2a0a3b',
-  background: '#fff8ef',
-  accent: '#e84e84',
+  background: '#fffdf5',
+  accent: '#ffe026',
   frame: 'spring',
 };
 
@@ -47,8 +47,8 @@ export const WinterCrossStepPartyDisplay: React.FC<BasePartyDisplayProps> = ({ d
   return (
     <PartyPage
       themeId={data.themeId}
-      style={{
-        backgroundImage: `linear-gradient(135deg, rgb(24 4 41 / 64%), rgb(24 4 41 / 78%)), url(${quotedBackgroundImageUrl})`,
+    style={{
+      backgroundImage: `linear-gradient(135deg, rgb(17 5 35 / 58%), rgb(17 5 35 / 78%)), url(${quotedBackgroundImageUrl})`,
         backgroundPosition: 'center',
         backgroundSize: 'cover',
       }}

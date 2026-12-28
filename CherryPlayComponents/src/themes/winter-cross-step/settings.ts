@@ -2,6 +2,7 @@ import type { ThemeMetadata } from '../themeMetadata';
 
 export const WINTER_CROSS_STEP_BACKGROUND_IMAGE = '/images/winter-cross-step-background.png';
 export const WINTER_CROSS_STEP_EMBLEM_IMAGE = '/images/winter-cross-step-emblem.png';
+export const WINTER_CROSS_STEP_TITLE_IMAGE = '/images/winter-cross-step-title.png';
 
 const resolveImageSource = (
   source: string,

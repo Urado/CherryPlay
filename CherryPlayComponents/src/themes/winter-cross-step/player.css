@@ -4,7 +4,7 @@
   box-sizing: border-box;
   padding: 22px;
   border-radius: 16px;
-  background: linear-gradient(120deg, rgba(80, 29, 103, 0.96), rgba(40, 16, 60, 0.96));
+  background: linear-gradient(120deg, rgba(53, 18, 83, 0.97), rgba(27, 8, 48, 0.97));
 }
 
 [data-theme='winter-cross-step'] .party-current-track-info {
@@ -24,7 +24,7 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  color: #fff6ec;
+  color: #fffdf5;
   font-size: clamp(19px, 3vw, 26px);
   font-style: normal;
   font-weight: 700;
@@ -38,14 +38,14 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 14px;
-  color: #f2cbe0;
+  color: #ff7a62;
   font-size: 13px;
   flex-wrap: wrap;
 }
 
 [data-theme='winter-cross-step'] .party-current-track-time {
   margin-left: auto;
-  color: #f2cbe0;
+  color: #ff7a62;
   font-style: normal;
 }
 
@@ -53,20 +53,20 @@
   width: 100%;
   height: 6px;
   overflow: hidden;
-  border: 1px solid rgba(246, 191, 210, 0.38);
+  border: 1px solid rgba(255, 224, 38, 0.38);
   border-radius: 6px;
   background: rgba(27, 9, 43, 0.82);
 }
 
 [data-theme='winter-cross-step'] .party-current-track-progress-bar {
   height: 100%;
-  background: linear-gradient(90deg, #dd47a3, #ff876f);
+  background: linear-gradient(90deg, #ffe026, #ff7a62);
   transition: width 0.3s ease;
 }
 
 [data-theme='winter-cross-step'] .party-current-track-status {
   color: #371143;
-  background: #ffc778;
+  background: #ffe026;
 }
 
 @media (max-width: 480px) {

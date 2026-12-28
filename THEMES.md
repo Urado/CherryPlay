@@ -1,6 +1,6 @@
 # Документация по PartyTheme (темы вечеринок) CherryPlay
 
-Basic, Cyberpunk, Sakura, Art Deco и Winter Cross Step собирают страницу в `index.tsx` своего каталога. Сборка использует общие блоки `PartyPage`, `PartyContent`, `PartyPlayer` и `PartyPlaylist`; тема может предоставить собственную шапку. Каждая тема экспортирует конфигурацию с компонентами, редактором и оформлением QR-кода. Реестр выбирает эту конфигурацию. Приложение передаёт `showPlayer` внутри `PartyDisplayData`. При отсутствии поля плеер показывается. Стили простых тем изолированы в их каталогах. Общий хук применяет преобразование настроек, предоставленное конкретной темой. Расчёт QR-цветов Basic находится в `basic/qrStyle.ts`. Spring Cross Step использует собственную реализацию страницы и регистрируется через `createPartyTheme` непосредственно в реестре.
+Basic, Cyberpunk, Sakura, Art Deco, Winter Cross Step и Crosstinental Waltz Airways собирают страницу в `index.tsx` своего каталога. Сборка использует общие блоки `PartyPage`, `PartyContent`, `PartyPlayer` и `PartyPlaylist`; тема может предоставить собственную шапку. Каждая тема экспортирует конфигурацию с компонентами, редактором и оформлением QR-кода. Реестр выбирает эту конфигурацию. Приложение передаёт `showPlayer` внутри `PartyDisplayData`. При отсутствии поля плеер показывается. Стили простых тем изолированы в их каталогах. Общий хук применяет преобразование настроек, предоставленное конкретной темой. Расчёт QR-цветов Basic находится в `basic/qrStyle.ts`. Spring Cross Step использует собственную реализацию страницы и регистрируется через `createPartyTheme` непосредственно в реестре.
 
 Единая документация по системе PartyTheme для всех проектов CherryPlay.
 
@@ -156,11 +156,15 @@ PartyTheme: светлая весенняя палитра, зелёные ак�
 
 ### 6. Юбилейный зимний фестиваль кросс-степа (`winter-cross-step`)
 
-Тема фестиваля с тёмно-фиолетовой палитрой, диагональными пурпурными и коралловыми акцентами. Шапка показывает изображение эмблемы и текстовые название и подзаголовок; фон страницы затемнён поверх изображения, а плейлист и плеер остаются на контрастных карточках.
+Тема фестиваля с тёмно-фиолетовой палитрой, диагональными пурпурными и коралловыми акцентами. Фон страницы затемнён поверх фиксированного изображения, а плейлист и плеер остаются на контрастных скруглённых карточках. В шапке фиксированные изображения эмблемы и надписи заменяют видимое название вечеринки; переданный `partyName` остаётся заголовком `h1` для скринридеров. Подзаголовок берётся из `PartyDisplayData.subtitle` и показывается отдельной строкой.
 
-Фон и эмблема заданы в теме и входят в сборки веб-приложения и CherryPlayList. Эмблема используется в шапке и QR-коде. Если изображение QR не загрузилось или не прошло обработку, QR-компонент повторно рендерит код без логотипа.
+Тема использует `/images/winter-cross-step-background.png`, `/images/winter-cross-step-emblem.png` и `/images/winter-cross-step-title.png`. Файлы входят в сборки CherryPlayWeb и CherryPlayList. Эмблема также используется в QR-коде. Если изображение QR не загрузилось или не прошло обработку, QR-компонент повторно рендерит код без логотипа.
 
-Тема зарегистрирована как приватная и включена в отдельный пакет `winter-cross-step`, который не выдаётся автоматически. Администратор может выдать пакет конкретному организатору через существующую систему entitlement. Организаторы без доступа не видят тему в каталоге.
+### 7. Crosstinental Waltz Airways (`crosstinental-waltz-airways`)
+
+Лаконичная адаптация Art Deco для тематической вечеринки: основной цвет `#845fa1`, белые текст и акценты, золотые рамки `#e5ca93`. В шапке фиксированный широкий логотип `/images/crosstinental-waltz-airways-logo.png` заменяет видимое название; переданный `partyName` остаётся заголовком `h1` для скринридеров. Подзаголовок из `PartyDisplayData.subtitle` показывается отдельной строкой. В QR-коде используется отдельное квадратное изображение глобуса `/images/crosstinental-waltz-airways-globe.png`. Оба изображения входят в сборки CherryPlayWeb и CherryPlayList. Общая геометрия и оформление плейлиста основаны на Art Deco.
+
+Обе темы приватные и входят в пакет с кодом `winter-cross-step`. Пакет не выдаётся автоматически; администратор может предоставить его организатору через существующую систему entitlement. Без доступа обе темы скрыты из каталога.
 
 ## Идентификаторы PartyTheme (PartyThemeId)
 
@@ -175,7 +179,8 @@ type PartyThemeId =
   | "art-deco"
   | "basic"
   | "spring-cross-step"
-  | "winter-cross-step";
+  | "winter-cross-step"
+  | "crosstinental-waltz-airways";
 
 const DEFAULT_PARTY_THEME_ID: PartyThemeId = "basic";
 ```
@@ -184,7 +189,7 @@ const DEFAULT_PARTY_THEME_ID: PartyThemeId = "basic";
 
 Enum `PartyThemeId` определён в `CherryPlayServer/Core/Enums/PartyThemeId.cs`:
 
-- `Cyberpunk`, `Sakura`, `ArtDeco`, `Basic`, `SpringCrossStep`, `WinterCrossStep`
+- `Cyberpunk`, `Sakura`, `ArtDeco`, `Basic`, `SpringCrossStep`, `WinterCrossStep`, `CrosstinentalWaltzAirways`
 - Автоматическая JSON сериализация в строки
 
 Продуктовый дефолт сервера — `PartyThemeDefaults.Id` (`PartyThemeId.Basic` / `"basic"`) в `CherryPlayServer/Core/Enums/PartyThemeDefaults.cs`. Это зеркало клиентского `DEFAULT_PARTY_THEME_ID` из `@cherryplay/components`. Используется в инициализаторах `Party` / `CreatePartyDto`, в `ParsePartyThemeIdOrDefault` и как смысловой fallback неизвестных значений в `ToStringValue` (строка `"basic"` при текущем `Id = Basic`).
@@ -237,7 +242,11 @@ PartyTheme не поддерживает настройки кастомизац
 
 ### Юбилейный зимний фестиваль кросс-степа (`winter-cross-step`)
 
-PartyTheme не поддерживает настройки кастомизации (редактор темы возвращает `null`). Для фона используется `/images/winter-cross-step-background.png`, для шапки и QR-кода — `/images/winter-cross-step-emblem.png`. Сохранённые ранее ссылки в настройках игнорируются.
+PartyTheme не поддерживает настройки кастомизации (редактор темы возвращает `null`). Для фона, эмблемы и фиксированной надписи используются `/images/winter-cross-step-background.png`, `/images/winter-cross-step-emblem.png` и `/images/winter-cross-step-title.png`. Эмблема используется в шапке и QR-коде; изображения надписи и эмблемы скрыты от скринридеров, а доступный `h1` получает название вечеринки. Динамический подзаголовок показывается отдельно.
+
+### Crosstinental Waltz Airways (`crosstinental-waltz-airways`)
+
+PartyTheme не поддерживает настройки кастомизации (редактор темы возвращает `null`). Фиксированный широкий логотип `/images/crosstinental-waltz-airways-logo.png` используется в шапке; для QR-кода используется отдельное квадратное изображение глобуса `/images/crosstinental-waltz-airways-globe.png`. Доступный `h1` получает название вечеринки, а динамический подзаголовок показывается отдельно. Лаконичное оформление основано на Art Deco: основной цвет `#845fa1`, белые текст и акценты, золотые рамки `#e5ca93`.
 
 ## Использование в проектах
 
@@ -271,6 +280,7 @@ import "@cherryplay/components/themes/index.css";
   - остальные пакеты требуют активный entitlement у организатора.
 - `visibility=public` + нет доступа -> тема возвращается в `visibleLockedThemes` и показывается в UI с замком/CTA.
 - `visibility=private` + нет доступа -> тема скрывается из UI полностью.
+- Winter Cross Step и Crosstinental Waltz Airways доступны через общий приватный пакет `winter-cross-step`.
 - Если `isVisible=false`, тема запрещена для использования (`theme_not_visible`) и не возвращается в summary.
 
 ## API и типы данных
@@ -295,7 +305,7 @@ interface ThemeCustomizationEditorProps {
 
 Тип `PartyThemeId` и интерфейс `ThemeCustomizationEditorProps` объявлены в `themes/partyThemeTypes.ts` и реэкспортируются из `themes/index.ts`, чтобы редакторы тем не тянули barrel `index.ts` только ради типов (избегаем лишних циклов зависимостей).
 
-Для `basic` доступны настройки палитры. Cyberpunk, Sakura, Art Deco, Spring Cross Step и Winter Cross Step не поддерживают настройки кастомизации.
+Для `basic` доступны настройки палитры. Cyberpunk, Sakura, Art Deco, Spring Cross Step, Winter Cross Step и Crosstinental Waltz Airways не поддерживают настройки кастомизации.
 
 ### Метаданные опций (`themeMetadata.ts`)
 

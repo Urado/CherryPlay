@@ -5,6 +5,7 @@ import type { PartyDisplayData } from '../types';
 
 import { ArtDecoTheme } from './art-deco';
 import { BasicTheme } from './basic';
+import { CrosstinentalWaltzAirwaysTheme } from './crosstinental-waltz-airways';
 import { CyberpunkTheme } from './cyberpunk';
 import {
   DEFAULT_PARTY_THEME_ID,
@@ -117,6 +118,7 @@ export const PARTY_THEME_REGISTRY: PartyThemeRegistry = {
     },
   }),
   'winter-cross-step': WinterCrossStepTheme,
+  'crosstinental-waltz-airways': CrosstinentalWaltzAirwaysTheme,
 };
 
 export const partyThemes: PartyTheme[] = Object.values(PARTY_THEME_REGISTRY);
@@ -157,6 +159,7 @@ export {
   type BasicCustomizationOptionSettings,
   type SpringCrossStepCustomizationSettings,
   type WinterCrossStepCustomizationSettings,
+  type CrosstinentalWaltzAirwaysCustomizationSettings,
 } from './themeMetadata';
 
 export {

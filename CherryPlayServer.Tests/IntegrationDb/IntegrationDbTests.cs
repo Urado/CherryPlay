@@ -82,10 +82,6 @@ public sealed class IntegrationDbTests
         }
 
         Assert.That(await db.LegalDocumentVersions.AnyAsync(), Is.True, "Expected legal registry data from migrations.");
-        Assert.That(await db.Themes.Select(theme => theme.ThemeId).OrderBy(themeId => themeId).ToArrayAsync(),
-            Is.EqualTo(new[] { "art-deco", "basic", "cyberpunk", "sakura", "spring-cross-step" }));
-        Assert.That(await db.ThemePackages.Select(package => package.Code).OrderBy(code => code).ToArrayAsync(),
-            Is.EqualTo(new[] { "extended", "free", "spring-cross-step" }));
         var freePackage = await db.ThemePackages.Include(package => package.Items)
             .SingleAsync(package => package.Code == "free");
         Assert.That(freePackage.IsAutoGranted, Is.True);

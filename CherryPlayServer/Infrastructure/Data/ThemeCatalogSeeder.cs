@@ -21,6 +21,7 @@ public sealed class ThemeCatalogSeeder(
             ["art-deco"] = "Art Deco",
             ["spring-cross-step"] = "Весенний кросс-степ",
             ["winter-cross-step"] = "Юбилейный зимний фестиваль кросс-степа",
+            ["crosstinental-waltz-airways"] = "Crosstinental Waltz Airways",
         };
         var missingThemes = themeMap
             .Where(x => existingThemes.All(theme => theme.ThemeId != x.Key))
@@ -28,7 +29,9 @@ public sealed class ThemeCatalogSeeder(
             {
                 ThemeId = x.Key,
                 DisplayName = x.Value,
-                Visibility = x.Key == "winter-cross-step" ? ThemeVisibility.Private : ThemeVisibility.Public
+                Visibility = x.Key is "winter-cross-step" or "crosstinental-waltz-airways"
+                    ? ThemeVisibility.Private
+                    : ThemeVisibility.Public
             })
             .ToArray();
         if (missingThemes.Length > 0)
@@ -36,11 +39,14 @@ public sealed class ThemeCatalogSeeder(
             await themeRepository.AddRangeAsync(missingThemes);
         }
 
-        var existingWinterTheme = existingThemes.FirstOrDefault(theme => theme.ThemeId == "winter-cross-step");
-        if (existingWinterTheme is not null && existingWinterTheme.Visibility != ThemeVisibility.Private)
+        foreach (var themeId in new[] { "winter-cross-step", "crosstinental-waltz-airways" })
         {
-            existingWinterTheme.Visibility = ThemeVisibility.Private;
-            await themeRepository.UpdateAsync(existingWinterTheme);
+            var existingPrivateTheme = existingThemes.FirstOrDefault(theme => theme.ThemeId == themeId);
+            if (existingPrivateTheme is not null && existingPrivateTheme.Visibility != ThemeVisibility.Private)
+            {
+                existingPrivateTheme.Visibility = ThemeVisibility.Private;
+                await themeRepository.UpdateAsync(existingPrivateTheme);
+            }
         }
 
         await EnsurePackageAsync(existingPackages, new ThemePackage
@@ -70,10 +76,10 @@ public sealed class ThemeCatalogSeeder(
         await EnsurePackageAsync(existingPackages, new ThemePackage
         {
             Code = "winter-cross-step",
-            Name = "Юбилейный зимний фестиваль кросс-степа",
+            Name = "Зимний фестиваль кросс-степа и Crosstinental Waltz Airways",
             IsAutoGranted = false,
             IsActive = true,
-            ThemeIds = ["winter-cross-step"]
+            ThemeIds = ["winter-cross-step", "crosstinental-waltz-airways"]
         });
     }
 

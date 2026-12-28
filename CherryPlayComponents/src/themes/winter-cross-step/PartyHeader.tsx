@@ -1,12 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
+import { PartySessionIndicator } from '../../components/PartySessionIndicator/PartySessionIndicator';
 import type { PartyDisplayData } from '../../types';
-import { PartyHeaderWithIcon } from '../sharedThemeComponents/PartyHeaderWithIcon';
 
 import {
-  getWinterCrossStepHeaderImageFallback,
   resolveWinterCrossStepImage,
-  WINTER_CROSS_STEP_EMBLEM_IMAGE,
+  WINTER_CROSS_STEP_TITLE_IMAGE,
 } from './settings';
 
 interface WinterCrossStepPartyHeaderProps {
@@ -18,32 +17,25 @@ export const WinterCrossStepPartyHeader: React.FC<WinterCrossStepPartyHeaderProp
   data,
   imageUrl,
 }) => {
-  const [resolvedImageUrl, setResolvedImageUrl] = useState(imageUrl);
-  const fallbackImageUrl = resolveWinterCrossStepImage(
-    WINTER_CROSS_STEP_EMBLEM_IMAGE,
-    WINTER_CROSS_STEP_EMBLEM_IMAGE,
+  const titleImageUrl = resolveWinterCrossStepImage(
+    WINTER_CROSS_STEP_TITLE_IMAGE,
+    WINTER_CROSS_STEP_TITLE_IMAGE,
   );
 
-  useEffect(() => setResolvedImageUrl(imageUrl), [imageUrl]);
-
   return (
-    <PartyHeaderWithIcon
-      data={data}
-      icon={
+    <header className="party-display-header winter-cross-step-header">
+      <h1 className="winter-cross-step-visually-hidden">{data.partyName}</h1>
+      <img className="winter-cross-step-header-emblem" src={imageUrl} alt="" aria-hidden="true" />
+      <div className="winter-cross-step-header-copy">
         <img
-          className={`winter-cross-step-header-image${resolvedImageUrl === fallbackImageUrl ? ' winter-cross-step-header-image--emblem' : ''}`}
-          src={resolvedImageUrl}
+          className="winter-cross-step-header-title"
+          src={titleImageUrl}
           alt=""
           aria-hidden="true"
-          onError={() => {
-            const nextImageUrl = getWinterCrossStepHeaderImageFallback(
-              resolvedImageUrl,
-              fallbackImageUrl,
-            );
-            if (nextImageUrl) setResolvedImageUrl(nextImageUrl);
-          }}
         />
-      }
-    />
+        {data.subtitle && <p className="party-display-subtitle">{data.subtitle}</p>}
+        <PartySessionIndicator status={data.viewerStatus} />
+      </div>
+    </header>
   );
 };

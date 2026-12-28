@@ -4,7 +4,8 @@ export type PartyThemeId =
   | 'art-deco'
   | 'basic'
   | 'spring-cross-step'
-  | 'winter-cross-step';
+  | 'winter-cross-step'
+  | 'crosstinental-waltz-airways';
 
 export const DEFAULT_PARTY_THEME_ID: PartyThemeId = 'basic';
 
