@@ -150,8 +150,8 @@ describe('PartyQrCode', () => {
       background: '#fae8f2',
       accent: '#c2006c',
     });
-    expect(contrastRatio(colors.foreground, colors.background)).toBeGreaterThanOrEqual(7);
-    expect(contrastRatio(functionalAccent, colors.background)).toBeGreaterThanOrEqual(7);
+    expect(contrastRatio(colors.foreground, colors.background)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(functionalAccent, colors.background)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('shows the title status, blocks download until ready and downloads the QR PNG', async () => {

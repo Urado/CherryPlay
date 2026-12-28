@@ -37,9 +37,9 @@ const CROSSTINENTAL_WALTZ_AIRWAYS_COLORS = {
 };
 
 const CROSSTINENTAL_WALTZ_AIRWAYS_QR_STYLE = {
-  foreground: '#845fa1',
-  background: '#ffffff',
-  accent: '#e5ca93',
+  foreground: '#f8f2ff',
+  background: '#845fa1',
+  accent: '#fff4d6',
   frame: 'deco',
 };
 
@@ -52,6 +52,9 @@ const CrosstinentalWaltzAirwaysQrDisplay: React.FC<PartyQrDisplayProps> = ({
     title={title}
     style={CROSSTINENTAL_WALTZ_AIRWAYS_QR_STYLE}
     logoSrc={CROSSTINENTAL_WALTZ_AIRWAYS_GLOBE_ASSET_URL}
+    logoSize={0.3}
+    titleImageSrc={CROSSTINENTAL_WALTZ_AIRWAYS_LOGO_ASSET_URL}
+    removeWhiteMatte
   />
 );
 

@@ -10,6 +10,7 @@ export * from './components/Auth';
 export * from './components/UI';
 export * from './types';
 export * from './themes';
+export { WINTER_CROSS_STEP_BACKGROUND_ASSET_URL } from './themes/winter-cross-step/settings';
 export * from './constants/legalDocuments';
 export * from './constants/oauthPendingConsents';
 export * from './core/hooks/usePartyThemeVars';

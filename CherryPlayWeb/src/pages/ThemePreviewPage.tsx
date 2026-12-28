@@ -5,6 +5,7 @@ import { useParams } from 'react-router-dom';
 const demoData: Omit<PartyDisplayData, 'themeId'> = {
   partyId: 'demo',
   partyName: 'Демонстрационная вечеринка',
+  subtitle: 'Вечер музыки и хорошего настроения',
   playlist: {
     items: [
       {

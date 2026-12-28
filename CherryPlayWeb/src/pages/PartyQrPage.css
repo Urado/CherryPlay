@@ -81,6 +81,14 @@
   font-size: clamp(1.25rem, 4vw, 2rem);
 }
 
+.party-qr-code-title-image {
+  display: block;
+  width: min(100%, 28rem);
+  max-height: 9rem;
+  margin-inline: auto;
+  object-fit: contain;
+}
+
 .party-qr-code-preview {
   position: relative;
   width: 100%;

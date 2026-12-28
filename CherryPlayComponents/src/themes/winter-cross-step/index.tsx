@@ -14,12 +14,13 @@ import { WinterCrossStepPartyHeader } from './PartyHeader';
 import {
   WINTER_CROSS_STEP_BACKGROUND_ASSET_URL,
   WINTER_CROSS_STEP_EMBLEM_ASSET_URL,
+  WINTER_CROSS_STEP_TITLE_ASSET_URL,
 } from './settings';
 
 const WINTER_CROSS_STEP_QR_STYLE = {
-  foreground: '#2a0a3b',
-  background: '#fffdf5',
-  accent: '#ffe026',
+  foreground: '#f8f2ff',
+  background: '#845fa1',
+  accent: '#ffff00',
   frame: 'spring',
 };
 
@@ -29,6 +30,8 @@ const WinterCrossStepQrDisplay: React.FC<PartyQrDisplayProps> = ({ value, title 
     title={title}
     style={WINTER_CROSS_STEP_QR_STYLE}
     logoSrc={WINTER_CROSS_STEP_EMBLEM_ASSET_URL}
+    logoSize={0.3}
+    titleImageSrc={WINTER_CROSS_STEP_TITLE_ASSET_URL}
   />
 );
 
