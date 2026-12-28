@@ -63,7 +63,7 @@ export const getWinterCrossStepHeaderImageFallback = (
 ): string | null => (failedImageUrl === fallbackImageUrl ? null : fallbackImageUrl);
 
 export const WINTER_CROSS_STEP_THEME_METADATA: ThemeMetadata = {
-  id: 'winter-cross-step',
+  id: 'winter-cross-step-10',
   defaultCustomizationSettings: {},
   customizationOptions: [],
 };

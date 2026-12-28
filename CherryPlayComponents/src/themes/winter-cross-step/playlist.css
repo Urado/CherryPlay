@@ -1,4 +1,4 @@
-[data-theme='winter-cross-step'] .party-playlist-view {
+[data-theme='winter-cross-step-10'] .party-playlist-view {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -9,7 +9,7 @@
   font-family: system-ui, 'Segoe UI', sans-serif;
 }
 
-[data-theme='winter-cross-step'] .party-playlist-header {
+[data-theme='winter-cross-step-10'] .party-playlist-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -21,9 +21,9 @@
   background: linear-gradient(90deg, rgba(53, 18, 83, 0.92), rgba(31, 12, 47, 0.98));
 }
 
-[data-theme='winter-cross-step'] .party-playlist-header-title,
-[data-theme='winter-cross-step'] .party-playlist-header-icon,
-[data-theme='winter-cross-step'] .party-playlist-stats {
+[data-theme='winter-cross-step-10'] .party-playlist-header-title,
+[data-theme='winter-cross-step-10'] .party-playlist-header-icon,
+[data-theme='winter-cross-step-10'] .party-playlist-stats {
   display: flex;
   flex-wrap: wrap;
   min-width: 0;
@@ -31,21 +31,21 @@
   gap: 8px;
 }
 
-[data-theme='winter-cross-step'] .party-playlist-header-title {
+[data-theme='winter-cross-step-10'] .party-playlist-header-title {
   min-width: 0;
 }
 
-[data-theme='winter-cross-step'] .party-playlist-header-label {
+[data-theme='winter-cross-step-10'] .party-playlist-header-label {
   color: #fffdf5;
   font-size: 15px;
   font-weight: 800;
 }
 
-[data-theme='winter-cross-step'] .party-playlist-stats {
+[data-theme='winter-cross-step-10'] .party-playlist-stats {
   color: var(--text-secondary);
 }
 
-[data-theme='winter-cross-step'] .party-playlist-items {
+[data-theme='winter-cross-step-10'] .party-playlist-items {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -53,28 +53,28 @@
   -webkit-overflow-scrolling: touch;
 }
 
-[data-theme='winter-cross-step'] .party-playlist-empty {
+[data-theme='winter-cross-step-10'] .party-playlist-empty {
   color: var(--text-secondary);
 }
 
-[data-theme='winter-cross-step'] .party-playlist-item-group-icon {
+[data-theme='winter-cross-step-10'] .party-playlist-item-group-icon {
   color: #ffe026;
 }
 
-[data-theme='winter-cross-step'] .party-playlist-group-items {
+[data-theme='winter-cross-step-10'] .party-playlist-group-items {
   display: flex;
   flex-direction: column;
   margin: 0;
   padding: 0;
 }
 
-[data-theme='winter-cross-step'] .party-playlist-item {
+[data-theme='winter-cross-step-10'] .party-playlist-item {
   display: flex;
   flex-direction: column;
   transition: background-color 0.2s ease;
 }
 
-[data-theme='winter-cross-step'] .party-playlist-item-row {
+[data-theme='winter-cross-step-10'] .party-playlist-item-row {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -82,14 +82,14 @@
   padding: 10px 14px;
 }
 
-[data-theme='winter-cross-step'] .party-playlist-item-state {
+[data-theme='winter-cross-step-10'] .party-playlist-item-state {
   display: flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
 }
 
-[data-theme='winter-cross-step'] .party-playlist-item-circle {
+[data-theme='winter-cross-step-10'] .party-playlist-item-circle {
   display: flex;
   width: 28px;
   height: 28px;
@@ -100,7 +100,7 @@
   font-weight: 600;
 }
 
-[data-theme='winter-cross-step'] .party-playlist-item-info {
+[data-theme='winter-cross-step-10'] .party-playlist-item-info {
   display: flex;
   flex: 1;
   min-width: 0;
@@ -108,15 +108,15 @@
   gap: 2px;
 }
 
-[data-theme='winter-cross-step'] .party-playlist-item-name-wrap,
-[data-theme='winter-cross-step'] .party-playlist-item-main {
+[data-theme='winter-cross-step-10'] .party-playlist-item-name-wrap,
+[data-theme='winter-cross-step-10'] .party-playlist-item-main {
   display: flex;
   min-width: 0;
   align-items: center;
   gap: 8px;
 }
 
-[data-theme='winter-cross-step'] .party-playlist-item-name {
+[data-theme='winter-cross-step-10'] .party-playlist-item-name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -125,8 +125,8 @@
   white-space: nowrap;
 }
 
-[data-theme='winter-cross-step'] .party-playlist-item-artist,
-[data-theme='winter-cross-step'] .party-playlist-item-path {
+[data-theme='winter-cross-step-10'] .party-playlist-item-artist,
+[data-theme='winter-cross-step-10'] .party-playlist-item-path {
   overflow: hidden;
   color: #ff7a62;
   font-size: 12px;
@@ -134,7 +134,7 @@
   white-space: nowrap;
 }
 
-[data-theme='winter-cross-step'] .party-playlist-item-duration {
+[data-theme='winter-cross-step-10'] .party-playlist-item-duration {
   flex-shrink: 0;
   margin-left: auto;
   color: #ff7a62;

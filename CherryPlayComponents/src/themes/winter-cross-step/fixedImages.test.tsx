@@ -17,15 +17,15 @@ describe('winter cross step fixed images', () => {
     const Editor = WinterCrossStepTheme.components.CustomizationEditor!;
     expect(renderToStaticMarkup(<Editor customizationSettings={{}} onCustomizationSettingsChange={() => {}} />)).toBe('');
     expect(WinterCrossStepTheme.customizationOptions).toEqual([]);
-    expect(getThemeMetadata('winter-cross-step').defaultCustomizationSettings).toEqual({});
-    expect(getThemeMetadata('winter-cross-step').customizationOptions).toEqual([]);
+    expect(getThemeMetadata('winter-cross-step-10').defaultCustomizationSettings).toEqual({});
+    expect(getThemeMetadata('winter-cross-step-10').customizationOptions).toEqual([]);
   });
 
   it('ignores saved image URLs for the page and QR code', () => {
     const data = {
       partyId: 'party',
       partyName: 'Party',
-      themeId: 'winter-cross-step',
+      themeId: 'winter-cross-step-10',
       playlist: { items: [], totalDuration: 0, totalTracks: 0 },
       isSessionActive: true,
       viewerStatus: partyViewerStatusFromId('live'),

@@ -1,4 +1,4 @@
-[data-theme='winter-cross-step'] .party-current-track-display {
+[data-theme='winter-cross-step-10'] .party-current-track-display {
   display: block;
   width: 100%;
   box-sizing: border-box;
@@ -7,12 +7,12 @@
   background: linear-gradient(120deg, rgba(53, 18, 83, 0.97), rgba(27, 8, 48, 0.97));
 }
 
-[data-theme='winter-cross-step'] .party-current-track-info {
+[data-theme='winter-cross-step-10'] .party-current-track-info {
   min-width: 0;
   margin-bottom: 12px;
 }
 
-[data-theme='winter-cross-step'] .party-current-track-name-wrapper {
+[data-theme='winter-cross-step-10'] .party-current-track-name-wrapper {
   display: flex;
   min-width: 0;
   align-items: center;
@@ -20,7 +20,7 @@
   margin-bottom: 10px;
 }
 
-[data-theme='winter-cross-step'] .party-current-track-name {
+[data-theme='winter-cross-step-10'] .party-current-track-name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -33,7 +33,7 @@
   white-space: nowrap;
 }
 
-[data-theme='winter-cross-step'] .party-current-track-meta {
+[data-theme='winter-cross-step-10'] .party-current-track-meta {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -43,13 +43,13 @@
   flex-wrap: wrap;
 }
 
-[data-theme='winter-cross-step'] .party-current-track-time {
+[data-theme='winter-cross-step-10'] .party-current-track-time {
   margin-left: auto;
   color: #ff7a62;
   font-style: normal;
 }
 
-[data-theme='winter-cross-step'] .party-current-track-progress {
+[data-theme='winter-cross-step-10'] .party-current-track-progress {
   width: 100%;
   height: 6px;
   overflow: hidden;
@@ -58,23 +58,25 @@
   background: rgba(27, 9, 43, 0.82);
 }
 
-[data-theme='winter-cross-step'] .party-current-track-progress-bar {
+[data-theme='winter-cross-step-10'] .party-current-track-progress-bar {
   height: 100%;
   background: linear-gradient(90deg, #ffe026, #ff7a62);
   transition: width 0.3s ease;
 }
 
-[data-theme='winter-cross-step'] .party-current-track-status {
+[data-theme='winter-cross-step-10'] .party-current-track-status {
+  padding: 4px 12px;
+  border-radius: 8px;
   color: #371143;
   background: #ffe026;
 }
 
 @media (max-width: 480px) {
-  [data-theme='winter-cross-step'] .party-current-track-display {
+  [data-theme='winter-cross-step-10'] .party-current-track-display {
     padding: 18px 14px;
   }
 
-  [data-theme='winter-cross-step'] .party-current-track-meta {
+  [data-theme='winter-cross-step-10'] .party-current-track-meta {
     flex-wrap: wrap;
   }
 }

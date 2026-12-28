@@ -1,4 +1,4 @@
-[data-theme='winter-cross-step'].party-display {
+[data-theme='winter-cross-step-10'].party-display {
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -14,7 +14,7 @@
   background-attachment: fixed;
 }
 
-[data-theme='winter-cross-step'] .party-display-main {
+[data-theme='winter-cross-step-10'] .party-display-main {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -26,13 +26,13 @@
   box-sizing: border-box;
 }
 
-[data-theme='winter-cross-step'] .party-display-header {
+[data-theme='winter-cross-step-10'] .party-display-header {
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-[data-theme='winter-cross-step'] .winter-cross-step-header {
+[data-theme='winter-cross-step-10'] .winter-cross-step-header {
   width: 100%;
   box-sizing: border-box;
   gap: clamp(18px, 4vw, 48px);
@@ -43,7 +43,7 @@
   box-shadow: 0 12px 32px rgba(8, 0, 18, 0.38);
 }
 
-[data-theme='winter-cross-step'] .winter-cross-step-header-emblem {
+[data-theme='winter-cross-step-10'] .winter-cross-step-header-emblem {
   display: block;
   width: clamp(120px, 20vw, 220px);
   height: auto;
@@ -51,7 +51,7 @@
   object-fit: contain;
 }
 
-[data-theme='winter-cross-step'] .winter-cross-step-header-copy {
+[data-theme='winter-cross-step-10'] .winter-cross-step-header-copy {
   display: flex;
   min-width: 0;
   flex: 1;
@@ -60,14 +60,14 @@
   text-align: center;
 }
 
-[data-theme='winter-cross-step'] .winter-cross-step-header-title {
+[data-theme='winter-cross-step-10'] .winter-cross-step-header-title {
   display: block;
   width: min(100%, 720px);
   max-height: 190px;
   object-fit: contain;
 }
 
-[data-theme='winter-cross-step'] .winter-cross-step-header-copy .party-display-subtitle {
+[data-theme='winter-cross-step-10'] .winter-cross-step-header-copy .party-display-subtitle {
   margin: 8px 0 0;
   color: #ffe026;
   font-size: clamp(15px, 2.5vw, 21px);
@@ -75,12 +75,12 @@
   text-shadow: 0 2px 8px rgba(20, 2, 33, 0.6);
 }
 
-[data-theme='winter-cross-step'] .winter-cross-step-header-copy .party-display-session-indicator {
+[data-theme='winter-cross-step-10'] .winter-cross-step-header-copy .party-display-session-indicator {
   margin-top: 12px;
 }
 
-[data-theme='winter-cross-step'] .party-current-track-prev,
-[data-theme='winter-cross-step'] .party-current-track-next {
+[data-theme='winter-cross-step-10'] .party-current-track-prev,
+[data-theme='winter-cross-step-10'] .party-current-track-next {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -88,18 +88,18 @@
   text-align: right;
 }
 
-[data-theme='winter-cross-step'] .party-current-track-prev:first-child {
+[data-theme='winter-cross-step-10'] .party-current-track-prev:first-child {
   padding-top: 0;
 }
 
-[data-theme='winter-cross-step'] .party-current-track-adjacent-label {
+[data-theme='winter-cross-step-10'] .party-current-track-adjacent-label {
   display: block;
   margin-bottom: 4px;
   color: #ffe026;
   font-size: 11px;
 }
 
-[data-theme='winter-cross-step'] .party-current-track-adjacent-name-wrapper {
+[data-theme='winter-cross-step-10'] .party-current-track-adjacent-name-wrapper {
   display: flex;
   width: 100%;
   min-width: 0;
@@ -109,7 +109,7 @@
   overflow: hidden;
 }
 
-[data-theme='winter-cross-step'] .party-current-track-adjacent-name {
+[data-theme='winter-cross-step-10'] .party-current-track-adjacent-name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -120,14 +120,14 @@
   white-space: nowrap;
 }
 
-[data-theme='winter-cross-step'] .party-current-track-adjacent-time {
+[data-theme='winter-cross-step-10'] .party-current-track-adjacent-time {
   flex-shrink: 0;
   margin-left: 8px;
   color: #ffe026;
   font-size: 12px;
 }
 
-[data-theme='winter-cross-step'] .party-display-header-text {
+[data-theme='winter-cross-step-10'] .party-display-header-text {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -135,7 +135,7 @@
   text-align: left;
 }
 
-[data-theme='winter-cross-step'] .party-display-header-with-icon {
+[data-theme='winter-cross-step-10'] .party-display-header-with-icon {
   width: 100%;
   box-sizing: border-box;
   gap: clamp(16px, 3vw, 32px);
@@ -151,7 +151,7 @@
   box-shadow: 0 12px 32px rgba(8, 0, 18, 0.38);
 }
 
-[data-theme='winter-cross-step'] .winter-cross-step-header-image {
+[data-theme='winter-cross-step-10'] .winter-cross-step-header-image {
   display: block;
   width: auto;
   height: auto;
@@ -165,13 +165,13 @@
     0 0 24px rgba(255, 122, 98, 0.28);
 }
 
-[data-theme='winter-cross-step'] .winter-cross-step-header-image--emblem {
+[data-theme='winter-cross-step-10'] .winter-cross-step-header-image--emblem {
   width: clamp(76px, 13vw, 132px);
   height: clamp(76px, 13vw, 132px);
   border-radius: 50%;
 }
 
-[data-theme='winter-cross-step'] .party-display-title {
+[data-theme='winter-cross-step-10'] .party-display-title {
   max-width: 100%;
   margin: 5px 0 0;
   font-size: clamp(24px, 4vw, 40px);
@@ -179,12 +179,12 @@
   overflow-wrap: anywhere;
 }
 
-[data-theme='winter-cross-step'] .party-display-subtitle {
+[data-theme='winter-cross-step-10'] .party-display-subtitle {
   margin-top: 8px;
   font-size: clamp(14px, 2vw, 18px);
 }
 
-[data-theme='winter-cross-step'] .party-display-container {
+[data-theme='winter-cross-step-10'] .party-display-container {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -194,8 +194,8 @@
   min-width: 0;
 }
 
-[data-theme='winter-cross-step'] .party-display-player,
-[data-theme='winter-cross-step'] .party-display-playlist-wrapper {
+[data-theme='winter-cross-step-10'] .party-display-player,
+[data-theme='winter-cross-step-10'] .party-display-playlist-wrapper {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
@@ -203,18 +203,18 @@
   overflow: hidden;
 }
 
-[data-theme='winter-cross-step'] .party-display-player {
+[data-theme='winter-cross-step-10'] .party-display-player {
   flex-shrink: 0;
 }
 
-[data-theme='winter-cross-step'] .party-display-playlist-wrapper {
+[data-theme='winter-cross-step-10'] .party-display-playlist-wrapper {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
 }
 
-[data-theme='winter-cross-step'] .party-display-playlist {
+[data-theme='winter-cross-step-10'] .party-display-playlist {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -222,14 +222,14 @@
   overflow: hidden;
 }
 
-[data-theme='winter-cross-step'] .party-display-session-indicator {
+[data-theme='winter-cross-step-10'] .party-display-session-indicator {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-top: 12px;
 }
 
-[data-theme='winter-cross-step'] .party-display-session-dot {
+[data-theme='winter-cross-step-10'] .party-display-session-dot {
   width: 8px;
   height: 8px;
   flex-shrink: 0;
@@ -237,7 +237,7 @@
   background: #ffe026;
 }
 
-[data-theme='winter-cross-step'] .party-display-session-label {
+[data-theme='winter-cross-step-10'] .party-display-session-label {
   color: #fffdf5;
   font-size: 12px;
   letter-spacing: 0.05em;
@@ -245,55 +245,55 @@
 }
 
 @media (max-width: 560px) {
-  [data-theme='winter-cross-step'] .winter-cross-step-header {
+  [data-theme='winter-cross-step-10'] .winter-cross-step-header {
     flex-direction: column;
     gap: 12px;
     padding: 14px;
   }
 
-  [data-theme='winter-cross-step'] .winter-cross-step-header-emblem {
+  [data-theme='winter-cross-step-10'] .winter-cross-step-header-emblem {
     width: clamp(100px, 25vw, 150px);
   }
 
-  [data-theme='winter-cross-step'] .winter-cross-step-header-title {
+  [data-theme='winter-cross-step-10'] .winter-cross-step-header-title {
     max-height: 128px;
   }
 
-  [data-theme='winter-cross-step'] .party-display-header-with-icon {
+  [data-theme='winter-cross-step-10'] .party-display-header-with-icon {
     flex-direction: column;
     gap: 12px;
     padding: 16px;
     text-align: center;
   }
 
-  [data-theme='winter-cross-step'] .winter-cross-step-header-image {
+  [data-theme='winter-cross-step-10'] .winter-cross-step-header-image {
     max-width: 100%;
     max-height: clamp(82px, 30vw, 150px);
   }
 
-  [data-theme='winter-cross-step'] .winter-cross-step-header-image--emblem {
+  [data-theme='winter-cross-step-10'] .winter-cross-step-header-image--emblem {
     width: 82px;
     height: 82px;
   }
 
-  [data-theme='winter-cross-step'] .party-display-header-text {
+  [data-theme='winter-cross-step-10'] .party-display-header-text {
     align-items: center;
     text-align: center;
   }
 
-  [data-theme='winter-cross-step'] .party-display-main {
+  [data-theme='winter-cross-step-10'] .party-display-main {
     padding-right: 12px;
     padding-left: 12px;
   }
 
-  [data-theme='winter-cross-step'] .party-current-track-prev,
-  [data-theme='winter-cross-step'] .party-current-track-next {
+  [data-theme='winter-cross-step-10'] .party-current-track-prev,
+  [data-theme='winter-cross-step-10'] .party-current-track-next {
     width: 100%;
     min-width: 0;
     box-sizing: border-box;
   }
 
-  [data-theme='winter-cross-step'] .party-display-title {
+  [data-theme='winter-cross-step-10'] .party-display-title {
     font-size: clamp(22px, 7vw, 30px);
   }
 }

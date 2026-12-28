@@ -20,7 +20,7 @@ public enum PartyThemeId
     [JsonStringEnumMemberName("spring-cross-step")]
     SpringCrossStep,
 
-    [JsonStringEnumMemberName("winter-cross-step")]
+    [JsonStringEnumMemberName("winter-cross-step-10")]
     WinterCrossStep,
 
     [JsonStringEnumMemberName("crosstinental-waltz-airways")]

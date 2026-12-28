@@ -117,7 +117,7 @@ export const PARTY_THEME_REGISTRY: PartyThemeRegistry = {
       CustomizationEditor: SpringCrossStepThemeCustomizationEditor,
     },
   }),
-  'winter-cross-step': WinterCrossStepTheme,
+  'winter-cross-step-10': WinterCrossStepTheme,
   'crosstinental-waltz-airways': CrosstinentalWaltzAirwaysTheme,
 };
 

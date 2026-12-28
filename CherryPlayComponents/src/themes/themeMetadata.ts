@@ -58,7 +58,7 @@ export type ThemeCustomizationSettingsMap = {
   'art-deco': ArtDecoCustomizationSettings;
   basic: BasicCustomizationSettings;
   'spring-cross-step': SpringCrossStepCustomizationSettings;
-  'winter-cross-step': WinterCrossStepCustomizationSettings;
+  'winter-cross-step-10': WinterCrossStepCustomizationSettings;
   'crosstinental-waltz-airways': CrosstinentalWaltzAirwaysCustomizationSettings;
 };
 
@@ -75,7 +75,7 @@ export const THEME_METADATA: Record<PartyThemeId, ThemeMetadata> = {
     defaultCustomizationSettings: {},
     customizationOptions: [],
   },
-  'winter-cross-step': WINTER_CROSS_STEP_THEME_METADATA,
+  'winter-cross-step-10': WINTER_CROSS_STEP_THEME_METADATA,
   'crosstinental-waltz-airways': CROSSTINENTAL_WALTZ_AIRWAYS_THEME_METADATA,
 };
 

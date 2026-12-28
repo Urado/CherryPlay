@@ -56,7 +56,7 @@ export const WinterCrossStepPartyDisplay: React.FC<BasePartyDisplayProps> = ({ d
 };
 
 export const WinterCrossStepTheme: PartyTheme = {
-  id: 'winter-cross-step',
+  id: 'winter-cross-step-10',
   name: 'Зимний фестиваль кросс-степа',
   description: 'Фиолетовая праздничная тема юбилейного зимнего фестиваля кросс-степ вальса.',
   cssPath: './winter-cross-step/index.css',

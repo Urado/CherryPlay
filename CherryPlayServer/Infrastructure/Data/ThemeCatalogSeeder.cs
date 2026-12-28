@@ -20,7 +20,7 @@ public sealed class ThemeCatalogSeeder(
             ["sakura"] = "Sakura",
             ["art-deco"] = "Art Deco",
             ["spring-cross-step"] = "Весенний кросс-степ",
-            ["winter-cross-step"] = "Юбилейный зимний фестиваль кросс-степа",
+            ["winter-cross-step-10"] = "Юбилейный зимний фестиваль кросс-степа",
             ["crosstinental-waltz-airways"] = "Crosstinental Waltz Airways",
         };
         var missingThemes = themeMap
@@ -29,7 +29,7 @@ public sealed class ThemeCatalogSeeder(
             {
                 ThemeId = x.Key,
                 DisplayName = x.Value,
-                Visibility = x.Key is "winter-cross-step" or "crosstinental-waltz-airways"
+                Visibility = x.Key is "winter-cross-step-10" or "crosstinental-waltz-airways"
                     ? ThemeVisibility.Private
                     : ThemeVisibility.Public
             })
@@ -39,7 +39,7 @@ public sealed class ThemeCatalogSeeder(
             await themeRepository.AddRangeAsync(missingThemes);
         }
 
-        foreach (var themeId in new[] { "winter-cross-step", "crosstinental-waltz-airways" })
+        foreach (var themeId in new[] { "winter-cross-step-10", "crosstinental-waltz-airways" })
         {
             var existingPrivateTheme = existingThemes.FirstOrDefault(theme => theme.ThemeId == themeId);
             if (existingPrivateTheme is not null && existingPrivateTheme.Visibility != ThemeVisibility.Private)
@@ -75,11 +75,11 @@ public sealed class ThemeCatalogSeeder(
         });
         await EnsurePackageAsync(existingPackages, new ThemePackage
         {
-            Code = "winter-cross-step",
+            Code = "winter-cross-step-10",
             Name = "Зимний фестиваль кросс-степа и Crosstinental Waltz Airways",
             IsAutoGranted = false,
             IsActive = true,
-            ThemeIds = ["winter-cross-step", "crosstinental-waltz-airways"]
+            ThemeIds = ["winter-cross-step-10", "crosstinental-waltz-airways"]
         });
     }
 

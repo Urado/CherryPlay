@@ -51,7 +51,7 @@ public class PartyThemePersistenceRoundTripTests
     [TestCase(PartyThemeId.ArtDeco, "art-deco")]
     [TestCase(PartyThemeId.Basic, "basic")]
     [TestCase(PartyThemeId.SpringCrossStep, "spring-cross-step")]
-    [TestCase(PartyThemeId.WinterCrossStep, "winter-cross-step")]
+    [TestCase(PartyThemeId.WinterCrossStep, "winter-cross-step-10")]
     public void PartyThemeIdentifierRoundTripsThroughJsonAndEfMapping(PartyThemeId themeId, string themeValue)
     {
         var json = JsonSerializer.Serialize(themeId);
