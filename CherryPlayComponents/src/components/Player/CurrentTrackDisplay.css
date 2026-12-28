@@ -1,11 +1,11 @@
-.party-current-track-display {
+[data-theme='spring-cross-step'] .party-current-track-display {
   padding: 24px;
   border-radius: 8px;
   background: var(--bg-secondary, #f5f5f5);
 }
 
-.party-current-track-prev,
-.party-current-track-next {
+[data-theme='spring-cross-step'] .party-current-track-prev,
+[data-theme='spring-cross-step'] .party-current-track-next {
   padding-top: 16px;
   display: flex;
   flex-direction: column;
@@ -13,18 +13,18 @@
   text-align: right;
 }
 
-.party-current-track-prev:first-child {
+[data-theme='spring-cross-step'] .party-current-track-prev:first-child {
   padding-top: 0;
 }
 
-.party-current-track-adjacent-label {
+[data-theme='spring-cross-step'] .party-current-track-adjacent-label {
   font-size: 11px;
   color: var(--text-tertiary, #999);
   display: block;
   margin-bottom: 4px;
 }
 
-.party-current-track-adjacent-name-wrapper {
+[data-theme='spring-cross-step'] .party-current-track-adjacent-name-wrapper {
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -33,7 +33,7 @@
   width: 100%;
 }
 
-.party-current-track-adjacent-name {
+[data-theme='spring-cross-step'] .party-current-track-adjacent-name {
   flex: 1;
   min-width: 0;
   max-width: 100%;
@@ -45,11 +45,11 @@
   text-align: right;
 }
 
-.party-current-track-adjacent-name--inline-ellipsis {
+[data-theme='spring-cross-step'] .party-current-track-adjacent-name--inline-ellipsis {
   text-overflow: clip;
 }
 
-.party-current-track-adjacent-name--expanded {
+[data-theme='spring-cross-step'] .party-current-track-adjacent-name--expanded {
   white-space: normal;
   overflow-wrap: anywhere;
   text-align: right;
@@ -57,14 +57,14 @@
   text-overflow: unset;
 }
 
-.party-current-track-adjacent-time {
+[data-theme='spring-cross-step'] .party-current-track-adjacent-time {
   flex-shrink: 0;
   font-size: 12px;
   color: var(--text-tertiary, #999);
   margin-left: 8px;
 }
 
-.party-current-track-expand-btn {
+[data-theme='spring-cross-step'] .party-current-track-expand-btn {
   flex-shrink: 0;
   padding: 2px 4px;
   min-width: 20px;
@@ -77,27 +77,27 @@
   line-height: 1;
 }
 
-.party-current-track-expand-btn:hover {
+[data-theme='spring-cross-step'] .party-current-track-expand-btn:hover {
   color: var(--text-primary, #000);
   background: var(--bg-hover, #eee);
 }
 
-.party-current-track-current {
+[data-theme='spring-cross-step'] .party-current-track-current {
   margin-top: 8px;
 }
 
-.party-current-track-empty {
+[data-theme='spring-cross-step'] .party-current-track-empty {
   text-align: center;
   color: var(--text-secondary, #666666);
   padding: 32px 16px;
   font-size: 14px;
 }
 
-.party-current-track-info {
+[data-theme='spring-cross-step'] .party-current-track-info {
   margin-bottom: 12px;
 }
 
-.party-current-track-name-wrapper {
+[data-theme='spring-cross-step'] .party-current-track-name-wrapper {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -105,7 +105,7 @@
   margin-bottom: 8px;
 }
 
-.party-current-track-name {
+[data-theme='spring-cross-step'] .party-current-track-name {
   flex: 1;
   min-width: 0;
   font-size: 18px;
@@ -116,18 +116,18 @@
   white-space: nowrap;
 }
 
-.party-current-track-name--inline-ellipsis {
+[data-theme='spring-cross-step'] .party-current-track-name--inline-ellipsis {
   text-overflow: clip;
 }
 
-.party-current-track-name--expanded {
+[data-theme='spring-cross-step'] .party-current-track-name--expanded {
   white-space: normal;
   overflow-wrap: anywhere;
   overflow: visible;
   text-overflow: unset;
 }
 
-.party-current-track-meta {
+[data-theme='spring-cross-step'] .party-current-track-meta {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -135,15 +135,15 @@
   color: var(--text-secondary, #666666);
 }
 
-.party-current-track-status {
+[data-theme='spring-cross-step'] .party-current-track-status {
   font-weight: 500;
 }
 
-.party-current-track-time {
+[data-theme='spring-cross-step'] .party-current-track-time {
   margin-left: auto;
 }
 
-.party-current-track-time-loader {
+[data-theme='spring-cross-step'] .party-current-track-time-loader {
   display: inline-block;
   width: 0.85em;
   height: 0.85em;
@@ -160,7 +160,7 @@
   }
 }
 
-.party-current-track-progress {
+[data-theme='spring-cross-step'] .party-current-track-progress {
   width: 100%;
   height: 6px;
   background: var(--bg-tertiary, #e0e0e0);
@@ -168,7 +168,7 @@
   overflow: hidden;
 }
 
-.party-current-track-progress-bar {
+[data-theme='spring-cross-step'] .party-current-track-progress-bar {
   height: 100%;
   background: var(--accent-primary, #2196f3);
   transition: width 0.3s ease;

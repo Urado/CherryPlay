@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 const readTextFile = (path: URL): string => readFileSync(path, 'utf8');
 const readThemeStyles = (theme: string): string =>
   readTextFile(new URL(`./${theme}/playlist-item.css`, import.meta.url));
+const cyberpunkLayoutStyles = readTextFile(new URL('./cyberpunk/layout.css', import.meta.url));
 const sharedPlaylistStyles = readTextFile(
   new URL('../components/Playlist/PlaylistItem.css', import.meta.url),
 );
@@ -67,6 +68,13 @@ describe('disabled playlist marker theme styles', () => {
       if (theme === 'spring-cross-step' || theme === 'art-deco') {
         const markerRule = getRule(
           styles,
+          `[data-theme='${theme}'] .party-playlist-item-circle[data-state='disabled']`,
+        );
+        expect(markerRule).toContain('background: var(--canceled-track);');
+        expect(markerRule).toContain('color: var(--canceled-track-icon);');
+      } else if (theme === 'cyberpunk') {
+        const markerRule = getRule(
+          cyberpunkLayoutStyles,
           `[data-theme='${theme}'] .party-playlist-item-circle[data-state='disabled']`,
         );
         expect(markerRule).toContain('background: var(--canceled-track);');

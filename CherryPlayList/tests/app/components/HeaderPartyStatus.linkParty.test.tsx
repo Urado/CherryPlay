@@ -1,7 +1,7 @@
-import { HeaderPartyStatus } from '@app/components/HeaderPartyStatus';
 import '@testing-library/jest-dom';
+import { HeaderPartyStatus } from '@app/components/HeaderPartyStatus';
 import { fireEvent, render, screen } from '@testing-library/react';
-import React from 'react';
+
 
 const mockOpenModal = jest.fn();
 const mockAddNotification = jest.fn();

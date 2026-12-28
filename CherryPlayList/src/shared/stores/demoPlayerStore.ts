@@ -1,3 +1,4 @@
+
 import { Track } from '@core/types/track';
 import { WorkspaceId } from '@core/types/workspace';
 import { createWithEqualityFn } from 'zustand/traditional';
@@ -70,6 +71,7 @@ const INITIAL_STATE: Omit<
   | 'setPosition'
   | 'handleEnded'
   | 'handleError'
+  | 'shouldAutoPlayTrack'
   | 'setDisabled'
   | 'setAudioDevice'
 > = {
@@ -338,6 +340,8 @@ export const useDemoPlayerStore = createWithEqualityFn<DemoPlayerState>((set, ge
       set((state) => {
         const next: Pick<DemoPlayerState, 'isDisabled' | 'error' | 'status'> = {
           isDisabled: disabled,
+          error: state.error,
+          status: state.status,
         };
         if (!disabled && isDemoSharedOutputConflictError(state.error)) {
           next.error = null;

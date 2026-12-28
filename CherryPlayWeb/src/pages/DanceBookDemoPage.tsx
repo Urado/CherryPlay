@@ -83,6 +83,7 @@ export const DanceBookDemoPage = () => {
       themeId: 'basic',
       playlist,
       playbackState,
+      showPlayer: false,
       isSessionActive: false,
       viewerStatus: mergePartyViewerStatus({
         serverStatus: 'scheduled',
@@ -103,7 +104,26 @@ export const DanceBookDemoPage = () => {
           <div className="party-view-demo-badge">Локальное демо</div>
         </div>
         <div className="party-view-content">
-          <PartyDisplay data={displayData} showPlayer={false} renderTrackAccessory={(item, isCancelled) => <DanceBookTrackAccessory partyId={DEMO_PARTY_ID} item={item} isCancelled={isCancelled} />} renderPlaylistEnd={<DanceBookPanel partyId={DEMO_PARTY_ID} items={visibleItems} playbackState={playbackState} isSnapshotCurrent />} />
+          <PartyDisplay
+            data={displayData}
+            renderTrackAccessory={(item, isCancelled) => (
+              <DanceBookTrackAccessory
+                partyId={DEMO_PARTY_ID}
+                themeId="basic"
+                item={item}
+                isCancelled={isCancelled}
+              />
+            )}
+            renderPlaylistEnd={
+              <DanceBookPanel
+                partyId={DEMO_PARTY_ID}
+                themeId="basic"
+                items={visibleItems}
+                playbackState={playbackState}
+                isSnapshotCurrent
+              />
+            }
+          />
           <div className="dance-book-demo-controls">
             <p>
               Изолированная демонстрационная программа. Эти действия не меняют реальные вечеринки.

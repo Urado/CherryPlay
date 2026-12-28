@@ -1,11 +1,9 @@
-import {
-  BASE_THEME_COLOR_PALETTES,
-  DEFAULT_BASIC_THEME_CUSTOMIZATION_SETTINGS,
-  getBasicThemePaletteCatalog,
-  normalizeBasicThemePaletteSettings,
-  type BaseThemeColorCustomizationSettings,
-} from './basic/palette';
+import { ART_DECO_THEME_METADATA } from './art-deco/settings';
+import type { BaseThemeColorCustomizationSettings } from './basic/palette';
+import { BASIC_THEME_METADATA } from './basic/settings';
+import { CYBERPUNK_THEME_METADATA } from './cyberpunk/settings';
 import type { PartyThemeId } from './partyThemeTypes';
+import { SAKURA_THEME_METADATA } from './sakura/settings';
 
 export type CustomizationOptionType = 'color' | 'number' | 'text' | 'select';
 
@@ -31,6 +29,9 @@ export interface ThemeMetadata {
   id: PartyThemeId;
   defaultCustomizationSettings: Record<string, unknown>;
   customizationOptions: ThemeCustomizationOption[];
+  resolveCustomizationOptions?: (settings?: Record<string, unknown>) => ThemeCustomizationOption[];
+  resolveCssSettings?: (settings?: Record<string, unknown>) => Record<string, string>;
+  cssSettingKeys?: string[];
 }
 
 export type CyberpunkCustomizationSettings = Record<string, never>;
@@ -56,81 +57,11 @@ export type ThemeCustomizationSettingsMap = {
 export type CustomizationSettings<T extends PartyThemeId = PartyThemeId> =
   ThemeCustomizationSettingsMap[T];
 
-const createBasicThemeCustomizationOptions = (
-  settings?: Partial<Record<string, unknown>>,
-): ThemeCustomizationOption[] => {
-  const normalized = normalizeBasicThemePaletteSettings(settings);
-
-  const catalogSelectOptions = getBasicThemePaletteCatalog(settings).map((palette) => ({
-    value: palette.id,
-    label: palette.label,
-  }));
-  const paletteIdOptions = catalogSelectOptions.some((o) => o.value === 'base')
-    ? catalogSelectOptions
-    : [{ value: 'base', label: BASE_THEME_COLOR_PALETTES.base.nameRu }, ...catalogSelectOptions];
-
-  return [
-    {
-      key: 'paletteId',
-      type: 'select',
-      defaultValue: normalized.paletteId,
-      label: 'Палитра',
-      options: paletteIdOptions,
-    },
-    {
-      key: 'customPalette.accentPrimary',
-      type: 'color',
-      defaultValue: normalized.customPalette.accentPrimary,
-      label: 'Кастом: основной акцент',
-    },
-    {
-      key: 'customPalette.textPrimary',
-      type: 'color',
-      defaultValue: normalized.customPalette.textPrimary,
-      label: 'Кастом: основной текст',
-    },
-    {
-      key: 'customPalette.backgroundPrimary',
-      type: 'color',
-      defaultValue: normalized.customPalette.backgroundPrimary,
-      label: 'Кастом: фон',
-    },
-    {
-      key: 'customPalette.trackAreaBackground',
-      type: 'color',
-      defaultValue: normalized.customPalette.trackAreaBackground,
-      label: 'Кастом: фон списка',
-    },
-    {
-      key: 'customPalette.trackBackground',
-      type: 'color',
-      defaultValue: normalized.customPalette.trackBackground,
-      label: 'Кастом: фон трека',
-    },
-  ];
-};
-
 export const THEME_METADATA: Record<PartyThemeId, ThemeMetadata> = {
-  cyberpunk: {
-    id: 'cyberpunk',
-    defaultCustomizationSettings: {},
-    customizationOptions: [],
-  },
-  sakura: {
-    id: 'sakura',
-    defaultCustomizationSettings: {},
-    customizationOptions: [],
-  },
-  'art-deco': {
-    id: 'art-deco',
-    defaultCustomizationSettings: {},
-    customizationOptions: [],
-  },
-  basic: {
-    id: 'basic',
-    defaultCustomizationSettings: DEFAULT_BASIC_THEME_CUSTOMIZATION_SETTINGS,
-    customizationOptions: createBasicThemeCustomizationOptions(),
-  },
+  cyberpunk: CYBERPUNK_THEME_METADATA,
+  sakura: SAKURA_THEME_METADATA,
+  'art-deco': ART_DECO_THEME_METADATA,
+  basic: BASIC_THEME_METADATA,
   'spring-cross-step': {
     id: 'spring-cross-step',
     defaultCustomizationSettings: {},
@@ -144,13 +75,13 @@ export const getThemeMetadata = (
 ): ThemeMetadata => {
   const metadata = THEME_METADATA[partyThemeId];
 
-  if (partyThemeId !== 'basic') {
+  if (!metadata.resolveCustomizationOptions) {
     return metadata;
   }
 
   return {
     ...metadata,
-    customizationOptions: createBasicThemeCustomizationOptions(customizationSettings),
+    customizationOptions: metadata.resolveCustomizationOptions(customizationSettings),
   };
 };
 

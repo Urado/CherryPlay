@@ -291,7 +291,7 @@ describe('player playback lookahead acceptance', () => {
     staleAlgorithm.loudness = {
       status: 'ok',
       fileMtime: 100,
-      algorithmVersion: 0,
+      algorithmVersion: 0 as unknown as TrackLoudness['algorithmVersion'],
       trackGainDb: 1,
     };
     staleMtime.loudness = {

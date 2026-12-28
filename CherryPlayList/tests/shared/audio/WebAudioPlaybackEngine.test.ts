@@ -126,18 +126,14 @@ const createMockAdapter = (overrides: Partial<PlatformAudioAdapter> = {}): Platf
 };
 
 beforeAll(() => {
-  // @ts-expect-error test mock
   global.Audio = MockAudio as unknown as typeof Audio;
-  // @ts-expect-error test mock
   global.AudioContext = MockAudioContext as unknown as typeof AudioContext;
 });
 
 beforeEach(() => {
   MockAudio.reset();
   if (typeof URL !== 'undefined') {
-    // @ts-expect-error override URL methods for tests
     URL.createObjectURL = jest.fn(() => 'blob:mock-url') as typeof URL.createObjectURL;
-    // @ts-expect-error override URL methods for tests
     URL.revokeObjectURL = jest.fn() as typeof URL.revokeObjectURL;
   }
 });

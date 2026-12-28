@@ -159,7 +159,7 @@ Identity/reset key для автосброса формы и темы — тол
 | `stripLeadingCharsCount`     | Число символов для режима `count`                                                                                                     |
 | `stripLeadingCharsDelimiter` | Один символ для `untilDelimiter`; по умолчанию пробел (`DEFAULT_PARTY_TRACK_STRIP_DELIMITER`)                                         |
 
-Глубина групп хранится в JSON вечеринки `customizationSettings.groupDisplayDepth` (целое от 0 до 10, default `3`); локальный черновик проекта сохраняется в `partyCustomizationSettings`. Настройка применяется к общей отрисовке тем Basic, Cyberpunk, Sakura и Art Deco. Spring остаётся без изменений.
+Глубина групп хранится в локальном проекте `groupDisplayDepth`, в `.cherry` и persist. Допустимы целые значения от 0 до 10, по умолчанию используется 3. Для Basic, Cyberpunk, Sakura и Art Deco плейлист преобразуется перед публикацией и трансляцией; исходная структура проекта сохраняется. Сервер хранит преобразованный плейлист и не хранит значение настройки. Spring остаётся без изменений.
 
 Подписи в UI: «Число символов» / «До символа», поле «Символ-разделитель». Если разделитель не найден — имя без изменений. **Обратная совместимость:** отсутствующие или legacy-поля нормализуются через `normalizePartyTrackDisplaySettings` (режим `count`, delimiter — пробел, count ≥ 0).
 

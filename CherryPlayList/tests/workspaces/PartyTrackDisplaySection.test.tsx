@@ -1,6 +1,5 @@
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
-import React from 'react';
 
 import { PartyTrackDisplaySection } from '../../src/workspaces/party/components/PartyTrackDisplaySection';
 

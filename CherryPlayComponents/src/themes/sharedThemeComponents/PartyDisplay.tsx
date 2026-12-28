@@ -2,17 +2,14 @@ import React from 'react';
 
 import { PartySessionIndicator } from '../../components/PartySessionIndicator/PartySessionIndicator';
 import { usePartyThemeVars } from '../../core/hooks/usePartyThemeVars';
-import { PartyDisplayData } from '../../types';
+import type { PartyDisplayData, PlayerItem } from '../../types';
 
 import { CurrentTrackDisplay } from './CurrentTrackDisplay';
-import { PlaylistView } from './PlaylistView';
-import '../../components/PartyDisplay/PartyDisplay.css';
+import { PartyPlaylist } from './PartyPlaylist';
 
 export interface BasePartyDisplayProps {
   data: PartyDisplayData;
-  className?: string;
-  showPlayer?: boolean;
-  renderTrackAccessory?: (item: import('../../types').PlayerItem, isCancelled: boolean) => React.ReactNode;
+  renderTrackAccessory?: (item: PlayerItem, isCancelled: boolean) => React.ReactNode;
   renderPlaylistEnd?: React.ReactNode;
 }
 
@@ -25,16 +22,13 @@ export const resolveGroupDisplayDepth = (settings: Record<string, unknown> | und
 
 export const PartyDisplay: React.FC<BasePartyDisplayProps> = ({
   data,
-  className = '',
-  showPlayer = true,
   renderTrackAccessory,
   renderPlaylistEnd,
 }) => {
   const themeVars = usePartyThemeVars(data.themeId, data.customizationSettings);
-  const groupDisplayDepth = resolveGroupDisplayDepth(data.customizationSettings);
 
   return (
-    <div className={`party-display ${className}`} data-theme={data.themeId} style={themeVars}>
+    <div className="party-display" data-theme={data.themeId} style={themeVars}>
       <main className="party-display-main">
         <div className="party-display-header">
           <div className="party-display-header-text">
@@ -44,7 +38,7 @@ export const PartyDisplay: React.FC<BasePartyDisplayProps> = ({
           </div>
         </div>
         <div className="party-display-container">
-          {showPlayer && (
+          {data.showPlayer !== false && (
             <div className="party-display-player">
               <CurrentTrackDisplay
                 playbackState={data.playbackState || null}
@@ -53,22 +47,11 @@ export const PartyDisplay: React.FC<BasePartyDisplayProps> = ({
               />
             </div>
           )}
-          <div className="party-display-playlist-wrapper">
-            <div className="party-display-playlist">
-              <PlaylistView
-                playlist={data.playlist}
-                currentTrackId={data.playbackState?.currentTrackId || null}
-                playedTrackIds={data.playbackState?.playedTrackIds || []}
-                disabledTrackIds={data.playbackState?.disabledTrackIds || []}
-                disabledGroupIds={data.playbackState?.disabledGroupIds || []}
-                groupDisplayDepth={groupDisplayDepth}
-                isSessionActive={data.isSessionActive}
-                themeId={data.themeId}
-                renderTrackAccessory={renderTrackAccessory}
-                renderPlaylistEnd={renderPlaylistEnd}
-              />
-            </div>
-          </div>
+          <PartyPlaylist
+            data={data}
+            renderTrackAccessory={renderTrackAccessory}
+            renderPlaylistEnd={renderPlaylistEnd}
+          />
         </div>
       </main>
     </div>

@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { getPartyThemeOrDefault } from '../../themes';
-import type { PartyInfoDisplayData } from '../../themes/base/PartyInfoDisplay';
+import type { PartyInfoDisplayData } from '../../themes/sharedThemeComponents/PartyInfoDisplay';
 
 export interface PartyInfoDisplayProps {
   data: PartyInfoDisplayData;
@@ -18,4 +18,4 @@ export const PartyInfoDisplay: React.FC<PartyInfoDisplayProps> = ({ data, classN
 export type {
   BasePartyInfoDisplayProps,
   PartyInfoDisplayData,
-} from '../../themes/base/PartyInfoDisplay';
+} from '../../themes/sharedThemeComponents/PartyInfoDisplay';

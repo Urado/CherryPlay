@@ -204,9 +204,7 @@ class MockAudio {
 }
 
 beforeAll(async () => {
-  // @ts-expect-error override global Audio for tests
   global.Audio = MockAudio as unknown as typeof Audio;
-  // @ts-expect-error override AudioContext for Web Audio engine
   global.AudioContext = MockAudioContext as unknown as typeof AudioContext;
 
   ({ usePlayerAudioStore } = await import('../../src/shared/stores/playerAudioStore'));

@@ -160,8 +160,8 @@ export const DemoPlayer: React.FC<DemoPlayerProps> = ({
     });
   }, [addNotification, controller, currentTrack, error, isDisabled, isPlaying, pause, play]);
 
-  const handleVolumeChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseFloat(event.target.value);
+  const handleVolumeChange = (event: React.InputEvent<HTMLInputElement>) => {
+    const value = parseFloat(event.currentTarget.value);
     if (Number.isFinite(value)) {
       setVolume(value);
     }
@@ -282,7 +282,7 @@ export const DemoPlayer: React.FC<DemoPlayerProps> = ({
             max={1}
             step={0.01}
             value={volume}
-            onChange={handleVolumeChange}
+            onInput={handleVolumeChange}
             disabled={isDisabled}
             className="demo-player__volume-slider"
             style={

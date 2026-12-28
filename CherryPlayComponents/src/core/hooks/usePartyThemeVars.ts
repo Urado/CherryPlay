@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 
 import type { PartyThemeId } from '../../themes';
-import { resolveBasicThemeCssSettings } from '../../themes/base/colors';
 import { getThemeMetadata } from '../../themes/themeMetadata';
 
 export const usePartyThemeVars = (
@@ -16,20 +15,14 @@ export const usePartyThemeVars = (
       return vars;
     }
 
-    const mergedSettings =
-      partyThemeId === 'basic'
-        ? resolveBasicThemeCssSettings(customizationSettings)
-        : {
-            ...metadata.defaultCustomizationSettings,
-            ...(customizationSettings || {}),
-          };
+    const mergedSettings = metadata.resolveCssSettings
+      ? metadata.resolveCssSettings(customizationSettings)
+      : { ...metadata.defaultCustomizationSettings, ...(customizationSettings || {}) };
 
     const optionByKey = new Map(metadata.customizationOptions.map((o) => [o.key, o]));
 
     const allowedKeys =
-      partyThemeId === 'basic'
-        ? Object.keys(mergedSettings)
-        : metadata.customizationOptions.map((option) => option.key);
+      metadata.cssSettingKeys ?? metadata.customizationOptions.map((option) => option.key);
 
     for (const key of allowedKeys) {
       const value = mergedSettings[key as keyof typeof mergedSettings];

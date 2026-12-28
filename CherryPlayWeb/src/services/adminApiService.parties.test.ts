@@ -84,7 +84,9 @@ describe('adminApiService party request contract', () => {
     await callAdminMethod('setPartyCatalogVisibility', 'party-1', false);
 
     const [requestUrl, requestInit] = fetchMock.mock.calls[0] ?? [];
-    expect(getRequestUrl(requestUrl).pathname).toBe('/api/admin/parties/party-1/catalog-visibility');
+    expect(getRequestUrl(requestUrl).pathname).toBe(
+      '/api/admin/parties/party-1/catalog-visibility',
+    );
     expect(requestInit?.method).toBe('PATCH');
     expect(parseJsonBody(requestInit?.body)).toEqual({ isListedInCatalog: false });
   });

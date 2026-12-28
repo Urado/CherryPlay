@@ -134,7 +134,7 @@ describe('getLayoutZoneSignature', () => {
     const after: Layout = {
       ...before,
       rootZone: {
-        ...before.rootZone,
+        ...(before.rootZone as ContainerZone),
         sizes: [70, 30],
       },
     };

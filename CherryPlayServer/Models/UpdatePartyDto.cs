@@ -15,9 +15,6 @@ public record UpdatePartyDto
     [StringLength(500)]
     public string? Subtitle { get; init; }
 
-    /// <summary>
-    /// PartyTheme идентификатор (см. GLOSSARY.md)
-    /// </summary>
     public PartyThemeId? PartyThemeId { get; init; }
 
     public DateTime? EventDateTime { get; init; }
@@ -52,6 +49,5 @@ public record UpdatePartyDto
     [StringLength(200)]
     public string? ExternalLinkText { get; init; }
 
-    /// <summary>Dance tags (predefined + custom). Max 20 items.</summary>
     public List<string>? DanceTags { get; init; }
 }

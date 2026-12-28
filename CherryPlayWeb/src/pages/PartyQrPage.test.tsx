@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   getPublicParty: vi.fn(),
-  resolvePartyQrStyle: vi.fn(),
   signalRConnect: vi.fn(),
   requestFullState: vi.fn(),
 }));
@@ -13,34 +12,27 @@ vi.mock('@cherryplay/components', () => ({
   DEFAULT_PARTY_THEME_ID: 'basic',
   isValidPartyTheme: (themeId: string) =>
     ['basic', 'cyberpunk', 'sakura', 'art-deco', 'spring-cross-step'].includes(themeId),
-  PartyQrCode: ({
+  PartyQrDisplay: ({
     value,
     title,
-    style,
-    logoSrc,
+    themeId,
+    settings,
   }: {
     value: string;
     title: string;
-    style: Record<string, string>;
-    logoSrc?: string;
+    themeId: string;
+    settings?: Record<string, unknown>;
   }) => (
     <div
       data-testid="party-qr-code"
       data-value={value}
       data-title={title}
-      data-style={JSON.stringify(style)}
-      data-logo-src={logoSrc ?? ''}
+      data-theme-id={themeId}
+      data-settings={JSON.stringify(settings)}
     />
   ),
   PartyDisplay: () => null,
   mergePartyViewerStatus: () => ({ id: 'connected' }),
-  resolvePartyQrImage: (themeId: string, settings?: Record<string, unknown>) =>
-    typeof settings?.qrLogoUrl === 'string' && settings.qrLogoUrl.trim()
-      ? settings.qrLogoUrl.trim()
-      : themeId === 'spring-cross-step'
-        ? '/images/spring-cross-step-poster.jpg'
-        : undefined,
-  resolvePartyQrStyle: mocks.resolvePartyQrStyle,
   usePartyThemeVars: () => ({}),
 }));
 
@@ -136,12 +128,6 @@ describe('PartyQrPage', () => {
 
   beforeEach(() => {
     mocks.getPublicParty.mockReset();
-    mocks.resolvePartyQrStyle.mockReset().mockReturnValue({
-      foreground: '#610036',
-      background: '#fae8f2',
-      accent: '#c2006c',
-      frame: 'simple',
-    });
   });
 
   it('loads a party route, links back to the party and encodes its public URL', async () => {
@@ -158,19 +144,19 @@ describe('PartyQrPage', () => {
     expect(screen.getByRole('link', { name: '← К вечеринке' }).getAttribute('href')).toBe(
       '/party/night-2026',
     );
-    expect(mocks.resolvePartyQrStyle).toHaveBeenCalledWith('basic', party.customizationSettings);
+    expect(qr.getAttribute('data-theme-id')).toBe('basic');
+    expect(JSON.parse(qr.getAttribute('data-settings')!)).toEqual(party.customizationSettings);
     expect(ROUTES.PARTY_QR('night-2026')).toBe('/party/night-2026/qr');
   });
 
-  it('passes the Spring party poster as the center image', async () => {
+  it('passes the Spring theme to the QR display', async () => {
     mocks.getPublicParty.mockResolvedValue(makeParty('spring-cross-step'));
 
     renderRoute('spring-party');
 
     const qr = await screen.findByTestId('party-qr-code');
 
-    expect(qr.getAttribute('data-logo-src')).toBe('/images/spring-cross-step-poster.jpg');
-    expect(mocks.resolvePartyQrStyle).toHaveBeenCalledWith('spring-cross-step', expect.any(Object));
+    expect(qr.getAttribute('data-theme-id')).toBe('spring-cross-step');
   });
 
   it('links from the party header to that party QR route', () => {

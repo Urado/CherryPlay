@@ -59,9 +59,13 @@ const apiMocks = vi.hoisted(() => ({
   getPartyById: vi.fn<(partyId: string) => Promise<AdminPartyDetailDto>>(),
   setPartyLifecycle:
     vi.fn<
-      (partyId: string, lifecycleState: AdminParty['partyLifecycleState']) => Promise<AdminPartyMutationDto>
+      (
+        partyId: string,
+        lifecycleState: AdminParty['partyLifecycleState'],
+      ) => Promise<AdminPartyMutationDto>
     >(),
-  setPartyCatalogVisibility: vi.fn<(partyId: string, isListed: boolean) => Promise<AdminPartyMutationDto>>(),
+  setPartyCatalogVisibility:
+    vi.fn<(partyId: string, isListed: boolean) => Promise<AdminPartyMutationDto>>(),
 }));
 
 vi.mock('../../hooks/useRequireAdmin', () => ({
@@ -190,7 +194,9 @@ describe('admin parties page behavior', () => {
     expect(document.body.contains(within(row).getByText('Казань'))).toBe(true);
     expect(document.body.contains(within(row).getByText(/готова/i))).toBe(true);
     expect(document.body.contains(within(row).getByText(/в каталоге/i))).toBe(true);
-    expect(document.body.contains(within(row).getByRole('link', { name: /открыть вечеринку/i }))).toBe(true);
+    expect(
+      document.body.contains(within(row).getByRole('link', { name: /открыть вечеринку/i })),
+    ).toBe(true);
     expect(within(row).queryByRole('button')).toBeNull();
   });
 
@@ -227,12 +233,12 @@ describe('admin parties page behavior', () => {
     await waitFor(
       () =>
         expect(apiMocks.getParties).toHaveBeenLastCalledWith({
-        organizerId: 'organizer-1',
-        query: 'Летняя',
-        city: 'Казань',
-        partyLifecycleState: 'ready',
-        page: 1,
-        pageSize: 20,
+          organizerId: 'organizer-1',
+          query: 'Летняя',
+          city: 'Казань',
+          partyLifecycleState: 'ready',
+          page: 1,
+          pageSize: 20,
         }),
       { timeout: 3000 },
     );
@@ -244,7 +250,11 @@ describe('admin parties page behavior', () => {
 
     expect(await screen.findByText('Анна Организатор · anna@example.test')).toBeTruthy();
     expect(apiMocks.getOrganizerById).toHaveBeenCalledWith('organizer-1');
-    expect(apiMocks.getParties).toHaveBeenCalledWith({ organizerId: 'organizer-1', page: 1, pageSize: 20 });
+    expect(apiMocks.getParties).toHaveBeenCalledWith({
+      organizerId: 'organizer-1',
+      page: 1,
+      pageSize: 20,
+    });
   });
 
   it.each([
@@ -430,7 +440,10 @@ describe('admin parties page behavior', () => {
   it('ignores an older party response after a newer filter request completes', async () => {
     const oldResponse = deferred<AdminPartyListResponse>();
     const newResponse = deferred<AdminPartyListResponse>();
-    apiMocks.getParties.mockReset().mockReturnValueOnce(oldResponse.promise).mockReturnValueOnce(newResponse.promise);
+    apiMocks.getParties
+      .mockReset()
+      .mockReturnValueOnce(oldResponse.promise)
+      .mockReturnValueOnce(newResponse.promise);
     renderAdminParties();
 
     await waitFor(() => expect(apiMocks.getParties).toHaveBeenCalledTimes(1));

@@ -81,7 +81,11 @@ const projectStateDataForSave = (params: {
   sessionState: ProjectSessionState;
   meta: Pick<
     ProjectMeta,
-    'linkedParty' | 'partyTrackDisplay' | 'partyThemeId' | 'partyCustomizationSettings'
+    | 'linkedParty'
+    | 'partyTrackDisplay'
+    | 'partyThemeId'
+    | 'partyCustomizationSettings'
+    | 'groupDisplayDepth'
   >;
   collections: ProjectCollection[];
   collectionBindings: Record<string, string>;
@@ -111,6 +115,7 @@ const projectStateDataForSave = (params: {
     partyTrackDisplay: meta.partyTrackDisplay,
     partyThemeId: meta.partyThemeId,
     partyCustomizationSettings: meta.partyCustomizationSettings,
+    groupDisplayDepth: meta.groupDisplayDepth,
     collections,
     collectionViewState: { bindings: collectionBindings },
   };

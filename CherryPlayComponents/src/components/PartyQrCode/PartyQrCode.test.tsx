@@ -4,7 +4,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { resolvePartyQrStyle } from '../../themes';
+import { resolveBasicQrStyle } from '../../themes/basic/qrStyle';
 
 import { ensureQrContrast } from './ensureQrContrast';
 import { PartyQrCode } from './PartyQrCode';
@@ -141,7 +141,7 @@ describe('PartyQrCode', () => {
   });
 
   it('uses the custom Basic palette and keeps QR foreground and functional markers at high contrast', () => {
-    const style = resolvePartyQrStyle('basic', customBasicSettings);
+    const style = resolveBasicQrStyle(customBasicSettings);
     const colors = ensureQrContrast(style.foreground, style.background);
     const functionalAccent = ensureQrContrast(style.accent, colors.background).foreground;
 

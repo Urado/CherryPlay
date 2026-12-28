@@ -73,7 +73,7 @@ const isValidLoudnessScanRequestId = (value: unknown): value is string => {
 };
 
 export const registerAudioHandlers = (): void => {
-  ipcMain.handle('audio:getDuration', async (event, payload: { path: string }) => {
+  ipcMain.handle('audio:getDuration', async (_event, payload: { path: string }) => {
     try {
       const validation = await validateAudioFilePath(payload.path);
       if (!validation.ok) {
@@ -100,7 +100,7 @@ export const registerAudioHandlers = (): void => {
     }
   });
 
-  ipcMain.handle('audio:getFileUrl', async (event, payload: { path: string }) => {
+  ipcMain.handle('audio:getFileUrl', async (_event, payload: { path: string }) => {
     try {
       const validation = await validateAudioFilePath(payload.path);
       if (!validation.ok) {
@@ -127,7 +127,7 @@ export const registerAudioHandlers = (): void => {
   ipcMain.handle(
     'audio:analyzeLoudness',
     async (
-      event,
+      _event,
       payload: {
         path: string;
         targetLufs?: number;
@@ -201,7 +201,7 @@ export const registerAudioHandlers = (): void => {
     }
   });
 
-  ipcMain.handle('audio:statAudioFile', async (event, payload: { path: string }) => {
+  ipcMain.handle('audio:statAudioFile', async (_event, payload: { path: string }) => {
     try {
       const validation = await validateAudioFilePath(payload.path);
       if (!validation.ok) {

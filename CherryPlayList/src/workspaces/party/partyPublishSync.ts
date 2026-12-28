@@ -61,6 +61,8 @@ export const buildPartyPublishPlaylistSignature = (params: {
   aimpPlaylistSnapshot: AimpPlaylistSnapshotDto | null;
   items: ProjectItem[];
   partyTrackDisplay: PartyTrackDisplaySettings;
+  groupDisplayDepth?: number;
+  partyThemeId?: string;
 }): string => {
   return JSON.stringify(buildPlaylistForApi(params));
 };
@@ -71,6 +73,8 @@ export const buildPartyPublishSyncParts = (params: {
   aimpPlaylistSnapshot: AimpPlaylistSnapshotDto | null;
   items: ProjectItem[];
   partyTrackDisplay: PartyTrackDisplaySettings;
+  groupDisplayDepth?: number;
+  partyThemeId?: string;
 }): PartyPublishSyncParts => {
   return {
     playlist: buildPartyPublishPlaylistSignature(params),
@@ -87,6 +91,8 @@ export const getCurrentPartyPublishSyncParts = (): PartyPublishSyncParts => {
     aimpPlaylistSnapshot: useAimpStore.getState().bridgeState.playlistSnapshot,
     items: project.items,
     partyTrackDisplay: project.meta.partyTrackDisplay,
+    groupDisplayDepth: project.meta.groupDisplayDepth,
+    partyThemeId: store.themeId,
   });
 };
 

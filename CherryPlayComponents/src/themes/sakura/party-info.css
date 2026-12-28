@@ -1,4 +1,4 @@
-@import url('../../components/PartyInfoDisplay/PartyInfoDisplay.css');
+@import url('./party-info-base.css');
 
 [data-theme='sakura'] .party-info-display {
   background: linear-gradient(135deg, #ffeef7 0%, #fff5f9 100%);

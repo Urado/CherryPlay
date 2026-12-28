@@ -49,7 +49,9 @@ describe('AdminOrganizersPage authorization boundary', () => {
   beforeEach(() => {
     mocks.checkAuth.mockReset();
     mocks.ensureConsents.mockReset().mockResolvedValue(undefined);
-    mocks.getOrganizers.mockReset().mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 20 });
+    mocks.getOrganizers
+      .mockReset()
+      .mockResolvedValue({ items: [], total: 0, page: 1, pageSize: 20 });
   });
 
   it.each([
@@ -60,7 +62,9 @@ describe('AdminOrganizersPage authorization boundary', () => {
 
     renderPage();
 
-    await waitFor(() => expect(screen.getByLabelText('Текущий адрес').textContent).toBe(destination));
+    await waitFor(() =>
+      expect(screen.getByLabelText('Текущий адрес').textContent).toBe(destination),
+    );
     expect(mocks.getOrganizers).not.toHaveBeenCalled();
     expect(mocks.ensureConsents).not.toHaveBeenCalled();
     expect(screen.queryByRole('heading', { name: 'Админка: организаторы' })).toBeNull();

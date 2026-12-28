@@ -3,6 +3,7 @@ import InsertDriveFileIcon from '@mui/icons-material/InsertDriveFile';
 import { ListRowCompound } from '@shared/components/ListRow';
 import React from 'react';
 
+
 export interface FileBrowserItem {
   name: string;
   path: string;
@@ -25,7 +26,7 @@ export interface FileBrowserItemRowProps {
   onDoubleClick: (e: React.MouseEvent) => void;
   onDragStart: (e: React.DragEvent) => void;
   onDragEnd: (e: React.DragEvent) => void;
-  onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => void;
+  onKeyDown: (e: React.KeyboardEvent) => void;
 }
 
 export const FileBrowserItemRow: React.FC<FileBrowserItemRowProps> = ({

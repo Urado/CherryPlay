@@ -1,0 +1,130 @@
+name: Deploy beta preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number
+        required: true
+        type: string
+      commit_sha:
+        description: Optional full commit SHA from this PR (for republishing)
+        required: false
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: beta-preview
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: read
+    outputs:
+      pr_number: ${{ steps.resolve.outputs.pr_number }}
+      sha: ${{ steps.resolve.outputs.sha }}
+    steps:
+      - name: Resolve PR commit
+        id: resolve
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+          COMMIT_SHA: ${{ inputs.commit_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || { echo 'Invalid PR number'; exit 1; }
+          if [[ -z "$COMMIT_SHA" ]]; then
+            COMMIT_SHA=$(gh api "repos/$REPOSITORY/pulls/$PR_NUMBER" --jq '.head.sha')
+          else
+            [[ "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo 'Invalid commit SHA'; exit 1; }
+            gh api --paginate "repos/$REPOSITORY/pulls/$PR_NUMBER/commits?per_page=100" --jq '.[].sha' | grep -Fx "$COMMIT_SHA" > /dev/null || { echo 'Commit is not in this PR'; exit 1; }
+          fi
+          [[ "$COMMIT_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          printf 'pr_number=%s\nsha=%s\n' "$PR_NUMBER" "$COMMIT_SHA" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: resolve
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout selected PR commit
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.resolve.outputs.sha }}
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install shared lint configuration
+        working-directory: eslint-config-cherryplay
+        run: npm ci --ignore-scripts
+      - name: Install components
+        working-directory: CherryPlayComponents
+        run: npm ci --ignore-scripts
+      - name: Install and build web
+        working-directory: CherryPlayWeb
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+      - name: Upload static site
+        uses: actions/upload-artifact@v4
+        with:
+          name: beta-site
+          path: CherryPlayWeb/dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: [resolve, build]
+    runs-on: ubuntu-24.04
+    environment:
+      name: beta
+      url: https://beta.cherrypashkaparty.ru
+    permissions: {}
+    steps:
+      - name: Download static site
+        uses: actions/download-artifact@v4
+        with:
+          name: beta-site
+          path: site
+      - name: Write build identification
+        env:
+          PR_NUMBER: ${{ needs.resolve.outputs.pr_number }}
+          COMMIT_SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          printf 'PR #%s\nCommit %s\n' "$PR_NUMBER" "$COMMIT_SHA" > site/beta-build.txt
+      - name: Configure SSH
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+      - name: Configure host key
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9.-]+$ ]]
+          ssh-keyscan -H "$DEPLOY_HOST" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+      - name: Publish beta site
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          RELEASE: ${{ github.run_id }}-${{ github.run_attempt }}
+          PR_NUMBER: ${{ needs.resolve.outputs.pr_number }}
+          COMMIT_SHA: ${{ needs.resolve.outputs.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9.-]+$ && "$DEPLOY_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
+          [[ "$RELEASE" =~ ^[0-9]+-[0-9]+$ ]]
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p ~/cherryplay-beta/releases/$RELEASE"
+          rsync -r --safe-links --chmod=Du=rwx,Dgo=rx,Fu=rw,Fgo=r site/ "$DEPLOY_USER@$DEPLOY_HOST:cherryplay-beta/releases/$RELEASE/"
+          ssh "$DEPLOY_USER@$DEPLOY_HOST" "cd ~/cherryplay-beta && ln -s releases/$RELEASE current-$RELEASE && mv -Tf current-$RELEASE current"
+          printf 'Published PR #%s at commit %s\n\nhttps://beta.cherrypashkaparty.ru/beta-build.txt\n' "$PR_NUMBER" "$COMMIT_SHA" >> "$GITHUB_STEP_SUMMARY"

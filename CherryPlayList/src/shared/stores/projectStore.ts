@@ -119,6 +119,7 @@ interface ProjectState {
     partyTrackDisplay?: PartyTrackDisplaySettings;
     partyThemeId?: string;
     partyCustomizationSettings?: Record<string, unknown>;
+    groupDisplayDepth?: number;
     collections?: ProjectCollection[];
     collectionViewState?: { bindings: Record<string, string> };
   }) => void;
@@ -138,6 +139,10 @@ interface ProjectState {
   ) => void;
   setPartyCustomizationSettings: (
     partyCustomizationSettings: Record<string, unknown> | undefined,
+    options?: { skipMarkDirty?: boolean },
+  ) => void;
+  setGroupDisplayDepth: (
+    groupDisplayDepth: number | undefined,
     options?: { skipMarkDirty?: boolean },
   ) => void;
   markAsDirty: () => void;
@@ -331,6 +336,7 @@ export const useProjectStore = createWithEqualityFn<ProjectState>()(
             },
             partyThemeId: data.partyThemeId,
             partyCustomizationSettings: data.partyCustomizationSettings,
+            groupDisplayDepth: data.groupDisplayDepth,
           },
           selectedItemIds: new Set(),
           _skipHistory: false,
@@ -432,6 +438,13 @@ export const useProjectStore = createWithEqualityFn<ProjectState>()(
         set((state) => ({
           meta: { ...state.meta, partyCustomizationSettings },
         }));
+        if (!options?.skipMarkDirty) {
+          get().markAsDirty();
+        }
+      },
+
+      setGroupDisplayDepth: (groupDisplayDepth, options) => {
+        set((state) => ({ meta: { ...state.meta, groupDisplayDepth } }));
         if (!options?.skipMarkDirty) {
           get().markAsDirty();
         }
@@ -679,12 +692,7 @@ export const useProjectStore = createWithEqualityFn<ProjectState>()(
 
       canCreateGroup: (itemIds) => {
         const state = get();
-        return areItemsConsecutive(
-          itemIds,
-          state.items,
-          state.getItemPath,
-          state.findItemById,
-        );
+        return areItemsConsecutive(itemIds, state.items, state.getItemPath, state.findItemById);
       },
 
       createGroup: (itemIds, name) => {
@@ -928,11 +936,9 @@ export const useProjectStore = createWithEqualityFn<ProjectState>()(
         set(result.newState);
 
         if (!state._skipHistory) {
-          useGlobalHistoryStore.getState().pushCommand(
-            PROJECT_WORKSPACE_ID,
-            command,
-            `Add ${tracks.length} items to group`,
-          );
+          useGlobalHistoryStore
+            .getState()
+            .pushCommand(PROJECT_WORKSPACE_ID, command, `Add ${tracks.length} items to group`);
         }
 
         get().markAsDirty();
@@ -1396,6 +1402,7 @@ export const useProjectStore = createWithEqualityFn<ProjectState>()(
           partyTrackDisplay: state.meta.partyTrackDisplay,
           partyThemeId: state.meta.partyThemeId,
           partyCustomizationSettings: state.meta.partyCustomizationSettings,
+          groupDisplayDepth: state.meta.groupDisplayDepth,
         },
       }),
       merge: (persistedState: unknown, currentState: ProjectState) => {
@@ -1434,6 +1441,7 @@ export const useProjectStore = createWithEqualityFn<ProjectState>()(
               ),
               partyThemeId: persistedMeta.partyThemeId,
               partyCustomizationSettings: persistedMeta.partyCustomizationSettings,
+              groupDisplayDepth: persistedMeta.groupDisplayDepth,
             }
           : currentState.meta;
 

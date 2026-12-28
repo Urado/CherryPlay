@@ -5,8 +5,6 @@ import { formatTime } from '../../core/utils/time';
 import { PartyThemeId } from '../../themes';
 import { PlaybackState, PlayerItem } from '../../types';
 
-import './CurrentTrackDisplay.css';
-
 export interface CurrentTrackDisplayProps {
   playbackState: PlaybackState | null;
   playlist: { items: PlayerItem[] };

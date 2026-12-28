@@ -119,11 +119,14 @@ export interface ProjectStateData {
   partyTrackDisplay?: PartyTrackDisplaySettings;
   partyThemeId?: string;
   partyCustomizationSettings?: Record<string, unknown>;
+  groupDisplayDepth?: number;
   collections?: ProjectCollection[];
   collectionViewState?: { bindings: Record<string, string> };
 }
 
-const serializeItems = (items: ProjectItem[]): { items: SavedProjectItem[]; rootItems: string[] } => {
+const serializeItems = (
+  items: ProjectItem[],
+): { items: SavedProjectItem[]; rootItems: string[] } => {
   const savedItems: SavedProjectItem[] = [];
   const processItems = (projectItems: ProjectItem[]): void => {
     projectItems.forEach((item) => {
@@ -159,9 +162,8 @@ const deserializeItems = (savedItems: SavedProjectItem[], rootItems: string[]): 
     const savedItem = itemsById.get(itemId);
     if (!savedItem) return null;
     if (savedItem.type === 'track') {
-      const normalizedLoudness = savedItem.loudness !== undefined
-        ? normalizeLoadedLoudness(savedItem.loudness)
-        : undefined;
+      const normalizedLoudness =
+        savedItem.loudness !== undefined ? normalizeLoadedLoudness(savedItem.loudness) : undefined;
       return {
         id: savedItem.id,
         path: savedItem.path,
@@ -286,12 +288,17 @@ class ProjectService {
       ...(state.partyCustomizationSettings !== undefined
         ? { partyCustomizationSettings: state.partyCustomizationSettings }
         : {}),
+      ...(state.groupDisplayDepth !== undefined
+        ? { groupDisplayDepth: state.groupDisplayDepth }
+        : {}),
       ...(state.collections !== undefined
-        ? { collections: state.collections.map((collection) => ({
-            id: collection.id,
-            name: collection.name,
-            ...serializeItems(collection.items),
-          })) }
+        ? {
+            collections: state.collections.map((collection) => ({
+              id: collection.id,
+              name: collection.name,
+              ...serializeItems(collection.items),
+            })),
+          }
         : {}),
       ...(state.collectionViewState !== undefined
         ? { collectionViewState: state.collectionViewState }
@@ -327,6 +334,7 @@ class ProjectService {
       partyTrackDisplay: file.partyTrackDisplay ?? DEFAULT_PARTY_TRACK_DISPLAY_SETTINGS,
       partyThemeId: file.partyThemeId,
       partyCustomizationSettings: file.partyCustomizationSettings,
+      groupDisplayDepth: file.groupDisplayDepth,
       ...(file.collections !== undefined
         ? {
             collections: file.collections.map((collection) => ({

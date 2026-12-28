@@ -23,6 +23,7 @@ public class PartyEfConfiguration : IEntityTypeConfiguration<PartyEf>
         builder.Property(e => e.DanceTagsJson);
         builder.Property(e => e.PartyLifecycleState)
             .IsRequired()
+            .HasSentinel((PartyLifecycleState)0)
             .HasDefaultValue(PartyLifecycleState.Draft);
         builder.HasIndex(e => e.ShortCode).IsUnique();
         builder.HasIndex(e => e.OrganizerId);

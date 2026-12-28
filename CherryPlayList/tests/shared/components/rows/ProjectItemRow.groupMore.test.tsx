@@ -1,6 +1,5 @@
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen } from '@testing-library/react';
-import React from 'react';
 
 import { ProjectGroup } from '../../../../src/core/types/project';
 import { ProjectItemRow } from '../../../../src/shared/components/rows/ProjectItemRow';
@@ -11,8 +10,8 @@ const group: ProjectGroup = {
   id: 'group-1',
   name: 'Group',
   items: [
-    { id: 't1', type: 'track', path: '/t1.mp3', name: 't1' },
-    { id: 't2', type: 'track', path: '/t2.mp3', name: 't2' },
+    { id: 't1', path: '/t1.mp3', name: 't1' },
+    { id: 't2', path: '/t2.mp3', name: 't2' },
   ],
 };
 

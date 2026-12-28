@@ -21,7 +21,6 @@ describe('createDefaultPlatformAudioAdapter', () => {
     mockedGetAudioFileUrl.mockReset();
     mockedGetAudioFileUrl.mockResolvedValue({ url: 'cherryplay-audio:///mock-path' });
     createObjectURL.mockClear();
-    // @ts-expect-error test stub for blob detection
     URL.createObjectURL = createObjectURL;
   });
 

@@ -4,7 +4,6 @@ import { sortItemsByDisplayOrder } from '../../core/utils/playlist';
 import type { PartyPlaylistData, PlayerItem } from '../../types';
 
 import { PlaylistItem } from './PlaylistItem';
-import '../../components/Playlist/PlaylistView.css';
 
 const PlaylistIcon = (): React.ReactElement => {
   return (

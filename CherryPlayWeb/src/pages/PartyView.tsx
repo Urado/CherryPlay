@@ -473,6 +473,7 @@ export const PartyView: React.FC<PartyViewProps> = ({ shortCode, isDemo = false 
       customizationSettings,
       playlist: pl,
       playbackState: playbackStateForDisplay,
+      showPlayer: !isDemo && !!shortCode && showPlayerByStatus,
       isSessionActive,
       viewerStatus,
     };
@@ -488,6 +489,8 @@ export const PartyView: React.FC<PartyViewProps> = ({ shortCode, isDemo = false 
     isSessionActive,
     viewerStatus,
     isDemo,
+    shortCode,
+    showPlayerByStatus,
   ]);
 
   const themeVars = usePartyThemeVars(themeId, customizationSettings);
@@ -555,11 +558,18 @@ export const PartyView: React.FC<PartyViewProps> = ({ shortCode, isDemo = false 
           )}
           <PartyDisplay
             data={displayData}
-            showPlayer={!isDemo && !!shortCode && showPlayerByStatus}
-            renderTrackAccessory={(item, isCancelled) => <DanceBookTrackAccessory partyId={partyId} item={item} isCancelled={isCancelled} />}
+            renderTrackAccessory={(item, isCancelled) => (
+              <DanceBookTrackAccessory
+                partyId={partyId}
+                themeId={themeId}
+                item={item}
+                isCancelled={isCancelled}
+              />
+            )}
             renderPlaylistEnd={
               <DanceBookPanel
                 partyId={partyId}
+                themeId={themeId}
                 items={playlist.items}
                 playbackState={playbackState}
                 isSnapshotCurrent={!loading && !error}
