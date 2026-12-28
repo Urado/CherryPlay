@@ -15,7 +15,11 @@ import { BasicThemeCustomizationEditor } from './CustomizationEditor';
 import { BASIC_THEME_CUSTOMIZATION_OPTION_KEYS } from './palette';
 import { resolveBasicQrStyle } from './qrStyle';
 
-export const BasicPartyDisplay: React.FC<BasePartyDisplayProps> = ({ data }) => {
+export const BasicPartyDisplay: React.FC<BasePartyDisplayProps> = ({
+  data,
+  renderTrackAccessory,
+  renderPlaylistEnd,
+}) => {
   const themeVars = usePartyThemeVars('basic', data.customizationSettings);
 
   return (
@@ -23,7 +27,11 @@ export const BasicPartyDisplay: React.FC<BasePartyDisplayProps> = ({ data }) => 
       <PartyHeader data={data} />
       <PartyContent>
         {data.showPlayer !== false && <PartyPlayer data={data} />}
-        <PartyPlaylist data={data} />
+        <PartyPlaylist
+          data={data}
+          renderTrackAccessory={renderTrackAccessory}
+          renderPlaylistEnd={renderPlaylistEnd}
+        />
       </PartyContent>
     </PartyPage>
   );

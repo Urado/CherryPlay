@@ -35,8 +35,17 @@ describe('disabled playlist marker theme styles', () => {
       expect(parentRule).toBeDefined();
 
       if (theme === 'basic') {
-        expect(parentRule).toMatch(/opacity:\s*0\.65\s*;/);
         expect(parentRule).toContain('text-decoration: line-through;');
+        const infoRule = getRule(
+          styles,
+          `[data-theme='${theme}'] .party-playlist-item--disabled .party-playlist-item-info`,
+        );
+        const durationRule = getRule(
+          styles,
+          `[data-theme='${theme}'] .party-playlist-item--disabled .party-playlist-item-duration`,
+        );
+        expect(infoRule).toContain('opacity: 0.65;');
+        expect(durationRule).toContain('opacity: 0.65;');
         const markerRule = getRule(
           styles,
           `[data-theme='${theme}'] .party-playlist-item-circle[data-state='disabled']`,

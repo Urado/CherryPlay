@@ -7,6 +7,7 @@ import {
 } from '@cherryplay/components';
 import React, { useEffect, useRef, useMemo, useCallback, useState } from 'react';
 
+import { DanceBookPanel, DanceBookTrackAccessory } from '../components/DanceBookPanel';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { LoadingSpinner } from '../components/LoadingSpinner';
 import { SiteFooter } from '../components/SiteFooter';
@@ -506,7 +507,7 @@ export const PartyView: React.FC<PartyViewProps> = ({ shortCode, isDemo = false 
     );
   }
 
-  if (error) {
+  if (error && !playlist) {
     return (
       <div className="party-view" data-theme={themeId} style={themeVars}>
         <ErrorMessage message={error} onRetry={handleRetry} />
@@ -550,7 +551,31 @@ export const PartyView: React.FC<PartyViewProps> = ({ shortCode, isDemo = false 
           {isDemo && <div className="party-view-demo-badge">Демо режим</div>}
         </div>
         <div className="party-view-content">
-          <PartyDisplay data={displayData} />
+          {error && (
+            <div className="party-view-load-warning" role="status">
+              {error}
+            </div>
+          )}
+          <PartyDisplay
+            data={displayData}
+            renderTrackAccessory={(item, isCancelled) => (
+              <DanceBookTrackAccessory
+                partyId={partyId}
+                themeId={themeId}
+                item={item}
+                isCancelled={isCancelled}
+              />
+            )}
+            renderPlaylistEnd={
+              <DanceBookPanel
+                partyId={partyId}
+                themeId={themeId}
+                items={playlist.items}
+                playbackState={playbackState}
+                isSnapshotCurrent={!loading && !error}
+              />
+            }
+          />
         </div>
       </div>
       <SiteFooter />

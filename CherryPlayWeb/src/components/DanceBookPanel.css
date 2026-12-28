@@ -1,0 +1,314 @@
+.dance-book {
+  width: min(100% - 2rem, 960px);
+  margin: 1.5rem auto 2.5rem;
+  padding: 1.25rem;
+  color: var(--text-primary, #f5f5f5);
+  background: var(--bg-secondary, rgba(0, 0, 0, 0.24));
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.14));
+  border-radius: 12px;
+}
+
+.dance-book-header,
+.dance-book-entry-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.dance-book-header h2,
+.dance-book-detached h3 {
+  margin: 0;
+}
+
+.dance-book-header p {
+  margin: 0.35rem 0 0;
+  color: var(--text-secondary, #c0c0c0);
+}
+
+.dance-book-list,
+.dance-book-detached {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.dance-book-entry {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.85rem;
+  background: var(--bg-tertiary, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+  border-radius: 8px;
+}
+
+.dance-book-entry label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.dance-book-entry textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 0.6rem;
+  color: var(--text-primary, #f5f5f5);
+  background: var(--bg-primary, rgba(0, 0, 0, 0.25));
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.2));
+  border-radius: 6px;
+  font: inherit;
+}
+
+.dance-book-entry-footer {
+  justify-content: flex-start;
+  color: var(--text-secondary, #c0c0c0);
+  font-size: 0.8rem;
+}
+
+.dance-book-entry-footer button {
+  margin-left: auto;
+  color: var(--accent-primary, #4a9eff);
+  background: transparent;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.dance-book-indicator {
+  color: var(--accent-primary, #8fc2ff);
+  font-size: 0.75rem;
+}
+
+.dance-book-cancelled {
+  color: var(--text-secondary, #c0c0c0);
+  font-size: 0.75rem;
+}
+
+.dance-book-detached-row {
+  border-top: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+}
+
+.dance-book-detached-name {
+  color: var(--text-secondary, #c0c0c0);
+  text-decoration: line-through;
+}
+
+.dance-book-demo-controls {
+  width: min(100% - 2rem, 960px);
+  margin: 1rem auto 0;
+  padding: 1rem;
+  color: var(--text-primary, #f5f5f5);
+  background: var(--bg-secondary, rgba(0, 0, 0, 0.24));
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.14));
+  border-radius: 12px;
+}
+
+.dance-book-demo-controls p {
+  margin: 0 0 0.75rem;
+}
+
+.dance-book-demo-controls button {
+  padding: 0.55rem 0.8rem;
+  color: var(--text-primary, #f5f5f5);
+  background: var(--bg-tertiary, rgba(255, 255, 255, 0.08));
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.18));
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .dance-book {
+    width: calc(100% - 1rem);
+    margin: 1rem auto;
+    padding: 0.85rem;
+  }
+
+}
+
+.dance-book-popover {
+  position: fixed;
+  position-area: left;
+  z-index: 1000;
+  display: grid;
+  gap: 1rem;
+  inset: auto;
+  margin: 0 0.75rem 0 0;
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 1.25rem;
+  color: var(--text-primary, #f2f4f7);
+  background: var(--bg-secondary, #25282e);
+  border: 1px solid var(--border-color, rgb(255 255 255 / 18%));
+  border-radius: 0.75rem;
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 55%);
+}
+
+.dance-book-popover-description {
+  margin: 0;
+  color: var(--text-secondary, #c0c0c0);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.dance-book-cancelled-status {
+  justify-self: start;
+  padding: 0.2rem 0.55rem;
+  color: var(--accent-primary, #4a9eff);
+  background: rgb(74 158 255 / 12%);
+  border: 1px solid rgb(74 158 255 / 30%);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.dance-book-popover button {
+  min-height: 2.35rem;
+  padding: 0.55rem 0.9rem;
+  color: var(--text-primary, #f2f4f7);
+  background: var(--bg-tertiary, #343941);
+  border: 1px solid var(--border-color, rgb(255 255 255 / 18%));
+  border-radius: 0.45rem;
+  cursor: pointer;
+}
+
+.dance-book-popover button:hover {
+  background: var(--bg-hover, #414853);
+}
+
+.dance-book-popover button:focus-visible {
+  outline: 2px solid var(--accent-primary, #4a9eff);
+  outline-offset: 2px;
+}
+
+.dance-book-popover-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  padding-top: 0.25rem;
+}
+
+.dance-book-popover-actions button:last-child {
+  color: #fff;
+  background: var(--accent-primary, #4a9eff);
+  border-color: var(--accent-primary, #4a9eff);
+}
+
+.dance-book-popover-actions button:last-child:hover {
+  background: var(--accent-primary-hover, #368eea);
+}
+
+.dance-book-inline-entry {
+  position: relative;
+  display: contents;
+  color: var(--text-secondary, #b8bec8);
+  background: rgb(12 15 20 / 42%);
+  border-top: 1px solid rgb(255 255 255 / 6%);
+}
+
+.dance-book-inline-trigger {
+  flex: 0 0 auto;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  width: 3.125rem;
+  height: 2.75rem;
+  padding: 0.2rem;
+  color: var(--accent-primary, #4a9eff);
+  font: inherit;
+  font-size: 0.78rem;
+  background: transparent;
+  border: 0;
+  border-radius: 0.35rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dance-book-inline-trigger:hover,
+.dance-book-inline-trigger:focus-visible {
+  color: var(--accent-primary, #4a9eff);
+  background: var(--accent-primary-light, rgb(74 158 255 / 14%));
+  outline: 2px solid var(--accent-primary, #4a9eff);
+  outline-offset: 1px;
+}
+
+.party-playlist-item-row:has(.dance-book-inline-trigger[aria-expanded='true']) {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.dance-book-inline-trigger[aria-expanded='true'] {
+  background: transparent;
+  outline: none;
+}
+
+.dance-book-note-indicator {
+  width: 0.35rem;
+  height: 0.35rem;
+  background: transparent;
+  border: 1px solid currentcolor;
+  border-radius: 50%;
+}
+
+.dance-book-note-indicator.is-saved {
+  color: var(--accent-primary, #4a9eff);
+  background: currentcolor;
+}
+
+.dance-book-note-icon {
+  width: 1.5625rem;
+  height: 1.5625rem;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dance-book-inline-textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.7rem;
+  padding: 0.5rem 0.65rem;
+  resize: vertical;
+  color: var(--text-primary, #f2f4f7);
+  font: inherit;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  background: rgb(0 0 0 / 18%);
+  border: 1px solid rgb(255 255 255 / 13%);
+  border-radius: 0.45rem;
+}
+
+.dance-book-inline-textarea:focus-visible {
+  border-color: var(--accent-primary, #4a9eff);
+  outline: 2px solid rgb(118 169 250 / 30%);
+  outline-offset: 1px;
+}
+
+@media (max-width: 640px) {
+  .dance-book-popover {
+    margin-left: 0.75rem;
+    padding: 0.8rem;
+  }
+
+  .dance-book-popover-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+}

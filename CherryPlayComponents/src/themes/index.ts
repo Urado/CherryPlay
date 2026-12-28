@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { createQrDisplay } from '../components/PartyQrCode/createQrDisplay';
-import type { PartyDisplayData } from '../types';
+import type { PartyDisplayData, PlayerItem } from '../types';
 
 import { ArtDecoTheme } from './art-deco';
 import { BasicTheme } from './basic';
@@ -25,12 +25,35 @@ export interface PartyThemeComponents {
   QrDisplay: React.ComponentType<PartyQrDisplayProps>;
   PartyDisplay: React.ComponentType<{
     data: PartyDisplayData<PartyThemeId>;
+    renderTrackAccessory?: (item: PlayerItem, isCancelled: boolean) => React.ReactNode;
+    renderPlaylistEnd?: React.ReactNode;
   }>;
+  DanceBookNoteView?: React.ComponentType<DanceBookNoteViewProps>;
   PartyInfoDisplay: React.ComponentType<{
     data: import('./sharedThemeComponents').PartyInfoDisplayData;
     className?: string;
   }>;
   CustomizationEditor?: React.ComponentType<ThemeCustomizationEditorProps>;
+}
+
+export interface DanceBookNoteViewProps {
+  itemId: string;
+  itemName: string;
+  isCancelled: boolean;
+  hasNote: boolean;
+  isOpen: boolean;
+  draft: string;
+  saveFailed: boolean;
+  maxLength: number;
+  disabled: boolean;
+  anchorName: string;
+  triggerRef: React.RefObject<HTMLButtonElement>;
+  popoverRef: React.RefObject<HTMLDivElement>;
+  textareaRef: React.RefObject<HTMLTextAreaElement>;
+  onToggle: () => void;
+  onChange: (value: string) => void;
+  onCancel: () => void;
+  onSave: () => void;
 }
 
 export interface PartyQrDisplayProps {
