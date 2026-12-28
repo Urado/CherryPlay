@@ -3,10 +3,7 @@ import React from 'react';
 import { PartySessionIndicator } from '../../components/PartySessionIndicator/PartySessionIndicator';
 import type { PartyDisplayData } from '../../types';
 
-import {
-  resolveWinterCrossStepImage,
-  WINTER_CROSS_STEP_TITLE_IMAGE,
-} from './settings';
+import { WINTER_CROSS_STEP_TITLE_ASSET_URL } from './settings';
 
 interface WinterCrossStepPartyHeaderProps {
   data: PartyDisplayData;
@@ -17,11 +14,6 @@ export const WinterCrossStepPartyHeader: React.FC<WinterCrossStepPartyHeaderProp
   data,
   imageUrl,
 }) => {
-  const titleImageUrl = resolveWinterCrossStepImage(
-    WINTER_CROSS_STEP_TITLE_IMAGE,
-    WINTER_CROSS_STEP_TITLE_IMAGE,
-  );
-
   return (
     <header className="party-display-header winter-cross-step-header">
       <h1 className="winter-cross-step-visually-hidden">{data.partyName}</h1>
@@ -29,7 +21,7 @@ export const WinterCrossStepPartyHeader: React.FC<WinterCrossStepPartyHeaderProp
       <div className="winter-cross-step-header-copy">
         <img
           className="winter-cross-step-header-title"
-          src={titleImageUrl}
+          src={WINTER_CROSS_STEP_TITLE_ASSET_URL}
           alt=""
           aria-hidden="true"
         />

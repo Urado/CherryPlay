@@ -11,13 +11,12 @@ import {
 import { PartyPage } from '../sharedThemeComponents/PartyPage';
 import { PartyPlayer } from '../sharedThemeComponents/PartyPlayer';
 import { PartyPlaylist } from '../sharedThemeComponents/PartyPlaylist';
-import { resolveWinterCrossStepImage } from '../winter-cross-step/settings';
 
 import { CrosstinentalWaltzAirwaysThemeCustomizationEditor } from './CustomizationEditor';
 import { CrosstinentalWaltzAirwaysPartyHeader } from './PartyHeader';
 import {
-  CROSSTINENTAL_WALTZ_AIRWAYS_GLOBE_IMAGE,
-  CROSSTINENTAL_WALTZ_AIRWAYS_LOGO_IMAGE,
+  CROSSTINENTAL_WALTZ_AIRWAYS_GLOBE_ASSET_URL,
+  CROSSTINENTAL_WALTZ_AIRWAYS_LOGO_ASSET_URL,
 } from './settings';
 
 const CROSSTINENTAL_WALTZ_AIRWAYS_COLORS = {
@@ -52,10 +51,7 @@ const CrosstinentalWaltzAirwaysQrDisplay: React.FC<PartyQrDisplayProps> = ({
     value={value}
     title={title}
     style={CROSSTINENTAL_WALTZ_AIRWAYS_QR_STYLE}
-    logoSrc={resolveWinterCrossStepImage(
-      CROSSTINENTAL_WALTZ_AIRWAYS_GLOBE_IMAGE,
-      CROSSTINENTAL_WALTZ_AIRWAYS_GLOBE_IMAGE,
-    )}
+    logoSrc={CROSSTINENTAL_WALTZ_AIRWAYS_GLOBE_ASSET_URL}
   />
 );
 
@@ -72,11 +68,6 @@ const CrosstinentalWaltzAirwaysInfoDisplay: React.FC<BasePartyInfoDisplayProps> 
 export const CrosstinentalWaltzAirwaysPartyDisplay: React.FC<BasePartyDisplayProps> = ({
   data,
 }) => {
-  const logoImageUrl = resolveWinterCrossStepImage(
-    CROSSTINENTAL_WALTZ_AIRWAYS_LOGO_IMAGE,
-    CROSSTINENTAL_WALTZ_AIRWAYS_LOGO_IMAGE,
-  );
-
   return (
     <PartyPage themeId={data.themeId}>
       <div
@@ -84,7 +75,10 @@ export const CrosstinentalWaltzAirwaysPartyDisplay: React.FC<BasePartyDisplayPro
         data-theme="art-deco"
         style={CROSSTINENTAL_WALTZ_AIRWAYS_COLORS as React.CSSProperties}
       >
-        <CrosstinentalWaltzAirwaysPartyHeader data={data} logoImageUrl={logoImageUrl} />
+        <CrosstinentalWaltzAirwaysPartyHeader
+          data={data}
+          logoImageUrl={CROSSTINENTAL_WALTZ_AIRWAYS_LOGO_ASSET_URL}
+        />
         <PartyContent>
           {data.showPlayer !== false && <PartyPlayer data={data} />}
           <PartyPlaylist data={data} />

@@ -1,3 +1,4 @@
+import { CHERRYPLAY_BRAND_ICON_URL } from '@cherryplay/components';
 import { Link } from 'react-router-dom';
 
 import { ROUTES } from '../constants/routes';
@@ -15,7 +16,7 @@ export const SiteHeader = () => {
           to={ROUTES.HOME}
           aria-label="CherryPashkaParty — вечеринки"
         >
-          <img src="/icon-192.png" alt="" aria-hidden="true" />
+          <img src={CHERRYPLAY_BRAND_ICON_URL} alt="" aria-hidden="true" />
           CherryPashkaParty
         </Link>
         <nav className="site-header-nav" aria-label="Основная навигация">

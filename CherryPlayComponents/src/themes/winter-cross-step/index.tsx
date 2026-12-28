@@ -12,9 +12,8 @@ import { PartyPlaylist } from '../sharedThemeComponents/PartyPlaylist';
 import { WinterCrossStepThemeCustomizationEditor } from './CustomizationEditor';
 import { WinterCrossStepPartyHeader } from './PartyHeader';
 import {
-  resolveWinterCrossStepImage,
-  WINTER_CROSS_STEP_BACKGROUND_IMAGE,
-  WINTER_CROSS_STEP_EMBLEM_IMAGE,
+  WINTER_CROSS_STEP_BACKGROUND_ASSET_URL,
+  WINTER_CROSS_STEP_EMBLEM_ASSET_URL,
 } from './settings';
 
 const WINTER_CROSS_STEP_QR_STYLE = {
@@ -29,19 +28,13 @@ const WinterCrossStepQrDisplay: React.FC<PartyQrDisplayProps> = ({ value, title 
     value={value}
     title={title}
     style={WINTER_CROSS_STEP_QR_STYLE}
-    logoSrc={resolveWinterCrossStepImage(WINTER_CROSS_STEP_EMBLEM_IMAGE, WINTER_CROSS_STEP_EMBLEM_IMAGE)}
+    logoSrc={WINTER_CROSS_STEP_EMBLEM_ASSET_URL}
   />
 );
 
 export const WinterCrossStepPartyDisplay: React.FC<BasePartyDisplayProps> = ({ data }) => {
-  const backgroundImageUrl = resolveWinterCrossStepImage(
-    WINTER_CROSS_STEP_BACKGROUND_IMAGE,
-    WINTER_CROSS_STEP_BACKGROUND_IMAGE,
-  );
-  const headerImageUrl = resolveWinterCrossStepImage(
-    WINTER_CROSS_STEP_EMBLEM_IMAGE,
-    WINTER_CROSS_STEP_EMBLEM_IMAGE,
-  );
+  const backgroundImageUrl = WINTER_CROSS_STEP_BACKGROUND_ASSET_URL;
+  const headerImageUrl = WINTER_CROSS_STEP_EMBLEM_ASSET_URL;
   const quotedBackgroundImageUrl = JSON.stringify(backgroundImageUrl);
 
   return (

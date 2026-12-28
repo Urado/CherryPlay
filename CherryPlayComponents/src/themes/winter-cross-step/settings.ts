@@ -3,6 +3,18 @@ import type { ThemeMetadata } from '../themeMetadata';
 export const WINTER_CROSS_STEP_BACKGROUND_IMAGE = '/images/winter-cross-step-background.png';
 export const WINTER_CROSS_STEP_EMBLEM_IMAGE = '/images/winter-cross-step-emblem.png';
 export const WINTER_CROSS_STEP_TITLE_IMAGE = '/images/winter-cross-step-title.png';
+export const WINTER_CROSS_STEP_BACKGROUND_ASSET_URL = new URL(
+  './images/winter-cross-step-background.png',
+  import.meta.url,
+).href;
+export const WINTER_CROSS_STEP_EMBLEM_ASSET_URL = new URL(
+  './images/winter-cross-step-emblem.png',
+  import.meta.url,
+).href;
+export const WINTER_CROSS_STEP_TITLE_ASSET_URL = new URL(
+  './images/winter-cross-step-title.png',
+  import.meta.url,
+).href;
 
 const resolveImageSource = (
   source: string,
