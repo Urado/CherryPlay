@@ -145,7 +145,8 @@ describe('projectStore (playlist workspace)', () => {
       store.getState().updateTrackDuration(id, 120);
     });
 
-    expect(store.getState().items[0].duration).toBe(120);
+    const item = store.getState().items[0];
+    expect(item && 'items' in item ? undefined : item?.duration).toBe(120);
   });
 
   it('supports undo/redo for add and move operations', () => {

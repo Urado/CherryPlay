@@ -106,7 +106,7 @@ CherryPlayList/
 ├── plugins/              # Плагины
 ├── index.html            # HTML точка входа (в корне, не в public/)
 ├── vite.config.mjs       # Vite конфигурация (ESM, не .ts)
-├── tsconfig.json         # TypeScript конфигурация для React
+├── tsconfig.json         # Общая строгая проверка renderer, тестов и Electron
 ├── tsconfig.electron.json # TypeScript конфигурация для Electron
 ├── tsconfig.node.json    # TypeScript конфигурация для Node.js
 ├── package.json

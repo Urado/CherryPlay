@@ -104,10 +104,7 @@
 }
 
 @media (max-width: 768px) {
-  [data-theme='spring-cross-step'] [data-theme='basic'] .party-display-main,
-  [data-theme='spring-cross-step'] [data-theme='cyberpunk'] .party-display-main,
-  [data-theme='spring-cross-step'] [data-theme='sakura'] .party-display-main,
-  [data-theme='spring-cross-step'] [data-theme='art-deco'] .party-display-main {
+  [data-theme='spring-cross-step'] .party-display-main.party-display-main--spring-cross-step {
     padding-top: calc(env(safe-area-inset-top, 0px) + 3.75rem);
   }
 }

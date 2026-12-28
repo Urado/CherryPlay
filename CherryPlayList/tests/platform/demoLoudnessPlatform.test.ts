@@ -61,7 +61,6 @@ describe('demo loudness platform support', () => {
     const path = '/demo/music/Artist A/Album One/morning-light.mp3';
     const result = analyzeDemoLoudness(path, DEFAULT_LOUDNESS_TARGET_LUFS);
 
-    expect(result).not.toBeNull();
     expect(result).toMatchObject({
       status: 'ok',
       integratedLufs: -14.2,
@@ -69,7 +68,10 @@ describe('demo loudness platform support', () => {
       fileMtime: DEMO_AUDIO_FILE_MTIME_MS,
       algorithmVersion: LOUDNESS_ALGORITHM_VERSION,
     });
-    expect(result!.trackGainDb).toBeCloseTo(-3.8, 5);
+    if (result?.status !== 'ok') {
+      throw new Error('Expected a loudness result for the demo track');
+    }
+    expect(result.trackGainDb).toBeCloseTo(-3.8, 5);
   });
 
   test('sample.cherry track loudness matches analyzeDemoLoudness fixtures', () => {

@@ -30,6 +30,7 @@ import React, {
 } from 'react';
 import { createPortal } from 'react-dom';
 
+
 import { FileBrowserItemRow } from './FileBrowserItemRow';
 
 interface FileBrowserProps {
@@ -362,7 +363,7 @@ export const FileBrowser: React.FC<FileBrowserProps> = ({ workspaceId }) => {
   };
 
   const handleItemKeyDown = (
-    event: React.KeyboardEvent<HTMLElement>,
+    event: React.KeyboardEvent,
     item: { path: string; isDirectory: boolean },
   ) => {
     if (event.key === 'Enter') {

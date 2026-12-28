@@ -15,7 +15,9 @@ describe('applyPartyTrackDisplayToTrackName', () => {
     expect(
       applyPartyTrackDisplayToTrackName('01_hello', {
         stripLeadingCharsEnabled: true,
+        stripLeadingCharsMode: 'count',
         stripLeadingCharsCount: 3,
+        stripLeadingCharsDelimiter: ' ',
       }),
     ).toBe('hello');
   });
@@ -24,7 +26,9 @@ describe('applyPartyTrackDisplayToTrackName', () => {
     expect(
       applyPartyTrackDisplayToTrackName('🎵track', {
         stripLeadingCharsEnabled: true,
+        stripLeadingCharsMode: 'count',
         stripLeadingCharsCount: 1,
+        stripLeadingCharsDelimiter: ' ',
       }),
     ).toBe('track');
   });
@@ -33,7 +37,9 @@ describe('applyPartyTrackDisplayToTrackName', () => {
     expect(
       applyPartyTrackDisplayToTrackName('ab', {
         stripLeadingCharsEnabled: true,
+        stripLeadingCharsMode: 'count',
         stripLeadingCharsCount: 10,
+        stripLeadingCharsDelimiter: ' ',
       }),
     ).toBe('ab');
   });
@@ -52,7 +58,9 @@ describe('convertPlaylistForApi + party track display', () => {
     ];
     const result = convertPlaylistForApi(items, {
       stripLeadingCharsEnabled: true,
+      stripLeadingCharsMode: 'count',
       stripLeadingCharsCount: 4,
+      stripLeadingCharsDelimiter: ' ',
     });
     const firstItem = result.items[0];
     expect(firstItem).toBeDefined();

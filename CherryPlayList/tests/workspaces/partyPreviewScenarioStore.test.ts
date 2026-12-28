@@ -30,7 +30,7 @@ describe('partyPreviewScenarioStore', () => {
 
   it('syncPreviewWithProduction restores synchronized defaults', () => {
     setPreviewMockLive();
-    setPreviewTheme('retro');
+    setPreviewTheme('sakura');
     setPreviewLifecycleOverride('completed');
 
     syncPreviewWithProduction();
@@ -114,23 +114,23 @@ describe('partyPreviewScenarioStore', () => {
   });
 
   it('setPreviewTheme applies theme and default customization when missing', () => {
-    setPreviewTheme('retro');
+    setPreviewTheme('sakura');
 
     expect(usePartyPreviewScenarioStore.getState()).toMatchObject({
       isSynchronized: false,
-      themeOverride: 'retro',
-      customizationSettingsOverride: { theme: 'retro' },
+      themeOverride: 'sakura',
+      customizationSettingsOverride: { theme: 'sakura' },
     });
   });
 
   it('setPreviewTheme preserves existing customization override', () => {
     const settings = { accent: 'pink' };
     setPreviewCustomizationSettings(settings);
-    setPreviewTheme('retro');
+    setPreviewTheme('sakura');
 
     expect(usePartyPreviewScenarioStore.getState()).toMatchObject({
       isSynchronized: false,
-      themeOverride: 'retro',
+      themeOverride: 'sakura',
       customizationSettingsOverride: settings,
     });
   });
@@ -147,7 +147,7 @@ describe('partyPreviewScenarioStore', () => {
 
   it('resetPreviewScenario restores full initial state', () => {
     setPreviewMockLive();
-    setPreviewTheme('retro');
+    setPreviewTheme('sakura');
     setPreviewConnectionBreak('connecting');
 
     resetPreviewScenario();

@@ -16,7 +16,6 @@ public class PartyEfConfiguration : IEntityTypeConfiguration<PartyEf>
         builder.Property(e => e.Subtitle).HasMaxLength(500);
         builder.Property(e => e.ShortCode).IsRequired().HasMaxLength(32);
         builder.Property(e => e.PartyThemeId).IsRequired().HasMaxLength(50);
-        builder.Property(e => e.GroupDisplayDepth).IsRequired().HasDefaultValue(3).HasSentinel(-1);
         builder.Property(e => e.IsDeleted).HasDefaultValue(false);
         builder.Property(e => e.ShortDescription).HasMaxLength(200);
         builder.Property(e => e.ExternalLinkUrl).HasMaxLength(2048);
@@ -24,6 +23,7 @@ public class PartyEfConfiguration : IEntityTypeConfiguration<PartyEf>
         builder.Property(e => e.DanceTagsJson);
         builder.Property(e => e.PartyLifecycleState)
             .IsRequired()
+            .HasSentinel((PartyLifecycleState)0)
             .HasDefaultValue(PartyLifecycleState.Draft);
         builder.HasIndex(e => e.ShortCode).IsUnique();
         builder.HasIndex(e => e.OrganizerId);

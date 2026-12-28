@@ -31,7 +31,7 @@ export const createMockDragEvent = (options: DragEventOptions = {}): DragEvent<E
   const mergedTypes =
     fileList && fileList.length > 0 && !types.includes('Files') ? [...types, 'Files'] : types;
 
-  const emptyFileList = { length: 0, item: () => null } as FileList;
+  const emptyFileList = { length: 0, item: () => null } as unknown as FileList;
 
   const dataTransfer = {
     types: mergedTypes,
@@ -62,7 +62,6 @@ export const createMockDragEvent = (options: DragEventOptions = {}): DragEvent<E
 export const createTrack = (id: string, path: string): Track => {
   return {
     id,
-    type: 'track',
     path,
     name: path.split('/').pop() ?? path,
     duration: undefined,

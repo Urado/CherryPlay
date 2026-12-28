@@ -69,6 +69,8 @@ export class AimpBroadcastSource implements PlaybackBroadcastSource {
       aimpPlaylistSnapshot: bridgeState.playlistSnapshot,
       items: projectState.items,
       partyTrackDisplay: projectState.meta.partyTrackDisplay,
+      groupDisplayDepth: projectState.meta.groupDisplayDepth,
+      partyThemeId: projectState.meta.partyThemeId,
     });
   }
 

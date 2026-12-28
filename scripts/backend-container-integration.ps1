@@ -17,9 +17,9 @@ if ([string]::IsNullOrWhiteSpace($ProjectName)) {
 }
 
 $env:COMPOSE_PROJECT_NAME = $ProjectName
-$artifactRelativePath = "./artifacts/backend-container-integration/$ProjectName"
+$artifactRelativePath = "./artifacts/local-validation/backend-container-integration/$ProjectName"
 $env:CHERRYPLAY_INTEGRATION_ARTIFACTS_DIR = $artifactRelativePath
-$artifactDirectory = Join-Path $repositoryRoot "artifacts/backend-container-integration/$ProjectName"
+$artifactDirectory = Join-Path $repositoryRoot "artifacts/local-validation/backend-container-integration/$ProjectName"
 $null = New-Item -ItemType Directory -Path $artifactDirectory -Force
 $composeArguments = @("--project-name", $ProjectName, "--file", "docker-compose.integration-tests.yml")
 $composeLogPath = Join-Path $artifactDirectory "compose-commands.log"

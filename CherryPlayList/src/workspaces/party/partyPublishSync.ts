@@ -20,7 +20,6 @@ type PartyPublishMetadataSlice = Pick<
   | 'partySubtitle'
   | 'themeId'
   | 'customizationSettings'
-  | 'groupDisplayDepth'
   | 'eventDateTime'
   | 'eventEndDateTime'
   | 'description'
@@ -42,7 +41,6 @@ export const buildPartyPublishMetadataSignature = (store: PartyPublishMetadataSl
     partySubtitle: store.partySubtitle,
     themeId: store.themeId,
     customizationSettings: normalizeCustomizationSettings(store.customizationSettings),
-    groupDisplayDepth: store.groupDisplayDepth,
     eventDateTime: store.eventDateTime,
     eventEndDateTime: store.eventEndDateTime,
     description: store.description,
@@ -63,6 +61,8 @@ export const buildPartyPublishPlaylistSignature = (params: {
   aimpPlaylistSnapshot: AimpPlaylistSnapshotDto | null;
   items: ProjectItem[];
   partyTrackDisplay: PartyTrackDisplaySettings;
+  groupDisplayDepth?: number;
+  partyThemeId?: string;
 }): string => {
   return JSON.stringify(buildPlaylistForApi(params));
 };
@@ -73,6 +73,8 @@ export const buildPartyPublishSyncParts = (params: {
   aimpPlaylistSnapshot: AimpPlaylistSnapshotDto | null;
   items: ProjectItem[];
   partyTrackDisplay: PartyTrackDisplaySettings;
+  groupDisplayDepth?: number;
+  partyThemeId?: string;
 }): PartyPublishSyncParts => {
   return {
     playlist: buildPartyPublishPlaylistSignature(params),
@@ -89,6 +91,8 @@ export const getCurrentPartyPublishSyncParts = (): PartyPublishSyncParts => {
     aimpPlaylistSnapshot: useAimpStore.getState().bridgeState.playlistSnapshot,
     items: project.items,
     partyTrackDisplay: project.meta.partyTrackDisplay,
+    groupDisplayDepth: project.meta.groupDisplayDepth,
+    partyThemeId: store.themeId,
   });
 };
 

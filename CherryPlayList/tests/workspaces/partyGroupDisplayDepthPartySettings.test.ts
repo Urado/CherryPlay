@@ -22,13 +22,13 @@ import {
 describe('party group display depth', () => {
   beforeEach(() => resetPartyWorkspaceState());
 
-  it('stores the setting independently and sends zero to the API', () => {
+  it('stores the setting locally without sending it as party metadata', () => {
     usePartyWorkspaceStore.getState().setGroupDisplayDepth(0);
     const state = usePartyWorkspaceStore.getState();
     const payload = buildUpdatePartyDto(state);
     expect(state.groupDisplayDepth).toBe(0);
     expect(state.customizationSettings).not.toHaveProperty('groupDisplayDepth');
-    expect(payload.groupDisplayDepth).toBe(0);
+    expect(payload).not.toHaveProperty('groupDisplayDepth');
     expect(payload.customizationSettings ?? {}).not.toHaveProperty('groupDisplayDepth');
   });
 

@@ -29,7 +29,7 @@ const cacheElectronServerUrl = (data: string): string => {
 
 const getEnvServerUrl = (): string | undefined => {
   const value: unknown = import.meta.env.VITE_API_URL;
-  return isConfiguredServerUrl(value) ? value : undefined;
+  return typeof value === 'string' && isConfiguredServerUrl(value) ? value : undefined;
 };
 
 const invokeConfig = async <T>(channel: string, payload?: object): Promise<T | null> => {

@@ -27,8 +27,7 @@ type PartyMetadataStoreSlice = Pick<
   | 'externalLinkText'
   | 'danceTags'
   | 'isListedInCatalog'
-> &
-  Partial<Pick<PartyWorkspaceState, 'groupDisplayDepth'>>;
+>;
 
 type PartyUpdateMetadataStoreSlice = PartyMetadataStoreSlice &
   Pick<PartyWorkspaceState, 'eventEndDateTimeTouched' | 'hasInitialEventEndDateTime'>;
@@ -43,7 +42,6 @@ const buildSharedPartyMetadataFields = (store: PartyMetadataStoreSlice, tz: stri
     subtitle: store.partySubtitle.trim() || undefined,
     partyThemeId: store.themeId,
     customizationSettings: normalizeCustomizationSettings(store.customizationSettings),
-    groupDisplayDepth: store.groupDisplayDepth ?? 3,
     eventDateTime: store.eventDateTime
       ? convertLocalDateTimeToUtc(store.eventDateTime, tz)
       : undefined,
@@ -73,6 +71,8 @@ export const buildPlaylistForApi = (params: {
   aimpPlaylistSnapshot: AimpPlaylistSnapshotDto | null;
   items: ProjectItem[];
   partyTrackDisplay: PartyTrackDisplaySettings;
+  groupDisplayDepth?: number;
+  partyThemeId?: string;
 }) => {
   return buildPlaylistForApiPayload(params);
 };

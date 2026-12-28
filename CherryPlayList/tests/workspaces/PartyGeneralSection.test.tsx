@@ -1,6 +1,5 @@
 import '@testing-library/jest-dom';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import React from 'react';
 
 import { PartyCatalogVisibilityControl } from '../../src/workspaces/party/components/PartyCatalogVisibilityControl';
 import { PartyGeneralSection } from '../../src/workspaces/party/components/PartyGeneralSection';

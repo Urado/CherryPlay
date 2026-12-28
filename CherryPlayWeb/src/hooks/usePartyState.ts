@@ -29,7 +29,6 @@ export interface UsePartyStateReturn {
   partySubtitle: string | null;
   partyId: string | null;
   themeId: PartyThemeId;
-  groupDisplayDepth: number;
   customizationSettings: CustomizationSettings<PartyThemeId>;
   playbackState: PlaybackState | null;
   isSessionActive: boolean;
@@ -54,7 +53,6 @@ export const usePartyState = (options: UsePartyStateOptions = {}): UsePartyState
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [themeId, setThemeId] = useState<PartyThemeId>(DEFAULT_PARTY_THEME_ID);
-  const [partyGroupDisplayDepth, setPartyGroupDisplayDepth] = useState<number | undefined>();
   const [customizationSettings, setCustomizationSettings] = useState<
     CustomizationSettings<PartyThemeId>
   >({} as CustomizationSettings<PartyThemeId>);
@@ -138,7 +136,6 @@ export const usePartyState = (options: UsePartyStateOptions = {}): UsePartyState
               setCustomizationSettings(
                 (party.customizationSettings ?? {}) as CustomizationSettings<PartyThemeId>,
               );
-              setPartyGroupDisplayDepth(party.groupDisplayDepth);
               if (isPartyDisplayStatusId(party.partyDisplayStatus)) {
                 setPartyDisplayStatus(party.partyDisplayStatus);
               }
@@ -169,13 +166,6 @@ export const usePartyState = (options: UsePartyStateOptions = {}): UsePartyState
     void loadPlaylist();
   }, [loadPlaylist]);
 
-  const groupDisplayDepth = (() => {
-    const value = partyGroupDisplayDepth;
-    return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 10
-      ? value
-      : 3;
-  })();
-
   return {
     playlist,
     loading,
@@ -185,7 +175,6 @@ export const usePartyState = (options: UsePartyStateOptions = {}): UsePartyState
     partySubtitle,
     partyId,
     themeId,
-    groupDisplayDepth,
     customizationSettings,
     playbackState,
     isSessionActive,

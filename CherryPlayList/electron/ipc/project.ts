@@ -998,7 +998,7 @@ export const registerProjectHandlers = (): void => {
     },
   );
 
-  ipcMain.handle('project:load', async (event, payload: { path: string }) => {
+  ipcMain.handle('project:load', async (_event, payload: { path: string }) => {
     try {
       if (!validatePath(payload.path)) {
         return {

@@ -104,10 +104,7 @@
 }
 
 @media (max-width: 768px) {
-  [data-theme='sakura'] [data-theme='basic'] .party-display-main,
-  [data-theme='sakura'] [data-theme='cyberpunk'] .party-display-main,
-  [data-theme='sakura'] [data-theme='sakura'] .party-display-main,
-  [data-theme='sakura'] [data-theme='art-deco'] .party-display-main {
+  [data-theme='sakura'] .party-display-main {
     padding-top: calc(env(safe-area-inset-top, 0px) + 3.75rem);
   }
 }

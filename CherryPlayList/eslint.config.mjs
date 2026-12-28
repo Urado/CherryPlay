@@ -11,7 +11,35 @@ const testingLibraryReact = testingLibrary.configs['flat/react'];
 const jestDomRecommended = jestDom.configs['flat/recommended'];
 const jestRecommended = jestPlugin.configs['flat/recommended'];
 
+const listImportOrder = {
+  groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index'],
+  'newlines-between': 'always',
+  alphabetize: {
+    order: 'asc',
+    caseInsensitive: true,
+  },
+  pathGroups: [
+    { pattern: '@/*', group: 'external' },
+    { pattern: '@app', group: 'external' },
+    { pattern: '@app/**', group: 'external' },
+    { pattern: '@core/**', group: 'external' },
+    { pattern: '@shared/**', group: 'external' },
+    { pattern: '@workspaces/**', group: 'external' },
+    { pattern: '@cherryplay/components', group: 'external' },
+    { pattern: '@cherryplay/components/**', group: 'external' },
+    { pattern: 'react', group: 'external' },
+    { pattern: 'react/*', group: 'external' },
+  ],
+  pathGroupsExcludedImportTypes: ['builtin'],
+};
+
 const listOverlays = [
+  {
+    files: ['src/**/*.{ts,tsx}', 'tests/**/*.{ts,tsx}'],
+    rules: {
+      'import/order': ['warn', listImportOrder],
+    },
+  },
   {
     files: ['**/*.{test,spec}.{ts,tsx}', '**/tests/**/*.{ts,tsx}'],
     plugins: {

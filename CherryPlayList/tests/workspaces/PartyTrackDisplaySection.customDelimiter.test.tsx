@@ -3,7 +3,10 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React, { useState } from 'react';
 
-import { DEFAULT_PARTY_TRACK_DISPLAY_SETTINGS } from '../../src/core/types/project';
+import {
+  DEFAULT_PARTY_TRACK_DISPLAY_SETTINGS,
+  type PartyTrackDisplaySettings,
+} from '../../src/core/types/project';
 import { PartyTrackDisplaySection } from '../../src/workspaces/party/components/PartyTrackDisplaySection';
 
 const buildSettings = (delimiter: string) => ({
@@ -14,10 +17,10 @@ const buildSettings = (delimiter: string) => ({
 });
 
 const ControlledPartyTrackDisplaySection: React.FC<{
-  initialValue: ReturnType<typeof buildSettings>;
+  initialValue: PartyTrackDisplaySettings;
   onChange?: jest.Mock;
 }> = ({ initialValue, onChange = jest.fn() }) => {
-  const [value, setValue] = useState(initialValue);
+  const [value, setValue] = useState<PartyTrackDisplaySettings>(initialValue);
   return (
     <PartyTrackDisplaySection
       value={value}

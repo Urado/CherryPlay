@@ -410,7 +410,10 @@ describe('workspaceStore', () => {
       expect(
         useLayoutStore.getState().activateWorkspace({ kind: 'builtin', preset: 'simple' }),
       ).toBe(false);
-      expect(useLayoutStore.getState().activeWorkspace.preset).toBe(DEFAULT_BUILTIN_PRESET);
+      const activeWorkspace = useLayoutStore.getState().activeWorkspace;
+      expect(activeWorkspace.kind === 'builtin' ? activeWorkspace.preset : undefined).toBe(
+        DEFAULT_BUILTIN_PRESET,
+      );
     });
 
     it('blocks setLayoutPreset while layout edit mode is active', () => {
@@ -419,7 +422,10 @@ describe('workspaceStore', () => {
         useLayoutStore.getState().setLayoutPreset('simple');
       });
 
-      expect(useLayoutStore.getState().activeWorkspace.preset).toBe(DEFAULT_BUILTIN_PRESET);
+      const activeWorkspace = useLayoutStore.getState().activeWorkspace;
+      expect(activeWorkspace.kind === 'builtin' ? activeWorkspace.preset : undefined).toBe(
+        DEFAULT_BUILTIN_PRESET,
+      );
       expect(getLayoutPresetFromLayout(useLayoutStore.getState().layout)).toBe(
         DEFAULT_BUILTIN_PRESET,
       );

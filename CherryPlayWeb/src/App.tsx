@@ -34,6 +34,8 @@ import { PartyQrPage } from './pages/PartyQrPage';
 import { PartyView } from './pages/PartyView';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
+import { ThemePreviewPage } from './pages/ThemePreviewPage';
+import { ThemeQrPreviewPage } from './pages/ThemeQrPreviewPage';
 import '@cherryplay/components/themes/index.css';
 import './App.css';
 
@@ -150,13 +152,22 @@ const AppShell = () => {
 const App = () => {
   return (
     <BrowserRouter>
-      <ClientOutdatedProvider>
-        <AppConfigProvider>
-          <ConsentGateProvider>
-            <AppShell />
-          </ConsentGateProvider>
-        </AppConfigProvider>
-      </ClientOutdatedProvider>
+      <Routes>
+        <Route path="/themes/:themeId" element={<ThemePreviewPage />} />
+        <Route path="/themes/:themeId/qr" element={<ThemeQrPreviewPage />} />
+        <Route
+          path="*"
+          element={
+            <ClientOutdatedProvider>
+              <AppConfigProvider>
+                <ConsentGateProvider>
+                  <AppShell />
+                </ConsentGateProvider>
+              </AppConfigProvider>
+            </ClientOutdatedProvider>
+          }
+        />
+      </Routes>
     </BrowserRouter>
   );
 };

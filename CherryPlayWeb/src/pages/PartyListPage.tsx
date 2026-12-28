@@ -114,8 +114,8 @@ export const PartyListPage: React.FC = () => {
       setError(null);
       const data = await partyApiService.getAllParties();
       setParties(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Неизвестная ошибка при загрузке');
+    } catch {
+      setError('Не удалось загрузить список вечеринок. Попробуйте ещё раз позже.');
     } finally {
       setLoading(false);
     }

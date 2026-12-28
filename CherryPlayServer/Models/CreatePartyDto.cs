@@ -20,9 +20,6 @@ public record CreatePartyDto
 
     public Dictionary<string, object>? CustomizationSettings { get; init; }
 
-    [Range(0, 10)]
-    public int? GroupDisplayDepth { get; init; }
-
     public PartyPlaylistDto? PlaylistData { get; init; }
 
     public DateTime? EventDateTime { get; init; }

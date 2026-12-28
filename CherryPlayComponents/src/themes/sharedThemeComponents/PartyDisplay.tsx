@@ -20,9 +20,9 @@ export const resolveGroupDisplayDepth = (settings: Record<string, unknown> | und
 
 export const PartyDisplay: React.FC<BasePartyDisplayProps> = ({ data }) => {
   const themeVars = usePartyThemeVars(data.themeId, data.customizationSettings);
-  const groupDisplayDepth = resolveGroupDisplayDepth({
-    groupDisplayDepth: data.groupDisplayDepth,
-  });
+  const groupDisplayDepth = data.groupDisplayDepth === undefined
+    ? Number.POSITIVE_INFINITY
+    : resolveGroupDisplayDepth({ groupDisplayDepth: data.groupDisplayDepth });
 
   return (
     <div className="party-display" data-theme={data.themeId} style={themeVars}>

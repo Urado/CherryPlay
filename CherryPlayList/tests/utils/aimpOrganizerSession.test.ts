@@ -8,14 +8,15 @@ import {
 const createActions = (
   overrides: Partial<AimpOrganizerSessionActions> = {},
 ): jest.Mocked<AimpOrganizerSessionActions> => {
-  return {
-    startSession: jest.fn().mockResolvedValue(undefined),
-    setLiveStreamStarted: jest.fn().mockResolvedValue(undefined),
-    endSession: jest.fn().mockResolvedValue(undefined),
-    resetPlaybackState: jest.fn().mockResolvedValue(undefined),
-    disconnect: jest.fn().mockResolvedValue(undefined),
+  const actions = {
+    startSession: jest.fn(() => Promise.resolve()),
+    setLiveStreamStarted: jest.fn((_started: boolean) => Promise.resolve()),
+    endSession: jest.fn(() => Promise.resolve()),
+    resetPlaybackState: jest.fn(() => Promise.resolve()),
+    disconnect: jest.fn(() => Promise.resolve()),
     ...overrides,
   };
+  return actions as unknown as jest.Mocked<AimpOrganizerSessionActions>;
 };
 
 const createReadyBridgeState = () => {

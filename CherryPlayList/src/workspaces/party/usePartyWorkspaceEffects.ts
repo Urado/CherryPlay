@@ -45,7 +45,6 @@ export const usePartyWorkspaceEffects = (isAuth: boolean, networkEnabled: boolea
   const setPartyCustomizationSettingsInMeta = useProjectStore(
     (state) => state.setPartyCustomizationSettings,
   );
-  const setGroupDisplayDepthInMeta = useProjectStore((state) => state.setGroupDisplayDepth);
   const themeId = usePartyWorkspaceStore((state) => state.themeId);
   const themeAccess = usePartyWorkspaceStore((state) => state.themeAccess);
 
@@ -108,8 +107,6 @@ export const usePartyWorkspaceEffects = (isAuth: boolean, networkEnabled: boolea
           resolvedThemeId,
           party.customizationSettings,
         );
-        store.setGroupDisplayDepth(party.groupDisplayDepth ?? 3);
-        setGroupDisplayDepthInMeta(getPartyStore().groupDisplayDepth, { skipMarkDirty: true });
         store.setCustomizationSettings(resolvedCustomization);
         setPartyThemeIdInMeta(resolvedThemeId, { skipMarkDirty: true });
         setPartyCustomizationSettingsInMeta(resolvedCustomization, { skipMarkDirty: true });
@@ -156,7 +153,6 @@ export const usePartyWorkspaceEffects = (isAuth: boolean, networkEnabled: boolea
       networkEnabled,
       setPartyCustomizationSettingsInMeta,
       setPartyThemeIdInMeta,
-      setGroupDisplayDepthInMeta,
     ],
   );
 

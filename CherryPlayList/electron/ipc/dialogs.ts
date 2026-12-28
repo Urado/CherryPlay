@@ -64,7 +64,7 @@ export const registerDialogHandlers = (): void => {
   ipcMain.handle(
     'dialog:showOpenDialog',
     async (
-      event,
+      _event,
       payload: {
         title?: string;
         defaultPath?: string;
@@ -88,7 +88,7 @@ export const registerDialogHandlers = (): void => {
   ipcMain.handle(
     'dialog:showSaveDialog',
     async (
-      event,
+      _event,
       payload: {
         title?: string;
         defaultPath?: string;
@@ -113,7 +113,7 @@ export const registerDialogHandlers = (): void => {
   ipcMain.handle(
     'dialog:showOpenFileDialog',
     async (
-      event,
+      _event,
       payload: {
         title?: string;
         defaultPath?: string;

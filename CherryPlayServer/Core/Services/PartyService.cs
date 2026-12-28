@@ -58,11 +58,6 @@ public class PartyService : IPartyService
             throw new ArgumentNullException(nameof(dto));
         }
 
-        if (dto.GroupDisplayDepth is < 0 or > 10)
-        {
-            throw new ArgumentOutOfRangeException(nameof(dto.GroupDisplayDepth));
-        }
-
         if (string.IsNullOrWhiteSpace(dto.Name))
         {
             throw new ArgumentException("Party name cannot be null or empty", nameof(dto));
@@ -103,7 +98,6 @@ public class PartyService : IPartyService
             ShortCode = shortCode,
             PartyThemeId = dto.PartyThemeId,
             CustomizationSettings = normalizedSettings,
-            GroupDisplayDepth = dto.GroupDisplayDepth ?? 3,
             Playlist = dto.PlaylistData?.ToEntity() ?? new PartyPlaylist(),
             CreatedAt = DateTime.UtcNow,
             EventDateTime = dto.EventDateTime,
@@ -287,14 +281,6 @@ public class PartyService : IPartyService
             party.EventDateTime = dto.EventDateTime;
         if (dto.EventEndDateTime.HasValue)
             party.EventEndDateTime = dto.EventEndDateTime;
-        if (dto.GroupDisplayDepth.HasValue)
-        {
-            if (dto.GroupDisplayDepth.Value is < 0 or > 10)
-            {
-                throw new ArgumentOutOfRangeException(nameof(dto.GroupDisplayDepth));
-            }
-            party.GroupDisplayDepth = dto.GroupDisplayDepth.Value;
-        }
         if (dto.CustomizationSettings != null)
         {
             if (!CustomizationSettingsValidator.IsValidCustomizationSettings(dto.CustomizationSettings))
@@ -482,7 +468,6 @@ public class PartyService : IPartyService
         ShortCode = party.ShortCode,
         PartyThemeId = party.PartyThemeId,
         CustomizationSettings = party.CustomizationSettings,
-        GroupDisplayDepth = party.GroupDisplayDepth,
         Playlist = party.Playlist,
         CreatedAt = party.CreatedAt,
         EventDateTime = party.EventDateTime,

@@ -24,7 +24,7 @@ export class CapacitorPlatform implements PlatformAPI {
     if (api) {
       return api.getPathForFile(file);
     }
-    throwPlatformUnavailable();
+    return throwPlatformUnavailable();
   }
 
   invoke(channel: string, payload?: object): Promise<IPCResponse<unknown>> {

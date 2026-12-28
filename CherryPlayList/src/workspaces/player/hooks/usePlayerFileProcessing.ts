@@ -1,3 +1,4 @@
+
 import { Track } from '@core/types/track';
 import { fileService, ipcService } from '@shared/services';
 import { useProjectStore } from '@shared/stores';
@@ -66,7 +67,7 @@ export const usePlayerFileProcessing = () => {
 const processFiles = (
   filePaths: string[],
   target: ProcessingTarget,
-  loadDurationsForTracks: (paths: string[]) => void,
+  loadDurationsForTracks: (targets: Array<{ id: string; path: string }>) => void,
   addItem: (item: Omit<Track, 'id'>, index?: number) => void,
 ): void => {
   if (filePaths.length === 0) return;

@@ -278,7 +278,7 @@ export class WebDemoPlatform implements PlatformAPI {
         });
 
       default:
-        return demoUnavailableResponse();
+        return Promise.resolve(demoUnavailableResponse());
     }
   }
 

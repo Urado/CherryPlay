@@ -13,7 +13,6 @@ public record PublicPartyDto(
     PartyLifecycleState PartyLifecycleState = PartyLifecycleState.Draft,
     PartyDisplayStatus PartyDisplayStatus = PartyDisplayStatus.Scheduled,
     Dictionary<string, object>? CustomizationSettings = null,
-    int GroupDisplayDepth = 3,
     string? SessionStartedAt = null,
     string? Description = null,
     string? Place = null,

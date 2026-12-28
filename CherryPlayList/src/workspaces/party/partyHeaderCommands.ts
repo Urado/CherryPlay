@@ -51,6 +51,8 @@ const buildPlaylistParamsFromStores = () => {
     aimpPlaylistSnapshot: useAimpStore.getState().bridgeState.playlistSnapshot,
     items: project.items,
     partyTrackDisplay: project.meta.partyTrackDisplay,
+    groupDisplayDepth: project.meta.groupDisplayDepth,
+    partyThemeId: usePartyWorkspaceStore.getState().themeId,
   };
 };
 
