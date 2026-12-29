@@ -53,10 +53,15 @@ export const DanceBookTrackNoteView: React.FC<DanceBookNoteViewProps> = ({
           role="dialog"
           aria-label={`Заметка: ${itemName}`}
         >
+          <div className="dance-book-popover-header">
+            <p className="dance-book-popover-description">
+              Личные заметки к пунктам программы сохраняются только в этом браузере.
+            </p>
+            <button type="button" className="dance-book-popover-close" onClick={onCancel} aria-label="Закрыть без сохранения" title="Закрыть без сохранения">
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
           {isCancelled && <span className="dance-book-cancelled-status">Пункт отменён</span>}
-          <p className="dance-book-popover-description">
-            Личные заметки к пунктам программы сохраняются только в этом браузере.
-          </p>
           <textarea
             ref={textareaRef}
             id={`dance-book-inline-${itemId}`}
@@ -74,9 +79,6 @@ export const DanceBookTrackNoteView: React.FC<DanceBookNoteViewProps> = ({
             <span role="alert">Не удалось сохранить заметку. Черновик сохранён в этом окне.</span>
           )}
           <div className="dance-book-popover-actions">
-            <button type="button" onClick={onCancel}>
-              Отмена изменений
-            </button>
             <button type="button" onClick={onSave}>
               Готово
             </button>

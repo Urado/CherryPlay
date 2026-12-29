@@ -70,6 +70,8 @@ const CrosstinentalWaltzAirwaysInfoDisplay: React.FC<BasePartyInfoDisplayProps> 
 
 export const CrosstinentalWaltzAirwaysPartyDisplay: React.FC<BasePartyDisplayProps> = ({
   data,
+  renderTrackAccessory,
+  renderPlaylistEnd,
 }) => {
   return (
     <PartyPage themeId={data.themeId}>
@@ -84,7 +86,7 @@ export const CrosstinentalWaltzAirwaysPartyDisplay: React.FC<BasePartyDisplayPro
         />
         <PartyContent>
           {data.showPlayer !== false && <PartyPlayer data={data} />}
-          <PartyPlaylist data={data} />
+          <PartyPlaylist data={data} renderTrackAccessory={renderTrackAccessory} renderPlaylistEnd={renderPlaylistEnd} />
         </PartyContent>
       </div>
     </PartyPage>

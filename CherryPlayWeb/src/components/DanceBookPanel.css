@@ -144,7 +144,14 @@
   box-shadow: 0 1rem 3rem rgb(0 0 0 / 55%);
 }
 
+.dance-book-popover-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
 .dance-book-popover-description {
+  flex: 1;
   margin: 0;
   color: var(--text-secondary, #c0c0c0);
   font-size: 0.75rem;
@@ -188,14 +195,15 @@
   padding-top: 0.25rem;
 }
 
-.dance-book-popover-actions button:last-child {
-  color: #fff;
-  background: var(--accent-primary, #4a9eff);
-  border-color: var(--accent-primary, #4a9eff);
-}
-
-.dance-book-popover-actions button:last-child:hover {
-  background: var(--accent-primary-hover, #368eea);
+.dance-book-popover .dance-book-popover-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 2rem;
+  min-height: 2rem;
+  padding: 0;
+  font-size: 1.4rem;
+  line-height: 1;
 }
 
 .dance-book-inline-entry {

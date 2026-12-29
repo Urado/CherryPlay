@@ -35,7 +35,7 @@ const WinterCrossStepQrDisplay: React.FC<PartyQrDisplayProps> = ({ value, title 
   />
 );
 
-export const WinterCrossStepPartyDisplay: React.FC<BasePartyDisplayProps> = ({ data }) => {
+export const WinterCrossStepPartyDisplay: React.FC<BasePartyDisplayProps> = ({ data, renderTrackAccessory, renderPlaylistEnd }) => {
   const backgroundImageUrl = WINTER_CROSS_STEP_BACKGROUND_ASSET_URL;
   const headerImageUrl = WINTER_CROSS_STEP_EMBLEM_ASSET_URL;
   const quotedBackgroundImageUrl = JSON.stringify(backgroundImageUrl);
@@ -52,7 +52,7 @@ export const WinterCrossStepPartyDisplay: React.FC<BasePartyDisplayProps> = ({ d
       <WinterCrossStepPartyHeader data={data} imageUrl={headerImageUrl} />
       <PartyContent>
         {data.showPlayer !== false && <PartyPlayer data={data} />}
-        <PartyPlaylist data={data} />
+        <PartyPlaylist data={data} renderTrackAccessory={renderTrackAccessory} renderPlaylistEnd={renderPlaylistEnd} />
       </PartyContent>
     </PartyPage>
   );
