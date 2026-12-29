@@ -13,7 +13,12 @@ function copyThemeAssets(dir) {
       copyThemeAssets(srcPath);
       continue;
     }
-    if (!entry.endsWith('.css') && !entry.endsWith('.jpg') && !entry.endsWith('.png')) {
+    if (
+      !entry.endsWith('.css') &&
+      !entry.endsWith('.jpg') &&
+      !entry.endsWith('.png') &&
+      !entry.endsWith('.ico')
+    ) {
       continue;
     }
     const rel = relative(srcDir, srcPath);

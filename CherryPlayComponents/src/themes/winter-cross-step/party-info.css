@@ -1,0 +1,33 @@
+[data-theme='winter-cross-step-10'] .party-info-display {
+  background:
+    linear-gradient(rgba(17, 5, 35, 0.76), rgba(17, 5, 35, 0.9)) center / cover fixed,
+    var(--backgroundImageUrl) center / cover fixed,
+    #160727;
+  color: var(--text-primary);
+}
+
+[data-theme='winter-cross-step-10'] .party-info-display-container {
+  border: 1px solid rgba(255, 224, 38, 0.4);
+  background: rgba(33, 10, 58, 0.96);
+  box-shadow: var(--shadow);
+}
+
+[data-theme='winter-cross-step-10'] .party-info-display-title,
+[data-theme='winter-cross-step-10'] .party-info-display-meta strong {
+  color: #ffe026;
+}
+
+[data-theme='winter-cross-step-10'] .party-info-display-description,
+[data-theme='winter-cross-step-10'] .party-info-display-meta p {
+  color: var(--text-secondary);
+}
+
+[data-theme='winter-cross-step-10'] .party-info-display-link-btn {
+  color: #270c3b;
+  background: #ff7a62;
+  border-color: #ff7a62;
+}
+
+[data-theme='winter-cross-step-10'] .party-info-display-link-btn:hover {
+  background: #ff927d;
+}

@@ -2,13 +2,15 @@ import React from 'react';
 
 import { PartySessionIndicator } from '../../components/PartySessionIndicator/PartySessionIndicator';
 import { usePartyThemeVars } from '../../core/hooks/usePartyThemeVars';
-import { PartyDisplayData } from '../../types';
+import type { PartyDisplayData, PlayerItem } from '../../types';
 
 import { CurrentTrackDisplay } from './CurrentTrackDisplay';
-import { PlaylistView } from './PlaylistView';
+import { PartyPlaylist } from './PartyPlaylist';
 
 export interface BasePartyDisplayProps {
   data: PartyDisplayData;
+  renderTrackAccessory?: (item: PlayerItem, isCancelled: boolean) => React.ReactNode;
+  renderPlaylistEnd?: React.ReactNode;
 }
 
 export const resolveGroupDisplayDepth = (settings: Record<string, unknown> | undefined): number => {
@@ -18,11 +20,12 @@ export const resolveGroupDisplayDepth = (settings: Record<string, unknown> | und
     : 3;
 };
 
-export const PartyDisplay: React.FC<BasePartyDisplayProps> = ({ data }) => {
+export const PartyDisplay: React.FC<BasePartyDisplayProps> = ({
+  data,
+  renderTrackAccessory,
+  renderPlaylistEnd,
+}) => {
   const themeVars = usePartyThemeVars(data.themeId, data.customizationSettings);
-  const groupDisplayDepth = data.groupDisplayDepth === undefined
-    ? Number.POSITIVE_INFINITY
-    : resolveGroupDisplayDepth({ groupDisplayDepth: data.groupDisplayDepth });
 
   return (
     <div className="party-display" data-theme={data.themeId} style={themeVars}>
@@ -44,20 +47,11 @@ export const PartyDisplay: React.FC<BasePartyDisplayProps> = ({ data }) => {
               />
             </div>
           )}
-          <div className="party-display-playlist-wrapper">
-            <div className="party-display-playlist">
-              <PlaylistView
-                playlist={data.playlist}
-                currentTrackId={data.playbackState?.currentTrackId || null}
-                playedTrackIds={data.playbackState?.playedTrackIds || []}
-                disabledTrackIds={data.playbackState?.disabledTrackIds || []}
-                disabledGroupIds={data.playbackState?.disabledGroupIds || []}
-                groupDisplayDepth={groupDisplayDepth}
-                isSessionActive={data.isSessionActive}
-                themeId={data.themeId}
-              />
-            </div>
-          </div>
+          <PartyPlaylist
+            data={data}
+            renderTrackAccessory={renderTrackAccessory}
+            renderPlaylistEnd={renderPlaylistEnd}
+          />
         </div>
       </main>
     </div>

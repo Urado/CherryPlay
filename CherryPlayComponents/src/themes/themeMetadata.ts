@@ -1,9 +1,11 @@
 import { ART_DECO_THEME_METADATA } from './art-deco/settings';
 import type { BaseThemeColorCustomizationSettings } from './basic/palette';
 import { BASIC_THEME_METADATA } from './basic/settings';
+import { CROSSTINENTAL_WALTZ_AIRWAYS_THEME_METADATA } from './crosstinental-waltz-airways/settings';
 import { CYBERPUNK_THEME_METADATA } from './cyberpunk/settings';
 import type { PartyThemeId } from './partyThemeTypes';
 import { SAKURA_THEME_METADATA } from './sakura/settings';
+import { WINTER_CROSS_STEP_THEME_METADATA } from './winter-cross-step/settings';
 
 export type CustomizationOptionType = 'color' | 'number' | 'text' | 'select';
 
@@ -46,12 +48,18 @@ export type BasicCustomizationOptionSettings = BaseThemeColorCustomizationSettin
 
 export type SpringCrossStepCustomizationSettings = Record<string, never>;
 
+export type WinterCrossStepCustomizationSettings = Record<string, never>;
+
+export type CrosstinentalWaltzAirwaysCustomizationSettings = Record<string, never>;
+
 export type ThemeCustomizationSettingsMap = {
   cyberpunk: CyberpunkCustomizationSettings;
   sakura: SakuraCustomizationSettings;
   'art-deco': ArtDecoCustomizationSettings;
   basic: BasicCustomizationSettings;
   'spring-cross-step': SpringCrossStepCustomizationSettings;
+  'winter-cross-step-10': WinterCrossStepCustomizationSettings;
+  'crosstinental-waltz-airways': CrosstinentalWaltzAirwaysCustomizationSettings;
 };
 
 export type CustomizationSettings<T extends PartyThemeId = PartyThemeId> =
@@ -67,6 +75,8 @@ export const THEME_METADATA: Record<PartyThemeId, ThemeMetadata> = {
     defaultCustomizationSettings: {},
     customizationOptions: [],
   },
+  'winter-cross-step-10': WINTER_CROSS_STEP_THEME_METADATA,
+  'crosstinental-waltz-airways': CROSSTINENTAL_WALTZ_AIRWAYS_THEME_METADATA,
 };
 
 export const getThemeMetadata = (

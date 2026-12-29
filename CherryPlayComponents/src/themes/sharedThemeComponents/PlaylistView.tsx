@@ -36,6 +36,8 @@ export interface BasePlaylistViewProps {
   isSessionActive?: boolean;
   className?: string;
   themeId?: string;
+  renderTrackAccessory?: (item: PlayerItem, isCancelled: boolean) => React.ReactNode;
+  renderPlaylistEnd?: React.ReactNode;
 }
 
 export const PlaylistView: React.FC<BasePlaylistViewProps> = ({
@@ -48,6 +50,8 @@ export const PlaylistView: React.FC<BasePlaylistViewProps> = ({
   isSessionActive = true,
   className = '',
   themeId,
+  renderTrackAccessory,
+  renderPlaylistEnd,
 }) => {
   const flatTracks = useMemo(() => {
     const tracks: PlayerItem[] = [];
@@ -190,6 +194,7 @@ export const PlaylistView: React.FC<BasePlaylistViewProps> = ({
           isDisabled={isDisabled}
           groupStats={item.type === 'group' ? groupStatsById.get(item.id) : undefined}
         >
+          {item.type === 'track' && renderTrackAccessory?.(item, isDisabled)}
           {item.type === 'group' && sortedItems && sortedItems.length > 0 && (
             <div className="party-playlist-group-items">
               {sortedItems.map((childItem, childIndex) =>
@@ -242,6 +247,7 @@ export const PlaylistView: React.FC<BasePlaylistViewProps> = ({
         ) : (
           sortItemsByDisplayOrder(playlist.items).map((item, index) => renderItem(item, index, 0))
         )}
+        {renderPlaylistEnd}
       </div>
     </div>
   );

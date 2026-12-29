@@ -20,14 +20,33 @@ public sealed class ThemeCatalogSeeder(
             ["sakura"] = "Sakura",
             ["art-deco"] = "Art Deco",
             ["spring-cross-step"] = "Весенний кросс-степ",
+            ["winter-cross-step-10"] = "Юбилейный зимний фестиваль кросс-степа",
+            ["crosstinental-waltz-airways"] = "Crosstinental Waltz Airways",
         };
         var missingThemes = themeMap
             .Where(x => existingThemes.All(theme => theme.ThemeId != x.Key))
-            .Select(x => new Theme { ThemeId = x.Key, DisplayName = x.Value, Visibility = ThemeVisibility.Public })
+            .Select(x => new Theme
+            {
+                ThemeId = x.Key,
+                DisplayName = x.Value,
+                Visibility = x.Key is "winter-cross-step-10" or "crosstinental-waltz-airways"
+                    ? ThemeVisibility.Private
+                    : ThemeVisibility.Public
+            })
             .ToArray();
         if (missingThemes.Length > 0)
         {
             await themeRepository.AddRangeAsync(missingThemes);
+        }
+
+        foreach (var themeId in new[] { "winter-cross-step-10", "crosstinental-waltz-airways" })
+        {
+            var existingPrivateTheme = existingThemes.FirstOrDefault(theme => theme.ThemeId == themeId);
+            if (existingPrivateTheme is not null && existingPrivateTheme.Visibility != ThemeVisibility.Private)
+            {
+                existingPrivateTheme.Visibility = ThemeVisibility.Private;
+                await themeRepository.UpdateAsync(existingPrivateTheme);
+            }
         }
 
         await EnsurePackageAsync(existingPackages, new ThemePackage
@@ -53,6 +72,14 @@ public sealed class ThemeCatalogSeeder(
             IsAutoGranted = false,
             IsActive = true,
             ThemeIds = ["spring-cross-step"]
+        });
+        await EnsurePackageAsync(existingPackages, new ThemePackage
+        {
+            Code = "winter-cross-step-10",
+            Name = "Зимний фестиваль кросс-степа и Crosstinental Waltz Airways",
+            IsAutoGranted = false,
+            IsActive = true,
+            ThemeIds = ["winter-cross-step-10", "crosstinental-waltz-airways"]
         });
     }
 

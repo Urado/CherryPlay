@@ -2,9 +2,12 @@ import { PartyDisplay, partyThemes, partyViewerStatusFromId } from '@cherryplay/
 import type { PartyDisplayData } from '@cherryplay/components';
 import { useParams } from 'react-router-dom';
 
+import { DanceBookPanel, DanceBookTrackAccessory } from '../components/DanceBookPanel';
+
 const demoData: Omit<PartyDisplayData, 'themeId'> = {
   partyId: 'demo',
   partyName: 'Демонстрационная вечеринка',
+  subtitle: 'Вечер музыки и хорошего настроения',
   playlist: {
     items: [
       {
@@ -223,7 +226,15 @@ export const ThemePreviewPage = () => {
 
   return (
     <main>
-      <PartyDisplay data={{ ...demoData, themeId: theme.id }} />
+      <PartyDisplay
+        data={{ ...demoData, themeId: theme.id }}
+        renderTrackAccessory={(item, isCancelled) => (
+          <DanceBookTrackAccessory partyId={demoData.partyId} themeId={theme.id} item={item} isCancelled={isCancelled} />
+        )}
+        renderPlaylistEnd={
+          <DanceBookPanel partyId={demoData.partyId} themeId={theme.id} items={demoData.playlist.items} playbackState={demoData.playbackState ?? null} isSnapshotCurrent />
+        }
+      />
     </main>
   );
 };

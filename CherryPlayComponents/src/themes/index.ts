@@ -1,10 +1,11 @@
 import React from 'react';
 
 import { createQrDisplay } from '../components/PartyQrCode/createQrDisplay';
-import type { PartyDisplayData } from '../types';
+import type { PartyDisplayData, PlayerItem } from '../types';
 
 import { ArtDecoTheme } from './art-deco';
 import { BasicTheme } from './basic';
+import { CrosstinentalWaltzAirwaysTheme } from './crosstinental-waltz-airways';
 import { CyberpunkTheme } from './cyberpunk';
 import {
   DEFAULT_PARTY_THEME_ID,
@@ -20,17 +21,41 @@ import { PartyInfoDisplay as SpringCrossStepPartyInfoDisplay } from './spring-cr
 import { SpringCrossStepThemeCustomizationEditor } from './spring-cross-step/CustomizationEditor';
 import { SpringQrDisplay } from './spring-cross-step/QrDisplay';
 import { SpringPartyDisplay } from './spring-cross-step/SpringPartyDisplay';
+import { WinterCrossStepTheme } from './winter-cross-step';
 
 export interface PartyThemeComponents {
   QrDisplay: React.ComponentType<PartyQrDisplayProps>;
   PartyDisplay: React.ComponentType<{
     data: PartyDisplayData<PartyThemeId>;
+    renderTrackAccessory?: (item: PlayerItem, isCancelled: boolean) => React.ReactNode;
+    renderPlaylistEnd?: React.ReactNode;
   }>;
+  DanceBookNoteView?: React.ComponentType<DanceBookNoteViewProps>;
   PartyInfoDisplay: React.ComponentType<{
     data: import('./sharedThemeComponents').PartyInfoDisplayData;
     className?: string;
   }>;
   CustomizationEditor?: React.ComponentType<ThemeCustomizationEditorProps>;
+}
+
+export interface DanceBookNoteViewProps {
+  itemId: string;
+  itemName: string;
+  isCancelled: boolean;
+  hasNote: boolean;
+  isOpen: boolean;
+  draft: string;
+  saveFailed: boolean;
+  maxLength: number;
+  disabled: boolean;
+  anchorName: string;
+  triggerRef: React.RefObject<HTMLButtonElement>;
+  popoverRef: React.RefObject<HTMLDivElement>;
+  textareaRef: React.RefObject<HTMLTextAreaElement>;
+  onToggle: () => void;
+  onChange: (value: string) => void;
+  onCancel: () => void;
+  onSave: () => void;
 }
 
 export interface PartyQrDisplayProps {
@@ -115,6 +140,8 @@ export const PARTY_THEME_REGISTRY: PartyThemeRegistry = {
       CustomizationEditor: SpringCrossStepThemeCustomizationEditor,
     },
   }),
+  'winter-cross-step-10': WinterCrossStepTheme,
+  'crosstinental-waltz-airways': CrosstinentalWaltzAirwaysTheme,
 };
 
 export const partyThemes: PartyTheme[] = Object.values(PARTY_THEME_REGISTRY);
@@ -154,6 +181,8 @@ export {
   type BasicCustomizationSettings,
   type BasicCustomizationOptionSettings,
   type SpringCrossStepCustomizationSettings,
+  type WinterCrossStepCustomizationSettings,
+  type CrosstinentalWaltzAirwaysCustomizationSettings,
 } from './themeMetadata';
 
 export {

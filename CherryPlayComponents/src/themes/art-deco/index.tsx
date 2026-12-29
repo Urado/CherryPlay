@@ -12,13 +12,21 @@ import { PartyPlaylist } from '../sharedThemeComponents/PartyPlaylist';
 
 import { ArtDecoThemeCustomizationEditor } from './CustomizationEditor';
 
-export const ArtDecoPartyDisplay: React.FC<BasePartyDisplayProps> = ({ data }) => {
+export const ArtDecoPartyDisplay: React.FC<BasePartyDisplayProps> = ({
+  data,
+  renderTrackAccessory,
+  renderPlaylistEnd,
+}) => {
   return (
     <PartyPage themeId={data.themeId}>
       <PartyHeader data={data} />
       <PartyContent>
         {data.showPlayer !== false && <PartyPlayer data={data} />}
-        <PartyPlaylist data={data} />
+        <PartyPlaylist
+          data={data}
+          renderTrackAccessory={renderTrackAccessory}
+          renderPlaylistEnd={renderPlaylistEnd}
+        />
       </PartyContent>
     </PartyPage>
   );

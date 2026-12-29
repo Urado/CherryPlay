@@ -25,10 +25,10 @@ describe('party QR theme configuration', () => {
     expect(resolveQrLogo()).toBeUndefined();
   });
 
-  it('uses a black and white pair when neither corrected foreground can reach 7:1 contrast', () => {
+  it('preserves gray backgrounds when the foreground can reach 4.5:1 contrast', () => {
     const colors = ensureQrContrast('#000000', '#777777');
 
-    expect(colors).toEqual({ foreground: '#000000', background: '#ffffff' });
+    expect(colors).toEqual({ foreground: '#000000', background: '#777777' });
   });
 
   it('generates SVG QR content with the real styling library', () => {

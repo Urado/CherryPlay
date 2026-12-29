@@ -12,13 +12,21 @@ import { PartyPlaylist } from '../sharedThemeComponents/PartyPlaylist';
 
 import { SakuraThemeCustomizationEditor } from './CustomizationEditor';
 
-export const SakuraPartyDisplay: React.FC<BasePartyDisplayProps> = ({ data }) => {
+export const SakuraPartyDisplay: React.FC<BasePartyDisplayProps> = ({
+  data,
+  renderTrackAccessory,
+  renderPlaylistEnd,
+}) => {
   return (
     <PartyPage themeId={data.themeId}>
       <PartyHeader data={data} />
       <PartyContent>
         {data.showPlayer !== false && <PartyPlayer data={data} />}
-        <PartyPlaylist data={data} />
+        <PartyPlaylist
+          data={data}
+          renderTrackAccessory={renderTrackAccessory}
+          renderPlaylistEnd={renderPlaylistEnd}
+        />
       </PartyContent>
     </PartyPage>
   );

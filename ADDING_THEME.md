@@ -21,6 +21,8 @@
 
 Создайте `CherryPlayComponents/src/themes/<theme-id>/`. `index.tsx` собирает страницу из общих блоков. В `layout.css` задайте геометрию страницы и блоков. Все селекторы ограничивайте `[data-theme='<theme-id>']`, чтобы стили темы не затрагивали остальные темы. `index.css` темы импортирует её CSS-файлы, включая `layout.css`, `playlist.css`, `playlist-item.css`, `player.css` и `party-info.css`, если он нужен.
 
+Если видимое название вечеринки заменяет фиксированное изображение, оставьте `partyName` в доступном заголовке `h1`, а декоративное изображение скройте от скринридеров (`alt=""`, `aria-hidden="true"`). Подзаголовок выводите отдельно из `PartyDisplayData.subtitle`. Изображения темы храните в каталоге темы в `CherryPlayComponents/src/themes/`; Vite включает их в сборки Web и CherryPlayList, а сборка компонентов копирует их в `dist`.
+
 **Принцип:** на разных экранах тема должна вести себя одинаково (одинаковые отступы, читаемость, поведение блоков). Базовым вариантом в инструкции считается эталонная сетка отступов и размеров ниже; при необходимости её можно повторить, подставляя свои цвета и шрифты.
 
 **Принцип одного источника отступов:** внутренние отступы (padding) контента должны задаваться в одном месте. Например, у элемента плейлиста внутренний отступ строки задаётся у `.party-playlist-item-row` (12px 24px); тема не должна добавлять ещё и padding самому `.party-playlist-item` — иначе получится двойной отступ. Для карточного вида используйте у элемента только `margin` и при необходимости `border-radius`, а внутренние отступы оставляйте строке.
@@ -143,6 +145,9 @@
 - Добавьте новое значение enum с PascalCase именем (например, `MyTheme`)
 - Добавьте атрибут `[JsonStringEnumMemberName("<theme-id>")]` с идентификатором PartyTheme в нижнем регистре
 - Значение должно соответствовать идентификатору из библиотеки компонентов
+- Обновите обе ветки `CherryPlayServer/Core/Enums/PartyThemeIdExtensions.cs`: `ParsePartyThemeId` преобразует строковый id в enum, а `ToStringValue` — enum в тот же строковый id
+- Обе конвертации нужны для сохранения и чтения `partyThemeId`: EF-мапперы используют `ToStringValue` при записи и `ParsePartyThemeId` при чтении. Если добавить только одну ветку, тема может сохраниться как `basic` или не распознаться после чтения; проверки темы и entitlement также могут работать с неправильным id
+- Добавьте `[TestCase(PartyThemeId.<Name>, "<theme-id>")]` в `CherryPlayServer.Tests/PartyThemePersistenceRoundTripTests.cs` и запустите `dotnet test CherryPlayServer.Tests/CherryPlayServer.Tests.csproj --filter FullyQualifiedName~PartyThemePersistenceRoundTripTests`
 
 **3.2. Регистрация темы в каталоге БД (обязательно для monetization-модели):**
 
@@ -229,6 +234,9 @@
 
 - [ ] Добавлено значение в enum `PartyThemeId.cs` с атрибутом `JsonStringEnumMemberName`
 - [ ] Идентификатор в атрибуте соответствует идентификатору в библиотеке
+- [ ] `PartyThemeIdExtensions.ParsePartyThemeId` и `ToStringValue` преобразуют новый enum и строковый id в обе стороны
+- [ ] Добавлен новый `[TestCase]` в `PartyThemePersistenceRoundTripTests.cs`
+- [ ] Пройден `dotnet test CherryPlayServer.Tests/CherryPlayServer.Tests.csproj --filter FullyQualifiedName~PartyThemePersistenceRoundTripTests`
 - [ ] (Опционально) Добавлен пример вечеринки в `DataSeeder.cs`
 
 ### Документация
