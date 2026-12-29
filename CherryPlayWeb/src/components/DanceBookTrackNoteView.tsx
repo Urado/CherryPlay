@@ -54,9 +54,12 @@ export const DanceBookTrackNoteView: React.FC<DanceBookNoteViewProps> = ({
           aria-label={`Заметка: ${itemName}`}
         >
           <div className="dance-book-popover-header">
-            <p className="dance-book-popover-description">
-              Личные заметки к пунктам программы сохраняются только в этом браузере.
-            </p>
+            <div className="dance-book-popover-heading">
+              <h2 className="dance-book-popover-title">Заметка</h2>
+              <p className="dance-book-popover-description">
+                Личные заметки к пунктам программы сохраняются только в этом браузере.
+              </p>
+            </div>
             <button type="button" className="dance-book-popover-close" onClick={onCancel} aria-label="Закрыть без сохранения" title="Закрыть без сохранения">
               <span aria-hidden="true">×</span>
             </button>
