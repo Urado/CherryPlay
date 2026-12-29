@@ -15,7 +15,7 @@ npm install
 
    `build/icon.png` — общий мастер 1024×1024: круглый знак с профилем черепашки в наушниках и вишнями на тёмной плитке. Внешние углы прозрачные. Размеры и форматы для desktop и сайта получены из этого мастера. Перегенерация описана в [build/README.md](build/README.md).
 
-   Electron использует `build/icon.ico` (Windows) или `build/icon.png` (Linux/macOS) в разработке и копии из `resources/icons/` в дистрибутиве. macOS Dock получает ту же PNG-иконку, а пакет приложения — ICNS. Favicons и Apple touch icon находятся в `public/` обоих приложений.
+   Electron использует `build/icon.ico` (Windows) или `build/icon.png` (Linux/macOS) в разработке и копии из `resources/icons/` в дистрибутиве. macOS Dock получает ту же PNG-иконку, а пакет приложения — ICNS. Favicons и Apple touch icon подключаются из `CherryPlayComponents/src/brand-assets/`.
 
 ## Сборка проекта
 

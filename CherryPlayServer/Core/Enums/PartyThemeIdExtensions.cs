@@ -16,6 +16,8 @@ public static class PartyThemeIdExtensions
             "art-deco" => PartyThemeId.ArtDeco,
             "basic" => PartyThemeId.Basic,
             "spring-cross-step" => PartyThemeId.SpringCrossStep,
+            "winter-cross-step-10" => PartyThemeId.WinterCrossStep,
+            "crosstinental-waltz-airways" => PartyThemeId.CrosstinentalWaltzAirways,
             _ => null
         };
     }
@@ -29,6 +31,8 @@ public static class PartyThemeIdExtensions
             PartyThemeId.ArtDeco => "art-deco",
             PartyThemeId.Basic => "basic",
             PartyThemeId.SpringCrossStep => "spring-cross-step",
+            PartyThemeId.WinterCrossStep => "winter-cross-step-10",
+            PartyThemeId.CrosstinentalWaltzAirways => "crosstinental-waltz-airways",
             _ => "basic"
         };
     }

@@ -8,11 +8,11 @@
 - `icon.icns` — macOS, представления до 1024 px.
 - `icon.png` — Linux и macOS Dock, мастер 1024×1024.
 
-`icon.ico` и `icon.icns` сгенерированы из круглого PNG-мастера; desktop-иконки для Windows, Linux и macOS и веб-иконки в `public/` обновлены.
+`icon.ico` и `icon.icns` сгенерированы из круглого PNG-мастера; desktop-иконки для Windows, Linux и macOS обновлены. Общий комплект favicons и Apple touch icon находится в `CherryPlayComponents/src/brand-assets/` и используется веб-сайтом и desktop-приложением.
 
 ICO и PNG дополнительно копируются в `resources/icons/` для иконки окна Electron. В разработке — файлы из `build/`.
 
-Готовые веб-ресурсы находятся в `public/` обоих приложений: `favicon.ico` (16/32/48 px), `favicon-32x32.png`, `icon-192.png` и `apple-touch-icon.png` (180 px). При замене изображения обновляйте весь комплект одновременно и сохраняйте безопасное поле мастера.
+Общий комплект веб-ресурсов: `favicon.ico` (16/32/48 px), `favicon-32x32.png`, `icon-192.png` и `apple-touch-icon.png` (180 px). Он лежит в `CherryPlayComponents/src/brand-assets/` и попадает в сборки обоих приложений как общий источник. При замене изображения обновляйте весь комплект одновременно и сохраняйте безопасное поле мастера.
 
 ## Другие ресурсы
 

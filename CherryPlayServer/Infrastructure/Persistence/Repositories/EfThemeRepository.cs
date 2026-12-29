@@ -38,6 +38,20 @@ public class EfThemeRepository : IThemeRepository
         await _context.SaveChangesAsync();
     }
 
+    public async Task UpdateAsync(Theme theme)
+    {
+        var existing = await _context.Themes.FirstOrDefaultAsync(x => x.ThemeId == theme.ThemeId);
+        if (existing is null)
+        {
+            return;
+        }
+
+        existing.DisplayName = theme.DisplayName;
+        existing.Description = theme.Description;
+        existing.Visibility = theme.Visibility == ThemeVisibility.Private ? "private" : "public";
+        await _context.SaveChangesAsync();
+    }
+
     private static Theme ToDomain(Persistence.Entities.ThemeEf ef) => new()
     {
         ThemeId = ef.ThemeId,

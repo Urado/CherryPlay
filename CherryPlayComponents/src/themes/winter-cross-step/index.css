@@ -1,0 +1,62 @@
+@import url('./layout.css');
+@import url('./playlist.css');
+@import url('./playlist-item.css');
+@import url('./player.css');
+@import url('./party-info.css');
+
+[data-theme='winter-cross-step-10'] {
+  --bg-primary: #210a3a;
+  --bg-secondary: rgba(31, 12, 49, 0.96);
+  --bg-tertiary: rgba(255, 224, 38, 0.12);
+  --bg-hover: rgba(255, 122, 98, 0.16);
+  --text-primary: #fffdf5;
+  --text-secondary: #ffe026;
+  --text-tertiary: #f1d8a2;
+  --accent-primary: #ff7a62;
+  --accent-primary-light: rgba(255, 122, 98, 0.2);
+  --border-color: rgba(255, 224, 38, 0.36);
+  --selected-bg: rgba(255, 224, 38, 0.16);
+  --selected-border: #ffe026;
+  --ui-border: rgba(255, 224, 38, 0.36);
+  --state-error: #ff7a62;
+  --text-on-accent: #270c3b;
+  --accent-primary-hover: #ff927d;
+  --bg-disabled: rgba(255, 255, 255, 0.08);
+  --shadow: 0 8px 26px rgba(8, 0, 18, 0.34);
+
+  color: var(--text-primary);
+}
+
+[data-theme='winter-cross-step-10'] .party-display {
+  color: var(--text-primary);
+}
+
+[data-theme='winter-cross-step-10'] .party-display-title {
+  color: #fffdf5;
+  font-weight: 800;
+  text-shadow: 0 2px 12px rgba(20, 2, 33, 0.6);
+}
+
+[data-theme='winter-cross-step-10'] .party-display-subtitle {
+  color: #ffe026;
+}
+
+[data-theme='winter-cross-step-10'] .party-display-session-label {
+  color: #fffdf5;
+}
+
+[data-theme='winter-cross-step-10'] .party-playlist-view {
+  background: rgba(30, 12, 47, 0.96);
+  color: var(--text-primary);
+  border: 1px solid rgba(255, 224, 38, 0.34);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+[data-theme='winter-cross-step-10'] .party-current-track-display {
+  color: var(--text-primary);
+  background: rgba(38, 13, 57, 0.96);
+  border: 1px solid rgba(255, 224, 38, 0.34);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}

@@ -28,4 +28,10 @@ public class InMemoryThemeRepository : IThemeRepository
 
         return Task.CompletedTask;
     }
+
+    public Task UpdateAsync(Theme theme)
+    {
+        _themes.AddOrUpdate(theme.ThemeId, theme, (_, _) => theme);
+        return Task.CompletedTask;
+    }
 }
