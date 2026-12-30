@@ -1,0 +1,90 @@
+[data-theme='winter-cross-step-10'] .party-current-track-display {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 22px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, rgba(53, 18, 83, 0.97), rgba(27, 8, 48, 0.97));
+}
+
+[data-theme='winter-cross-step-10'] .party-current-track-info {
+  min-width: 0;
+  margin-bottom: 12px;
+}
+
+[data-theme='winter-cross-step-10'] .party-current-track-name-wrapper {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+[data-theme='winter-cross-step-10'] .party-current-track-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #fffdf5;
+  font-size: clamp(19px, 3vw, 26px);
+  font-style: normal;
+  font-weight: 700;
+  text-shadow: 0 2px 8px rgba(8, 0, 18, 0.4);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-theme='winter-cross-step-10'] .party-current-track-name--expanded,
+[data-theme='winter-cross-step-10'] .party-current-track-adjacent-name--expanded {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: unset;
+  white-space: normal;
+}
+
+[data-theme='winter-cross-step-10'] .party-current-track-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  color: #ff7a62;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+[data-theme='winter-cross-step-10'] .party-current-track-time {
+  margin-left: auto;
+  color: #ff7a62;
+  font-style: normal;
+}
+
+[data-theme='winter-cross-step-10'] .party-current-track-progress {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 224, 38, 0.38);
+  border-radius: 6px;
+  background: rgba(27, 9, 43, 0.82);
+}
+
+[data-theme='winter-cross-step-10'] .party-current-track-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #ffe026, #ff7a62);
+  transition: width 0.3s ease;
+}
+
+[data-theme='winter-cross-step-10'] .party-current-track-status {
+  padding: 4px 12px;
+  border-radius: 8px;
+  color: #371143;
+  background: #ffe026;
+}
+
+@media (max-width: 480px) {
+  [data-theme='winter-cross-step-10'] .party-current-track-display {
+    padding: 18px 14px;
+  }
+
+  [data-theme='winter-cross-step-10'] .party-current-track-meta {
+    flex-wrap: wrap;
+  }
+}

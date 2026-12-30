@@ -5,6 +5,7 @@ import type { PartyDisplayData } from '../types';
 
 import { ArtDecoTheme } from './art-deco';
 import { BasicTheme } from './basic';
+import { CrosstinentalWaltzAirwaysTheme } from './crosstinental-waltz-airways';
 import { CyberpunkTheme } from './cyberpunk';
 import {
   DEFAULT_PARTY_THEME_ID,
@@ -20,6 +21,7 @@ import { PartyInfoDisplay as SpringCrossStepPartyInfoDisplay } from './spring-cr
 import { SpringCrossStepThemeCustomizationEditor } from './spring-cross-step/CustomizationEditor';
 import { SpringQrDisplay } from './spring-cross-step/QrDisplay';
 import { SpringPartyDisplay } from './spring-cross-step/SpringPartyDisplay';
+import { WinterCrossStepTheme } from './winter-cross-step';
 
 export interface PartyThemeComponents {
   QrDisplay: React.ComponentType<PartyQrDisplayProps>;
@@ -115,6 +117,8 @@ export const PARTY_THEME_REGISTRY: PartyThemeRegistry = {
       CustomizationEditor: SpringCrossStepThemeCustomizationEditor,
     },
   }),
+  'winter-cross-step-10': WinterCrossStepTheme,
+  'crosstinental-waltz-airways': CrosstinentalWaltzAirwaysTheme,
 };
 
 export const partyThemes: PartyTheme[] = Object.values(PARTY_THEME_REGISTRY);
@@ -154,6 +158,8 @@ export {
   type BasicCustomizationSettings,
   type BasicCustomizationOptionSettings,
   type SpringCrossStepCustomizationSettings,
+  type WinterCrossStepCustomizationSettings,
+  type CrosstinentalWaltzAirwaysCustomizationSettings,
 } from './themeMetadata';
 
 export {

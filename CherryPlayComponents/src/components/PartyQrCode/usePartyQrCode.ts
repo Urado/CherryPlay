@@ -10,7 +10,7 @@ const createEmptyCenterImage = (background: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" fill="${background}"/></svg>`,
   )}`;
 
-const createRoundedImage = (source: string): Promise<string> =>
+const createRoundedImage = (source: string, removeWhiteMatte: boolean): Promise<string> =>
   new Promise((resolve, reject) => {
     const image = new Image();
     image.crossOrigin = 'anonymous';
@@ -42,10 +42,32 @@ const createRoundedImage = (source: string): Promise<string> =>
         context.closePath();
         context.clip();
 
-        const sourceSize = Math.min(image.naturalWidth, image.naturalHeight);
-        const sourceX = (image.naturalWidth - sourceSize) / 2;
-        const sourceY = (image.naturalHeight - sourceSize) / 2;
-        context.drawImage(image, sourceX, sourceY, sourceSize, sourceSize, 0, 0, size, size);
+        const padding = size * 0.08;
+        const availableSize = size - padding * 2;
+        const scale = Math.min(
+          availableSize / image.naturalWidth,
+          availableSize / image.naturalHeight,
+        );
+        const width = image.naturalWidth * scale;
+        const height = image.naturalHeight * scale;
+        const x = (size - width) / 2;
+        const y = (size - height) / 2;
+        context.drawImage(image, x, y, width, height);
+
+        if (removeWhiteMatte) {
+          const pixels = context.getImageData(0, 0, size, size);
+          for (let index = 0; index < pixels.data.length; index += 4) {
+            if (
+              pixels.data[index] >= 245 &&
+              pixels.data[index + 1] >= 245 &&
+              pixels.data[index + 2] >= 245
+            ) {
+              pixels.data[index + 3] = 0;
+            }
+          }
+          context.putImageData(pixels, 0, 0);
+        }
+
         resolve(canvas.toDataURL('image/png'));
       } catch {
         reject(new Error('Logo image could not be processed.'));
@@ -68,9 +90,19 @@ export interface PartyQrCodeProps {
   title: string;
   style: PartyQrStyle;
   logoSrc?: string;
+  logoSize?: number;
+  titleImageSrc?: string;
+  removeWhiteMatte?: boolean;
 }
 
-export const usePartyQrCode = ({ value, title, style, logoSrc }: PartyQrCodeProps) => {
+export const usePartyQrCode = ({
+  value,
+  title,
+  style,
+  logoSrc,
+  logoSize = 0.2,
+  removeWhiteMatte = false,
+}: PartyQrCodeProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const qrCodeRef = useRef<QRCodeStyling | null>(null);
   const [ready, setReady] = useState(false);
@@ -100,7 +132,7 @@ export const usePartyQrCode = ({ value, title, style, logoSrc }: PartyQrCodeProp
         qrOptions: { errorCorrectionLevel: 'H' },
         imageOptions: {
           hideBackgroundDots: true,
-          imageSize: 0.2,
+          imageSize: logoSize,
           crossOrigin: 'anonymous',
         },
         dotsOptions: {
@@ -125,7 +157,7 @@ export const usePartyQrCode = ({ value, title, style, logoSrc }: PartyQrCodeProp
       let image = createEmptyCenterImage(colors.background);
 
       try {
-        image = logoSrc ? await createRoundedImage(logoSrc) : image;
+        image = logoSrc ? await createRoundedImage(logoSrc, removeWhiteMatte) : image;
         if (cancelled) return;
         if ((await renderQr(image)) && !cancelled) setReady(true);
       } catch {
@@ -151,6 +183,8 @@ export const usePartyQrCode = ({ value, title, style, logoSrc }: PartyQrCodeProp
   }, [
     value,
     logoSrc,
+    logoSize,
+    removeWhiteMatte,
     style.frame,
     style.accent,
     functionalAccent,

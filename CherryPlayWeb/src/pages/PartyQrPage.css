@@ -6,6 +6,20 @@
   background: var(--bg-primary, #ffffff);
 }
 
+.party-qr-page[data-theme='crosstinental-waltz-airways'] {
+  --accent-primary: #e5ca93;
+  --bg-hover: rgb(255 255 255 / 14%);
+  --bg-primary: #845fa1;
+  --bg-tertiary: rgb(255 255 255 / 14%);
+  --border-color: #e5ca93;
+  --state-error: #ffffff;
+  --text-primary: #ffffff;
+  --text-secondary: #ffffff;
+
+  background: #845fa1;
+  color: #ffffff;
+}
+
 .party-qr-page-header {
   display: flex;
   padding: 1rem 2rem;
@@ -25,6 +39,10 @@
   margin: 0;
   color: var(--text-secondary, #555555);
   text-align: center;
+}
+
+.party-qr-page[data-theme='crosstinental-waltz-airways'] .party-qr-page-description {
+  color: #ffffff;
 }
 
 .party-qr-page-error {
@@ -61,6 +79,14 @@
   overflow-wrap: anywhere;
   text-align: center;
   font-size: clamp(1.25rem, 4vw, 2rem);
+}
+
+.party-qr-code-title-image {
+  display: block;
+  width: min(100%, 28rem);
+  max-height: 9rem;
+  margin-inline: auto;
+  object-fit: contain;
 }
 
 .party-qr-code-preview {
