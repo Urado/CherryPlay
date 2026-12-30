@@ -54,7 +54,18 @@
 }
 
 [data-theme='winter-cross-step-10'] .party-playlist-empty {
+  display: flex;
+  min-height: 200px;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 24px 16px;
   color: var(--text-secondary);
+  text-align: center;
+}
+
+[data-theme='winter-cross-step-10'] .party-playlist-empty p {
+  margin: 0;
 }
 
 [data-theme='winter-cross-step-10'] .party-playlist-item-group-icon {
@@ -123,6 +134,40 @@
   font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+[data-theme='winter-cross-step-10'] .party-playlist-item-name--expanded {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: unset;
+  white-space: normal;
+}
+
+[data-theme='winter-cross-step-10'] .party-playlist-item-expand,
+[data-theme='winter-cross-step-10'] .party-current-track-expand-btn {
+  min-width: 24px;
+  min-height: 24px;
+  flex-shrink: 0;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+[data-theme='winter-cross-step-10'] .party-playlist-item-expand:hover,
+[data-theme='winter-cross-step-10'] .party-current-track-expand-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+[data-theme='winter-cross-step-10'] .party-playlist-item-expand:focus-visible,
+[data-theme='winter-cross-step-10'] .party-current-track-expand-btn:focus-visible {
+  outline: 2px solid var(--text-secondary);
+  outline-offset: 2px;
 }
 
 [data-theme='winter-cross-step-10'] .party-playlist-item-artist,

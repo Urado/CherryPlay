@@ -10,10 +10,7 @@ const createEmptyCenterImage = (background: string) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" fill="${background}"/></svg>`,
   )}`;
 
-const createRoundedImage = (
-  source: string,
-  removeWhiteMatte: boolean,
-): Promise<string> =>
+const createRoundedImage = (source: string, removeWhiteMatte: boolean): Promise<string> =>
   new Promise((resolve, reject) => {
     const image = new Image();
     image.crossOrigin = 'anonymous';
@@ -60,7 +57,11 @@ const createRoundedImage = (
         if (removeWhiteMatte) {
           const pixels = context.getImageData(0, 0, size, size);
           for (let index = 0; index < pixels.data.length; index += 4) {
-            if (pixels.data[index] >= 245 && pixels.data[index + 1] >= 245 && pixels.data[index + 2] >= 245) {
+            if (
+              pixels.data[index] >= 245 &&
+              pixels.data[index + 1] >= 245 &&
+              pixels.data[index + 2] >= 245
+            ) {
               pixels.data[index + 3] = 0;
             }
           }
@@ -156,9 +157,7 @@ export const usePartyQrCode = ({
       let image = createEmptyCenterImage(colors.background);
 
       try {
-        image = logoSrc
-          ? await createRoundedImage(logoSrc, removeWhiteMatte)
-          : image;
+        image = logoSrc ? await createRoundedImage(logoSrc, removeWhiteMatte) : image;
         if (cancelled) return;
         if ((await renderQr(image)) && !cancelled) setReady(true);
       } catch {

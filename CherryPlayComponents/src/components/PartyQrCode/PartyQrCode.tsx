@@ -13,7 +13,11 @@ export const PartyQrCode = (props: PartyQrCodeProps) => {
         style={{ backgroundColor: colors.background, borderColor: style.accent }}
       >
         <h1 className="party-qr-code-title" style={{ color: colors.foreground }}>
-          {titleImageSrc ? <img className="party-qr-code-title-image" src={titleImageSrc} alt={title} /> : title}
+          {titleImageSrc ? (
+            <img className="party-qr-code-title-image" src={titleImageSrc} alt={title} />
+          ) : (
+            title
+          )}
         </h1>
         <div className="party-qr-code-preview" style={{ backgroundColor: colors.background }}>
           <div

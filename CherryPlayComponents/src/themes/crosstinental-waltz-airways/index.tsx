@@ -43,10 +43,7 @@ const CROSSTINENTAL_WALTZ_AIRWAYS_QR_STYLE = {
   frame: 'deco',
 };
 
-const CrosstinentalWaltzAirwaysQrDisplay: React.FC<PartyQrDisplayProps> = ({
-  value,
-  title,
-}) => (
+const CrosstinentalWaltzAirwaysQrDisplay: React.FC<PartyQrDisplayProps> = ({ value, title }) => (
   <PartyQrCode
     value={value}
     title={title}

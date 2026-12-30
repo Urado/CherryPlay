@@ -15,7 +15,11 @@ vi.mock('../../components/PartyQrCode/PartyQrCode', () => ({
 describe('winter cross step fixed images', () => {
   it('exposes no customization controls or settings', () => {
     const Editor = WinterCrossStepTheme.components.CustomizationEditor!;
-    expect(renderToStaticMarkup(<Editor customizationSettings={{}} onCustomizationSettingsChange={() => {}} />)).toBe('');
+    expect(
+      renderToStaticMarkup(
+        <Editor customizationSettings={{}} onCustomizationSettingsChange={() => {}} />,
+      ),
+    ).toBe('');
     expect(WinterCrossStepTheme.customizationOptions).toEqual([]);
     expect(getThemeMetadata('winter-cross-step-10').defaultCustomizationSettings).toEqual({});
     expect(getThemeMetadata('winter-cross-step-10').customizationOptions).toEqual([]);
@@ -38,7 +42,13 @@ describe('winter cross step fixed images', () => {
     const Display = WinterCrossStepTheme.components.PartyDisplay;
     const QrDisplay = WinterCrossStepTheme.components.QrDisplay;
     const page = renderToStaticMarkup(<Display data={data} />);
-    const qr = renderToStaticMarkup(<QrDisplay value="https://example.test/party" title="Party" settings={data.customizationSettings} />);
+    const qr = renderToStaticMarkup(
+      <QrDisplay
+        value="https://example.test/party"
+        title="Party"
+        settings={data.customizationSettings}
+      />,
+    );
 
     expect(page).toContain('images/winter-cross-step-background.png');
     expect(page).toContain('images/winter-cross-step-emblem.png');

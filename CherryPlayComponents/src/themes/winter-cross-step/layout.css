@@ -75,7 +75,9 @@
   text-shadow: 0 2px 8px rgba(20, 2, 33, 0.6);
 }
 
-[data-theme='winter-cross-step-10'] .winter-cross-step-header-copy .party-display-session-indicator {
+[data-theme='winter-cross-step-10']
+  .winter-cross-step-header-copy
+  .party-display-session-indicator {
   margin-top: 12px;
 }
 

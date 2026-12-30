@@ -33,6 +33,14 @@
   white-space: nowrap;
 }
 
+[data-theme='winter-cross-step-10'] .party-current-track-name--expanded,
+[data-theme='winter-cross-step-10'] .party-current-track-adjacent-name--expanded {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: unset;
+  white-space: normal;
+}
+
 [data-theme='winter-cross-step-10'] .party-current-track-meta {
   display: flex;
   align-items: center;

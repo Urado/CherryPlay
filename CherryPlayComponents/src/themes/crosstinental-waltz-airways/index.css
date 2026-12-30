@@ -111,7 +111,9 @@
   color: #ffffff;
 }
 
-[data-theme='art-deco'].crosstinental-waltz-airways-surface .party-playlist-item--group > .party-playlist-item-row {
+[data-theme='art-deco'].crosstinental-waltz-airways-surface
+  .party-playlist-item--group
+  > .party-playlist-item-row {
   border-color: #e5ca93;
   background: rgba(229, 202, 147, 0.12);
 }
@@ -155,24 +157,65 @@
   color: #ffffff;
 }
 
+[data-theme='art-deco'].crosstinental-waltz-airways-surface .party-playlist-item-name--expanded,
+[data-theme='art-deco'].crosstinental-waltz-airways-surface .party-current-track-name--expanded,
+[data-theme='art-deco'].crosstinental-waltz-airways-surface
+  .party-current-track-adjacent-name--expanded {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: unset;
+  white-space: normal;
+}
+
+[data-theme='art-deco'].crosstinental-waltz-airways-surface .party-playlist-item-expand,
+[data-theme='art-deco'].crosstinental-waltz-airways-surface .party-current-track-expand-btn {
+  min-width: 24px;
+  min-height: 24px;
+  flex-shrink: 0;
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+[data-theme='art-deco'].crosstinental-waltz-airways-surface .party-playlist-item-expand:hover,
+[data-theme='art-deco'].crosstinental-waltz-airways-surface .party-current-track-expand-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+[data-theme='art-deco'].crosstinental-waltz-airways-surface
+  .party-playlist-item-expand:focus-visible,
+[data-theme='art-deco'].crosstinental-waltz-airways-surface
+  .party-current-track-expand-btn:focus-visible {
+  outline: 2px solid #e5ca93;
+  outline-offset: 2px;
+}
+
 [data-theme='art-deco'].crosstinental-waltz-airways-surface .party-playlist-item-circle {
   border-color: #e5ca93;
   background: rgba(255, 255, 255, 0.12);
   color: #ffffff;
 }
 
-[data-theme='art-deco'].crosstinental-waltz-airways-surface .party-playlist-item-circle[data-state='current'] {
+[data-theme='art-deco'].crosstinental-waltz-airways-surface
+  .party-playlist-item-circle[data-state='current'] {
   border-color: #e5ca93;
   background: #e5ca93;
   color: #4c3562;
 }
 
-[data-theme='art-deco'].crosstinental-waltz-airways-surface .party-playlist-item-circle[data-state='played'] {
+[data-theme='art-deco'].crosstinental-waltz-airways-surface
+  .party-playlist-item-circle[data-state='played'] {
   background: rgba(229, 202, 147, 0.2);
   color: #ffffff;
 }
 
-[data-theme='art-deco'].crosstinental-waltz-airways-surface .party-playlist-item-circle[data-state='disabled'] {
+[data-theme='art-deco'].crosstinental-waltz-airways-surface
+  .party-playlist-item-circle[data-state='disabled'] {
   border-color: #e5ca93;
   background: #e5ca93;
   color: #4c3562;
